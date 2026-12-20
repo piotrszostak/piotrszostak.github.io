@@ -4,7 +4,23 @@
 
 ## Ten projekt
 
-Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruchom, testuj jeden plik, sprawdź wszystko, zbuduj), mapa katalogów, zasady i pułapki tej aplikacji.
+Retro portfolio programisty: statyczna strona w czystym HTML/CSS/JS w dwóch wersjach – kosmicznej (pikselowe planety, klik otwiera kartę projektu) i jasnej, czytelnej (lista projektów) – z przełącznikiem między nimi i jedną wspólną listą projektów. Wzór wyglądu: makiety w Claude Design https://claude.ai/artifact/LvtCvo6KTNAZC9sBcT23qu (tylko do odczytu, nie zmieniasz ich).
+
+Komendy:
+- uruchom: podgląd `portfolio` z `.claude/launch.json` (serwer Pythona na folderze `strona/`)
+- formatuj: `npm run formatuj`
+- testuj jeden plik: `node --test testy/<plik>.test.js`
+- sprawdź wszystko: `npm run sprawdz` (Biome, typy TypeScriptem, testy)
+- zbuduj: nie trzeba – `strona/` to gotowa strona do wysłania na hosting
+
+Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów); `testy/` – testy logiki (`node:test`); `docs/decyzje.md` – dziennik decyzji.
+
+Zasady tej aplikacji:
+- Strona bez bibliotek i bez połączeń z obcymi serwerami: czcionki, grafiki i komponenty leżą w `strona/`, a nie z CDN ani z Google Fonts.
+- Czcionki, ikony i inne komponenty bierzesz z projektów open source (np. czcionki na licencji OFL); obok pliku zapisujesz źródło i licencję (`strona/ZRODLA.md`).
+- Lista projektów jest jedna, dla obu wersji; nowy projekt to nowy wpis na liście, bez zmian w kodzie stron.
+- Typy w JS opisujesz komentarzami JSDoc; TypeScript tylko sprawdza (`checkJs`), nic nie buduje.
+- Animacje wyłączają się przy `prefers-reduced-motion`; obie wersje działają z klawiatury i w rozmiarze telefonu.
 
 # Jak ze mną pracować
 
@@ -24,7 +40,7 @@ Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruch
 - Moje zasady i skille: krótko, po polsku, własnymi słowami, tylko linie zmieniające zachowanie; skill uruchamiany ręcznie ma `disable-model-invocation: true`. Trafiają do tego projektu (`CLAUDE.md`, `.claude/skills/`), nigdy do `~/.claude/`. Gdy zasada, skill albo ustawienie przyda się też innym albo przyszłym projektom, zapisz propozycję do centrali: plik `.claude/do-centrali/<krótka-nazwa>.md` z nagłówkiem między liniami `---` (`rodzaj: zasada|skill|ustawienie`, `cel: wzór|ogólne|projekt`, `dlaczego:` jednym zdaniem; `projekt` tylko przy ustawieniu dla samego tego projektu; przy zasadzie opcjonalnie `sekcja:` – nagłówek z `CLAUDE.md`, przy skillu `skill:` – jego nazwa), pod nim treść zasady albo fragment JSON ustawień. Ogólne to zasady i skille dla każdej pracy z Claude'em, wzór – dla projektów z centrali. Powiedz o propozycji w raporcie; przejmuje ją edytor centrali. Każdą zmianę wpisz do mapy `.claude/MOJA-KONFIGURACJA.md`.
 - Zadanie z kilkoma niezależnymi problemami: duży, osobny problem (kilka plików, własne sprawdzenie) zlecasz osobnemu podagentowi, a drobiazgi robisz sam po kolei. Podagenci pracują domyślnie na Sonnecie; Opus (`model: opus`) dajesz tylko do trudnego błędu albo projektowania. To stała prośba o podagentów w takich przypadkach: nie czekasz, aż o to poproszę.
 - Tokeny: szukaj `grep -n` i czytaj fragmenty plików; w trakcie pracy testy jednego obszaru, całość przed commitem; zrzuty ekranu tylko przy zmianach wyglądu.
-- Zaproponuj w porę: `/szkic` (najtańsze: warianty ze znaków w rozmowie), gdy nie wiem, jak coś ma wyglądać; `/prototyp` dopiero, gdy wybrany wariant trzeba przeklikać (ruch, dotyk, kolory) albo nie wiem, jak coś ma działać; `/komendy-po-jednej`, gdy zmianę w systemie poza projektem (pakiety, usługi, sprzątanie dysku) muszę uruchomić sam, np. przez `sudo`; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa w trakcie zadania; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
+- Zaproponuj w porę: `/szkic` (najtańsze: warianty ze znaków w rozmowie), gdy nie wiem, jak coś ma wyglądać; `/prototyp` dopiero, gdy wybrany wariant trzeba przeklikać (ruch, dotyk, kolory) albo nie wiem, jak coś ma działać; `/makiety` (brief do makiet w Claude Design), gdy nie podoba mi się wygląd ekranu albo chcę czegoś świeżego; `/na-telefonie` po zmianach dotyku, animacji albo wydajności; testy głównych ścieżek w przeglądarce, gdy strona działa od początku do końca (3–5 scenariuszy, uruchamiane przed wydaniem, nie w bramce); kopię w prywatnym repozytorium, gdy jest pierwszy działający kawałek (karta z porównaniem serwisów, konto zakładam sam); `/szybki-start` na początku sesji, gdy plan ma kilka wolnych kroków; `/komendy-po-jednej`, gdy zmianę w systemie poza projektem (pakiety, usługi, sprzątanie dysku) muszę uruchomić sam, np. przez `sudo`; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa w trakcie zadania; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
 
 # Źródła i licencje
 

@@ -1,6 +1,8 @@
 # Mapa konfiguracji projektu portfolio
 
-Założony z centrali. Następny przegląd (`/przeglad-zasad`): do ustawienia przez `/nowy-projekt`.
+Założony z centrali, dopasowany 2026-12-20 (formularz, ścieżka szybka). Następny przegląd (`/przeglad-zasad`): 2027-01-20.
+
+Wyłączonych zasad i skilli nie ma. Praktyki „proponuj” działają na `/nazwa` albo po propozycji agenta (linia „Zaproponuj w porę” w `CLAUDE.md` i `skillOverrides` niżej); włączasz je na stałe w edytorze centrali.
 
 | Co | Gdzie leży | Co robi | Jak wyłączyć |
 | -- | ---------- | ------- | ------------ |
@@ -19,3 +21,9 @@ Założony z centrali. Następny przegląd (`/przeglad-zasad`): do ustawienia pr
 | Autor commitów | `.git/config` projektu, `user.name` i `user.email` | kopia z `~/.gitconfig`, bo sandbox go nie widzi; wpisują skrypty centrali | `git config --unset user.name` (commit agenta przestanie działać) |
 | Wersja centrali | `.claude/centrala-wersja` | commit centrali, z którego pochodzi wzór; od niego `./aktualizuj-projekt` liczy zmiany wzoru | usuń plik (aktualizacje z centrali przestaną działać) |
 | Dziennik decyzji | `docs/decyzje.md` | decyzje o aplikacji z powodem i odrzuconymi opcjami | — |
+| Formatowanie i wyłapywanie błędów | `biome.json`, `npm run formatuj` | Biome formatuje i sprawdza JS, CSS, HTML i JSON w `strona/` i `testy/` | usuń z `sprawdz` w `package.json` |
+| Sprawdzanie typów | `jsconfig.json`, `typy.d.ts` | TypeScript sprawdza JS opisany komentarzami JSDoc, nic nie buduje | usuń `tsc` z `sprawdz` w `package.json` |
+| Testy logiki | `testy/*.test.js` | wbudowany w Node `node:test`, bez biblioteki | — |
+| Sprawdź wszystko | `npm run sprawdz` | Biome, typy, testy; uruchamia go bramka (`SPRAWDZENIE` w `.githooks/pre-commit`) | wyczyść `SPRAWDZENIE` |
+| Podgląd strony | `.claude/launch.json`, wpis `portfolio` | serwer Pythona na `strona/` w panelu podglądu, port z `PORT` | usuń wpis |
+| Skille „proponuj” | `skillOverrides` (propozycja `.claude/do-centrali/skille-projektu.md`, wgrywasz w edytorze) | szkic, prototyp, makiety, na-telefonie, symulacja-uzytkownikow, szybki-start, przeglad-zasad, ocena-projektu tylko na `/nazwa` | usuń wpis w `skillOverrides` |

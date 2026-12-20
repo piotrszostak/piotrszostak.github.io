@@ -1,0 +1,13 @@
+{
+	"name": "portfolio",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"formatuj": "biome format --write --no-errors-on-unmatched",
+		"sprawdz": "biome check --no-errors-on-unmatched && tsc -p jsconfig.json && node --test \"testy/**/*.test.js\""
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"typescript": "7.1.2"
+	}
+}

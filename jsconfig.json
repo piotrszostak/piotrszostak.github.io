@@ -1,0 +1,14 @@
+{
+	"compilerOptions": {
+		"checkJs": true,
+		"allowJs": true,
+		"noEmit": true,
+		"strict": true,
+		"target": "es2024",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"lib": ["es2024", "dom", "dom.iterable"],
+		"types": []
+	},
+	"include": ["typy.d.ts", "strona/**/*.js"]
+}

@@ -8,6 +8,8 @@ _prototyp/
 .izolacja-wynik.md
 # Ustawienia lokalne Claude Code
 .claude/settings.local.json
+# Narzędzia z npm (instaluje: npm install)
+node_modules/
 # Sekrety
 .env
 .env.*
