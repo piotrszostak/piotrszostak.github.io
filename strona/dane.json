@@ -1,0 +1,79 @@
+{
+	"imie": "[Twoje imię]",
+	"logo": "[Imię]Works",
+	"rola": {
+		"pl": "[Twoja rola, np. full-stack developer]",
+		"en": "[Your role, e.g. full-stack developer]"
+	},
+	"oMnie": {
+		"pl": "[2–3 zdania o tobie: co budujesz, w czym piszesz i czego szukasz.]",
+		"en": "[2–3 sentences about you: what you build, what you write in and what you are looking for.]"
+	},
+	"kontakt": {
+		"email": "twoj@email.pl",
+		"github": "https://github.com/",
+		"linkedin": "https://www.linkedin.com/"
+	},
+	"projekty": [
+		{
+			"name": "[Projekt 01]",
+			"lang": "[Język]",
+			"desc": {
+				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
+				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+			},
+			"tags": ["[tag]", "[tag]", "[tag]"],
+			"url": "https://github.com/"
+		},
+		{
+			"name": "[Projekt 02]",
+			"lang": "[Język]",
+			"desc": {
+				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
+				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+			},
+			"tags": ["[tag]", "[tag]", "[tag]"],
+			"url": "https://github.com/"
+		},
+		{
+			"name": "[Projekt 03]",
+			"lang": "[Język]",
+			"desc": {
+				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
+				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+			},
+			"tags": ["[tag]", "[tag]", "[tag]"],
+			"url": "https://github.com/"
+		},
+		{
+			"name": "[Projekt 04]",
+			"lang": "[Język]",
+			"desc": {
+				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
+				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+			},
+			"tags": ["[tag]", "[tag]", "[tag]"],
+			"url": "https://github.com/"
+		},
+		{
+			"name": "[Projekt 05]",
+			"lang": "[Język]",
+			"desc": {
+				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
+				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+			},
+			"tags": ["[tag]", "[tag]", "[tag]"],
+			"url": "https://github.com/"
+		},
+		{
+			"name": "[Projekt 06]",
+			"lang": "[Język]",
+			"desc": {
+				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
+				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+			},
+			"tags": ["[tag]", "[tag]", "[tag]"],
+			"url": "https://github.com/"
+		}
+	]
+}

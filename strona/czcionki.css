@@ -1,0 +1,47 @@
+@font-face {
+	font-family: "Archivo Black";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("czcionki/ArchivoBlack-Regular.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Atkinson Hyperlegible";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("czcionki/AtkinsonHyperlegible-Regular.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Atkinson Hyperlegible";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("czcionki/AtkinsonHyperlegible-Bold.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Atkinson Hyperlegible";
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url("czcionki/AtkinsonHyperlegible-Italic.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Space Mono";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("czcionki/SpaceMono-Regular.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Space Mono";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("czcionki/SpaceMono-Bold.ttf") format("truetype");
+}

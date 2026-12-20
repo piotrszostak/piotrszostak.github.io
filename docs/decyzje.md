@@ -32,3 +32,13 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Hosting: GitHub Pages** (konto i wysyłka – użytkownik). Odrzucone: Codeberg Pages, decyzja później.
 - **Przypadki skrajne (założenia):** projekt bez linku – bez przycisku GITHUB; pusta lista – napis „Projekty wkrótce”; telefon i klawiatura jak w makiecie (link „Przejdź do projektów”, widoczne obramowanie fokusu).
 - **Nie robimy teraz:** wersja kosmiczna (krok 2: m.in. która wersja domyślna, czy przełącznik wersji jest zapamiętany), formularz kontaktowy, statystyki odwiedzin.
+
+## 2026-12-20 – pierwszy plaster: wersja jasna
+
+- **Dane w `strona/dane.json`**: imię, logo, rola i „o mnie” (PL/EN), kontakty, projekty (`name`, `lang`, `desc` PL/EN, `tags` jako lista, `url` opcjonalny). Napisy interfejsu (menu, przyciski, dymek) w `strona/teksty.js`, nie w danych (założenie: to nie treść o autorze). Złe dane (brak tłumaczenia, zły typ) dają komunikat ze wskazaniem pola, a na stronie „Nie udało się wczytać projektów” (założenie).
+- **Język przeglądarki = pierwszy z listy preferowanych** (`navigator.languages[0]`); polski tylko, gdy jest pierwszy (założenie).
+- **Czcionki w TTF** prosto z google/fonts, bez zamiany na WOFF2 – zamiana wymagałaby dodatkowego narzędzia (założenie, zaakceptowane w planie).
+- **Księżyc: zdjęcie LRO (NASA/GSFC/ASU, PD) z rastrem `h6x6a`** – kropki widoczne, morza i kratery czytelne; odrzucone `h8x8o` (gubi kratery) i `o8x8` (wygląda jak szum).
+- **Pas kropek nad kontaktem w CSS** zamiast obrazka z makiety (założenie).
+- **Dymek „już wkrótce” ma szerokość przycisku i stoi pod nim** – na telefonie przycisk jest po lewej i szerszy dymek wychodził za ekran (założenie). Zamyka go też Escape.
+- **Napisy zastępcze do czasu wczytania danych są ukryte** (żeby nie mignęło „Portfolio” przed imieniem) (założenie).

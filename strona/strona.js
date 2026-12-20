@@ -1,0 +1,182 @@
+// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje PL | EN i dymek.
+
+import { projektyDoWidoku, sprawdzDane, wybierzJezyk } from "./logika.js";
+import { TEKSTY } from "./teksty.js";
+
+/** @typedef {import("../typy").Jezyk} Jezyk */
+
+const KLUCZ_JEZYKA = "jezyk";
+const CZAS_DYMKA_MS = 4000;
+
+/** @returns {string | null} */
+function zapamietanyJezyk() {
+	try {
+		return localStorage.getItem(KLUCZ_JEZYKA);
+	} catch {
+		return null; // pamięć zablokowana (np. tryb prywatny) – jak pierwsza wizyta
+	}
+}
+
+/** @param {Jezyk} jezyk */
+function zapamietajJezyk(jezyk) {
+	try {
+		localStorage.setItem(KLUCZ_JEZYKA, jezyk);
+	} catch {
+		// bez pamięci wybór działa do końca wizyty
+	}
+}
+
+/**
+ * @template {Element} T
+ * @param {string} selektor
+ * @param {{ new (): T }} typ
+ * @returns {T}
+ */
+function element(selektor, typ) {
+	const el = document.querySelector(selektor);
+	if (!(el instanceof typ)) throw new Error(`Brak elementu ${selektor}`);
+	return el;
+}
+
+const lista = element("#lista", HTMLElement);
+const szablon = element("#szablon-projektu", HTMLTemplateElement);
+const kosmos = element("#kosmos", HTMLButtonElement);
+const dymek = element("#dymek", HTMLElement);
+
+/** @type {import("../typy").Dane | null} */
+let dane = null;
+/** @type {Jezyk} */
+let jezyk = wybierzJezyk(zapamietanyJezyk(), navigator.languages ?? []);
+let bladDanych = false;
+
+/**
+ * @param {string} selektor
+ * @param {(el: HTMLElement) => void} zrob
+ */
+function kazdy(selektor, zrob) {
+	for (const el of document.querySelectorAll(selektor)) {
+		if (el instanceof HTMLElement) zrob(el);
+	}
+}
+
+function pokazListe() {
+	const t = TEKSTY[jezyk];
+	if (bladDanych || !dane) {
+		lista.innerHTML = "";
+		const p = document.createElement("p");
+		p.className = "pusto";
+		p.textContent = bladDanych ? t.blad : "";
+		lista.append(p);
+		return;
+	}
+	const projekty = projektyDoWidoku(dane.projekty, jezyk);
+	if (projekty.length === 0) {
+		const p = document.createElement("p");
+		p.className = "pusto";
+		p.textContent = t.pusto;
+		lista.replaceChildren(p);
+		return;
+	}
+	lista.replaceChildren(
+		...projekty.map((p) => {
+			const kopia = /** @type {DocumentFragment} */ (
+				szablon.content.cloneNode(true)
+			);
+			const w = (/** @type {string} */ s) =>
+				/** @type {HTMLElement} */ (kopia.querySelector(s));
+			w(".faza").style.setProperty("--maska", p.maska);
+			w(".num").textContent = p.num;
+			w(".nazwa").textContent = p.name;
+			w(".desc").textContent = p.desc;
+			w(".meta").textContent = p.tags ? `${p.lang} · ${p.tags}` : p.lang;
+			const link = /** @type {HTMLAnchorElement} */ (w(".link"));
+			if (p.url) {
+				link.href = p.url;
+				link.setAttribute("aria-label", `GITHUB: ${p.name}`);
+			} else link.remove();
+			return kopia;
+		}),
+	);
+}
+
+function pokaz() {
+	const t = TEKSTY[jezyk];
+	document.documentElement.lang = jezyk;
+	kazdy("[data-t]", (el) => {
+		el.textContent = t[/** @type {string} */ (el.dataset.t)];
+	});
+	kazdy("[data-t-label]", (el) => {
+		el.setAttribute("aria-label", t[/** @type {string} */ (el.dataset.tLabel)]);
+	});
+	kazdy("[data-jezyk]", (el) => {
+		el.setAttribute("aria-pressed", String(el.dataset.jezyk === jezyk));
+	});
+	if (dymek.textContent) dymek.textContent = t.wkrotce;
+	if (dane) {
+		const d = dane;
+		document.title = `${d.logo} – ${t.tytul}`;
+		const pola = {
+			imie: d.imie,
+			logo: d.logo,
+			rola: d.rola[jezyk],
+			oMnie: d.oMnie[jezyk],
+		};
+		kazdy("[data-pole]", (el) => {
+			el.textContent = pola[/** @type {keyof typeof pola} */ (el.dataset.pole)];
+		});
+		kazdy("[data-link]", (el) => {
+			const rodzaj = /** @type {keyof typeof d.kontakt} */ (el.dataset.link);
+			const adres = d.kontakt[rodzaj];
+			if (rodzaj === "email") {
+				el.setAttribute("href", `mailto:${adres}`);
+				el.textContent = adres.toUpperCase();
+			} else el.setAttribute("href", adres);
+		});
+	}
+	pokazListe();
+}
+
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let zegarDymka;
+
+function schowajDymek() {
+	clearTimeout(zegarDymka);
+	dymek.classList.remove("widoczny");
+	dymek.textContent = "";
+}
+
+kosmos.addEventListener("click", () => {
+	clearTimeout(zegarDymka);
+	dymek.textContent = TEKSTY[jezyk].wkrotce;
+	dymek.classList.add("widoczny");
+	zegarDymka = setTimeout(schowajDymek, CZAS_DYMKA_MS);
+});
+
+document.addEventListener("click", (e) => {
+	if (e.target instanceof Node && !kosmos.contains(e.target)) schowajDymek();
+});
+
+document.addEventListener("keydown", (e) => {
+	if (e.key === "Escape") schowajDymek();
+});
+
+kazdy("[data-jezyk]", (el) => {
+	el.addEventListener("click", () => {
+		jezyk = el.dataset.jezyk === "pl" ? "pl" : "en";
+		zapamietajJezyk(jezyk);
+		pokaz();
+	});
+});
+
+pokaz();
+
+try {
+	const odpowiedz = await fetch("dane.json");
+	if (!odpowiedz.ok) throw new Error(`dane.json: HTTP ${odpowiedz.status}`);
+	dane = sprawdzDane(await odpowiedz.json());
+} catch (blad) {
+	bladDanych = true;
+	console.error(blad);
+}
+pokaz();
+document.documentElement.classList.remove("czeka");

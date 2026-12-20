@@ -1,10 +1,39 @@
 // Wspólne typy dla skryptów strony; w plikach JS używane przez JSDoc: /** @type {import("../typy").Projekt} */
 
-/** Jeden wpis wspólnej listy projektów (pola jak w makiecie). */
+export type Jezyk = "pl" | "en";
+
+/** Tekst w obu językach strony. */
+export interface Tekst {
+	pl: string;
+	en: string;
+}
+
+/** Jeden wpis wspólnej listy projektów. Bez `url` strona nie pokazuje przycisku GITHUB. */
 export interface Projekt {
+	name: string;
+	lang: string;
+	desc: Tekst;
+	tags: string[];
+	url?: string;
+}
+
+/** Zawartość `strona/dane.json` – jedna dla obu wersji strony. */
+export interface Dane {
+	imie: string;
+	logo: string;
+	rola: Tekst;
+	oMnie: Tekst;
+	kontakt: { email: string; github: string; linkedin: string };
+	projekty: Projekt[];
+}
+
+/** Projekt gotowy do pokazania w wybranym języku. */
+export interface ProjektWidok {
+	num: string;
 	name: string;
 	lang: string;
 	desc: string;
 	tags: string;
-	url: string;
+	url: string | null;
+	maska: string;
 }

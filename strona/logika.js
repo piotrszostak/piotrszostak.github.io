@@ -1,0 +1,106 @@
+// Logika bez DOM: wybór języka, sprawdzenie danych, przygotowanie listy projektów.
+
+/** @typedef {import("../typy").Jezyk} Jezyk */
+
+/**
+ * Zapamiętany wybór → język przeglądarki (polski → PL) → EN.
+ * @param {string | null} zapamietany
+ * @param {readonly string[]} jezykiPrzegladarki
+ * @returns {Jezyk}
+ */
+export function wybierzJezyk(zapamietany, jezykiPrzegladarki) {
+	if (zapamietany === "pl" || zapamietany === "en") return zapamietany;
+	const pierwszy = jezykiPrzegladarki[0]?.toLowerCase() ?? "";
+	return pierwszy === "pl" || pierwszy.startsWith("pl-") ? "pl" : "en";
+}
+
+/**
+ * @param {unknown} w
+ * @param {string} sciezka
+ * @returns {string}
+ */
+function napis(w, sciezka) {
+	if (typeof w !== "string")
+		throw new Error(`Złe dane: ${sciezka} ma być tekstem`);
+	return w;
+}
+
+/**
+ * @param {unknown} w
+ * @param {string} sciezka
+ * @returns {Record<string, unknown>}
+ */
+function obiekt(w, sciezka) {
+	if (typeof w !== "object" || w === null || Array.isArray(w)) {
+		throw new Error(`Złe dane: brak ${sciezka}`);
+	}
+	return /** @type {Record<string, unknown>} */ (w);
+}
+
+/**
+ * @param {unknown} w
+ * @param {string} sciezka
+ */
+function tekst(w, sciezka) {
+	const t = obiekt(w, sciezka);
+	napis(t.pl, `${sciezka}.pl`);
+	napis(t.en, `${sciezka}.en`);
+}
+
+/**
+ * Sprawdza zawartość `dane.json`; przy błędzie rzuca wyjątek ze wskazaniem pola.
+ * @param {unknown} w
+ * @returns {import("../typy").Dane}
+ */
+export function sprawdzDane(w) {
+	const d = obiekt(w, "dane");
+	napis(d.imie, "imie");
+	napis(d.logo, "logo");
+	tekst(d.rola, "rola");
+	tekst(d.oMnie, "oMnie");
+	const k = obiekt(d.kontakt, "kontakt");
+	for (const pole of ["email", "github", "linkedin"])
+		napis(k[pole], `kontakt.${pole}`);
+	if (!Array.isArray(d.projekty))
+		throw new Error("Złe dane: projekty mają być listą");
+	d.projekty.forEach((p, i) => {
+		const s = `projekty[${i}]`;
+		const o = obiekt(p, s);
+		napis(o.name, `${s}.name`);
+		napis(o.lang, `${s}.lang`);
+		tekst(o.desc, `${s}.desc`);
+		if (!Array.isArray(o.tags))
+			throw new Error(`Złe dane: ${s}.tags ma być listą`);
+		o.tags.forEach((t, j) => {
+			napis(t, `${s}.tags[${j}]`);
+		});
+		if (o.url !== undefined) napis(o.url, `${s}.url`);
+	});
+	return /** @type {import("../typy").Dane} */ (w);
+}
+
+// Fazy księżyca przy numerach z makiety: położenie cienia w %, 0 = pełnia.
+const FAZY = [100, 80, 62, 50, 38, 20, 0];
+
+/**
+ * @param {readonly import("../typy").Projekt[]} projekty
+ * @param {Jezyk} jezyk
+ * @returns {import("../typy").ProjektWidok[]}
+ */
+export function projektyDoWidoku(projekty, jezyk) {
+	return projekty.map((p, i) => {
+		const x = FAZY[i % FAZY.length];
+		return {
+			num: String(i + 1).padStart(2, "0"),
+			name: p.name,
+			lang: p.lang,
+			desc: p.desc[jezyk],
+			tags: p.tags.join(" · "),
+			url: p.url ?? null,
+			maska:
+				x === 0
+					? "none"
+					: `radial-gradient(circle at ${x}% 40%, transparent 0 42%, #000 43%)`,
+		};
+	});
+}

@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+	projektyDoWidoku,
+	sprawdzDane,
+	wybierzJezyk,
+} from "../strona/logika.js";
+
+/** Stały przykład danych – tak wygląda `strona/dane.json`. */
+function przyklad() {
+	return {
+		imie: "Ala Kowalska",
+		logo: "AlaWorks",
+		rola: { pl: "programistka", en: "developer" },
+		oMnie: { pl: "Piszę strony.", en: "I build websites." },
+		kontakt: {
+			email: "ala@example.com",
+			github: "https://github.com/ala",
+			linkedin: "https://www.linkedin.com/in/ala",
+		},
+		projekty: [
+			{
+				name: "Zegar",
+				lang: "JavaScript",
+				desc: { pl: "Zegar w terminalu.", en: "A terminal clock." },
+				tags: ["cli", "czas"],
+				url: "https://github.com/ala/zegar",
+			},
+			{
+				name: "Notatki",
+				lang: "Rust",
+				desc: { pl: "Notatnik offline.", en: "Offline notebook." },
+				tags: [],
+			},
+		],
+	};
+}
+
+test("zapamiętany język wygrywa z przeglądarką", () => {
+	assert.equal(wybierzJezyk("en", ["pl-PL"]), "en");
+	assert.equal(wybierzJezyk("pl", ["de-DE"]), "pl");
+});
+
+test("bez zapamiętanego: polska przeglądarka daje PL", () => {
+	assert.equal(wybierzJezyk(null, ["pl-PL", "en-US"]), "pl");
+	assert.equal(wybierzJezyk(null, ["pl"]), "pl");
+});
+
+test("bez zapamiętanego: każdy inny język przeglądarki daje EN", () => {
+	assert.equal(wybierzJezyk(null, ["de-DE", "pl-PL"]), "en");
+	assert.equal(wybierzJezyk(null, ["en-GB"]), "en");
+});
+
+test("brak języków przeglądarki i śmieci w pamięci dają EN", () => {
+	assert.equal(wybierzJezyk(null, []), "en");
+	assert.equal(wybierzJezyk("fr", []), "en");
+});
+
+test("poprawne dane przechodzą sprawdzenie bez zmian", () => {
+	const dane = przyklad();
+	assert.deepEqual(sprawdzDane(dane), przyklad());
+});
+
+test("brak tłumaczenia jest błędem ze wskazaniem miejsca", () => {
+	const dane = przyklad();
+	// @ts-expect-error – celowo psujemy dane
+	delete dane.projekty[1].desc.en;
+	assert.throws(() => sprawdzDane(dane), /projekty\[1\]\.desc\.en/);
+});
+
+test("brak listy projektów albo zły typ pola jest błędem", () => {
+	const bezListy = /** @type {any} */ (przyklad());
+	delete bezListy.projekty;
+	assert.throws(() => sprawdzDane(bezListy), /projekty/);
+	const zleTagi = /** @type {any} */ (przyklad());
+	zleTagi.projekty[0].tags = "cli · czas";
+	assert.throws(() => sprawdzDane(zleTagi), /projekty\[0\]\.tags/);
+	assert.throws(() => sprawdzDane(null), /dane/);
+});
+
+test("projekty w wybranym języku, z numerem i tagami", () => {
+	const [zegar, notatki] = projektyDoWidoku(przyklad().projekty, "en");
+	assert.equal(zegar.num, "01");
+	assert.equal(zegar.name, "Zegar");
+	assert.equal(zegar.desc, "A terminal clock.");
+	assert.equal(zegar.lang, "JavaScript");
+	assert.equal(zegar.tags, "cli · czas");
+	assert.equal(zegar.url, "https://github.com/ala/zegar");
+	assert.equal(notatki.num, "02");
+	assert.equal(
+		projektyDoWidoku(przyklad().projekty, "pl")[1].desc,
+		"Notatnik offline.",
+	);
+});
+
+test("projekt bez linku dostaje url null, bez tagów – pusty napis", () => {
+	const notatki = projektyDoWidoku(przyklad().projekty, "pl")[1];
+	assert.equal(notatki.url, null);
+	assert.equal(notatki.tags, "");
+});
+
+test("pusta lista daje pustą listę, numery od 10 bez dopełnienia", () => {
+	assert.deepEqual(projektyDoWidoku([], "pl"), []);
+	const jedenascie = Array.from({ length: 11 }, () => przyklad().projekty[0]);
+	assert.equal(projektyDoWidoku(jedenascie, "pl")[10].num, "11");
+});
+
+test("fazy księżyca przy numerach powtarzają się co 7, siódma to pełnia", () => {
+	const lista = Array.from({ length: 8 }, () => przyklad().projekty[0]);
+	const widok = projektyDoWidoku(lista, "pl");
+	assert.equal(widok[6].maska, "none");
+	assert.notEqual(widok[0].maska, "none");
+	assert.equal(widok[7].maska, widok[0].maska);
+});

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Portfolio</title>
+		<link rel="stylesheet" href="czcionki.css">
+		<link rel="stylesheet" href="style.css">
+		<script>
+		// Do wczytania danych chowa napisy zastępcze, żeby nie mignęły.
+		document.documentElement.classList.add("czeka");
+		</script>
+		<script type="module" src="strona.js"></script>
+	</head>
+	<body>
+		<a class="skip" href="#pozycje" data-t="skip">Przejdź do projektów</a>
+		<div class="kartka">
+			<header class="naglowek">
+				<a class="logo" href="#top">
+					<span class="logo-paski" aria-hidden="true"
+						><span></span><span></span><span></span></span
+					>
+					<span class="logo-napis" data-pole="logo">Portfolio</span>
+				</a>
+				<nav class="menu" data-t-label="menu" aria-label="Menu">
+					<a href="#pozycje" data-t="projekty">PROJEKTY</a>
+					<a href="#kontakt" data-t="kontakt">KONTAKT</a>
+					<fieldset class="jezyki" data-t-label="jezyk" aria-label="Język">
+						<button type="button" data-jezyk="pl" lang="pl">PL</button>
+						<span aria-hidden="true">|</span>
+						<button type="button" data-jezyk="en" lang="en">EN</button>
+					</fieldset>
+					<span class="kosmos">
+						<button type="button" class="bk ol" id="kosmos" data-t="kosmos">
+							✦ WERSJA KOSMICZNA
+						</button>
+						<span class="dymek" id="dymek" role="status"></span>
+					</span>
+				</nav>
+			</header>
+			<div class="linia" aria-hidden="true"></div>
+
+			<section id="top" class="o-mnie">
+				<div class="o-mnie-tekst">
+					<h1 data-pole="imie">Portfolio</h1>
+					<p class="rola" data-pole="rola"></p>
+					<p class="opis" data-pole="oMnie"></p>
+					<div class="przyciski">
+						<a class="bk" href="#pozycje" data-t="zobacz">ZOBACZ PROJEKTY ↓</a>
+						<a class="bk ol" href="https://github.com/" data-link="github"
+							>GITHUB ↗</a
+						>
+					</div>
+				</div>
+				<div class="o-mnie-ksiezyc" aria-hidden="true">
+					<img src="grafiki/ksiezyc.png" alt="" width="880" height="880">
+				</div>
+			</section>
+
+			<section id="pozycje" class="projekty" aria-labelledby="projekty-tytul">
+				<div class="projekty-gora">
+					<h2 id="projekty-tytul" data-t="projekty">PROJEKTY</h2>
+					<span class="kod" aria-hidden="true"></span>
+				</div>
+				<div id="lista"></div>
+			</section>
+
+			<div class="zanik" aria-hidden="true"></div>
+
+			<section id="kontakt" class="kontakt" aria-labelledby="kontakt-tytul">
+				<h2 id="kontakt-tytul" data-t="napisz">Napisz do mnie</h2>
+				<div class="przyciski">
+					<a class="bk bw" data-link="email" href="mailto:">E-MAIL</a>
+					<a class="bk bw" data-link="github" href="https://github.com/"
+						>GITHUB</a
+					>
+					<a class="bk bw" data-link="linkedin" href="https://www.linkedin.com/"
+						>LINKEDIN</a
+					>
+				</div>
+			</section>
+
+			<footer class="stopka">
+				<p>© 2026 <span data-pole="imie"></span></p>
+			</footer>
+		</div>
+
+		<template id="szablon-projektu">
+			<article class="proj">
+				<div class="proj-num" aria-hidden="true">
+					<span class="faza"></span>
+					<span class="num"></span>
+				</div>
+				<div class="proj-tresc">
+					<h3 class="nazwa">Projekt</h3>
+					<p class="desc"></p>
+					<p class="meta"></p>
+				</div>
+				<a class="bk link" href="https://github.com/">GITHUB →</a>
+			</article>
+		</template>
+	</body>
+</html>
