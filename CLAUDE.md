@@ -22,6 +22,7 @@ Zasady tej aplikacji:
 - Typy w JS opisujesz komentarzami JSDoc; TypeScript tylko sprawdza (`checkJs`), nic nie buduje.
 - Animacje wyłączają się przy `prefers-reduced-motion`; obie wersje działają z klawiatury i w rozmiarze telefonu.
 - Pułapka: w `files.includes` Biome tylko konkretne pliki i foldery, bez wzorów typu `*.json` w katalogu głównym – w sandboksie łapią zaślepki (`.mcp.json`) i kończą się „Permission denied”.
+- Pułapka: makiety to kanwa Claude Design – `read_artifact` nie pokazuje treści; czytaj `list_files` + `read_file` (`project/Main.dc.html` – kosmiczna, `project/Receipt.dc.html` – jasna). Google Fonts z makiet zamieniasz na czcionki w `strona/`.
 - Pułapka: `typy.d.ts` zostaje w `include` `jsconfig.json` – bez żadnego pliku TypeScript kończy się błędem TS18003 („No inputs were found”).
 
 # Jak ze mną pracować
