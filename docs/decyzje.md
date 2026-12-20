@@ -19,7 +19,8 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 ## 2026-12-20 – zakres pierwszej wersji (`/wypytaj`)
 
-- **Pierwsza wersja = wersja jasna z makiety** (nagłówek, o mnie, lista projektów, kontakt, stopka); przycisk do wersji kosmicznej ukryty do kroku 2. Powód: nie czeka na grafiki planet. Odrzucone: obie wersje od razu, najpierw kosmiczna.
+- **Pierwsza wersja = wersja jasna z makiety** (nagłówek, o mnie, lista projektów, kontakt, stopka). Powód: nie czeka na grafiki planet. Odrzucone: obie wersje od razu, najpierw kosmiczna.
+- **Przycisk „✦ WERSJA KOSMICZNA” widoczny od pierwszej wersji, obok „PL | EN”**; do kroku 2 klik pokazuje pod nim dymek „Wersja kosmiczna już wkrótce” (PL/EN), który znika po ok. 4 s albo po kliknięciu obok, odczytywany przez czytniki ekranu. Zmienia wcześniejsze „przycisk ukryty do kroku 2” (prośba użytkownika). Odrzucone: okienko na środku z „OK”, chwilowa zmiana napisu na przycisku.
 - **Treść: znaczniki z makiety** ([Twoje imię], [Projekt 01]…), użytkownik uzupełni później. Odrzucone: prawdziwe dane od razu.
 - **Dwa języki, PL i EN, od pierwszej wersji.** Powód: od tego zależy kształt danych, później byłaby przeróbka. Odrzucone: tylko polski, tylko angielski, EN później.
 - **Przełącznik „PL | EN” w nagłówku**, teksty zmieniają się w miejscu, wybór zapamiętany w przeglądarce. Odrzucone: osobne adresy (`/en/`).
