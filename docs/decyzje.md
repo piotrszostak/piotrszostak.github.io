@@ -16,3 +16,18 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Podgląd: serwer z Pythona** (`python3 -m http.server`) – bez biblioteki (założenie).
 - **Typy wpisu projektu w `typy.d.ts`** według pól makiety (name, lang, desc, tags, url); do zmiany po `/wypytaj` (założenie).
 - **Otwarte:** pochodzenie grafik z makiety (planety, tło, księżyc) – do ustalenia przed użyciem; bez źródła PD/CC0 szukamy zamienników.
+
+## 2026-12-20 – zakres pierwszej wersji (`/wypytaj`)
+
+- **Pierwsza wersja = wersja jasna z makiety** (nagłówek, o mnie, lista projektów, kontakt, stopka); przycisk do wersji kosmicznej ukryty do kroku 2. Powód: nie czeka na grafiki planet. Odrzucone: obie wersje od razu, najpierw kosmiczna.
+- **Treść: znaczniki z makiety** ([Twoje imię], [Projekt 01]…), użytkownik uzupełni później. Odrzucone: prawdziwe dane od razu.
+- **Dwa języki, PL i EN, od pierwszej wersji.** Powód: od tego zależy kształt danych, później byłaby przeróbka. Odrzucone: tylko polski, tylko angielski, EN później.
+- **Przełącznik „PL | EN” w nagłówku**, teksty zmieniają się w miejscu, wybór zapamiętany w przeglądarce. Odrzucone: osobne adresy (`/en/`).
+- **Pierwsza wizyta: język z przeglądarki** (polski → PL, każdy inny → EN). Odrzucone: zawsze polski.
+- **Jeden plik z danymi** dla obu wersji strony: o mnie, kontakty i projekty, każdy tekst w PL i EN (założenie: format JSON w `strona/`, wypełniany skryptem).
+- **Grafiki: zamienniki PD/CC0** zamiast grafik z makiety o nieznanym pochodzeniu; źródła w `strona/ZRODLA.md`. Odrzucone: oryginały, same kształty CSS. Zamyka „Otwarte” wyżej.
+- **Księżyc w nagłówku: zdjęcie NASA (domena publiczna) przerobione na czarno-biały raster kropkowy.** Odrzucone: księżyc z CSS, brak grafiki.
+- **Czcionki z makiety** (Archivo Black, Atkinson Hyperlegible, Space Mono; w kroku 2 Press Start 2P, Pixelify Sans – wszystkie OFL) w projekcie (założenie, wynika z zasad projektu).
+- **Hosting: GitHub Pages** (konto i wysyłka – użytkownik). Odrzucone: Codeberg Pages, decyzja później.
+- **Przypadki skrajne (założenia):** projekt bez linku – bez przycisku GITHUB; pusta lista – napis „Projekty wkrótce”; telefon i klawiatura jak w makiecie (link „Przejdź do projektów”, widoczne obramowanie fokusu).
+- **Nie robimy teraz:** wersja kosmiczna (krok 2: m.in. która wersja domyślna, czy przełącznik wersji jest zapamiętany), formularz kontaktowy, statystyki odwiedzin.
