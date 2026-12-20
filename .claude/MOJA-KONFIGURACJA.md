@@ -27,3 +27,7 @@ Wyłączonych zasad i skilli nie ma. Praktyki „proponuj” działają na `/naz
 | Sprawdź wszystko | `npm run sprawdz` | Biome, typy, testy; uruchamia go bramka (`SPRAWDZENIE` w `.githooks/pre-commit`) | wyczyść `SPRAWDZENIE` |
 | Podgląd strony | `.claude/launch.json`, wpis `portfolio` | serwer Pythona na `strona/` w panelu podglądu, port z `PORT` | usuń wpis |
 | Skille „proponuj” | `skillOverrides` (propozycja `.claude/do-centrali/skille-projektu.md`, wgrywasz w edytorze) | szkic, prototyp, makiety, na-telefonie, symulacja-uzytkownikow, szybki-start, przeglad-zasad, ocena-projektu tylko na `/nazwa` | usuń wpis w `skillOverrides` |
+
+## Zmiany z edytora
+
+- 2026-12-20: uprawnienia: propozycja Claude'a – Praktyki z trybu „proponuj” mają się nie uruchamiać same, tylko na /nazwa albo po propozycji agenta.

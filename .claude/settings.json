@@ -101,8 +101,23 @@
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/blokada-gita.js" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/blokada-gita.js"
+          }
+        ]
       }
     ]
+  },
+  "skillOverrides": {
+    "szkic": "user-invocable-only",
+    "prototyp": "user-invocable-only",
+    "makiety": "user-invocable-only",
+    "na-telefonie": "user-invocable-only",
+    "symulacja-uzytkownikow": "user-invocable-only",
+    "szybki-start": "user-invocable-only",
+    "przeglad-zasad": "user-invocable-only",
+    "ocena-projektu": "user-invocable-only"
   }
 }
