@@ -21,6 +21,8 @@ Zasady tej aplikacji:
 - Lista projektów jest jedna, dla obu wersji; nowy projekt to nowy wpis na liście, bez zmian w kodzie stron.
 - Typy w JS opisujesz komentarzami JSDoc; TypeScript tylko sprawdza (`checkJs`), nic nie buduje.
 - Animacje wyłączają się przy `prefers-reduced-motion`; obie wersje działają z klawiatury i w rozmiarze telefonu.
+- Pułapka: w `files.includes` Biome tylko konkretne pliki i foldery, bez wzorów typu `*.json` w katalogu głównym – w sandboksie łapią zaślepki (`.mcp.json`) i kończą się „Permission denied”.
+- Pułapka: `typy.d.ts` zostaje w `include` `jsconfig.json` – bez żadnego pliku TypeScript kończy się błędem TS18003 („No inputs were found”).
 
 # Jak ze mną pracować
 
