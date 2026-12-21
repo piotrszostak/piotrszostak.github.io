@@ -93,7 +93,8 @@
         "github.com",
         "api.github.com",
         "codeload.github.com",
-        "*.githubusercontent.com"
+        "*.githubusercontent.com",
+        "commons.wikimedia.org"
       ]
     }
   },
