@@ -79,15 +79,33 @@ export function sprawdzDane(w) {
 	return /** @type {import("../typy").Dane} */ (w);
 }
 
-// Planety przy numerach; wygląd każdej w style.css (`.planeta[data-planeta]`).
-const PLANETY = /** @type {const} */ ([
-	"pierscien",
-	"ksiezyc",
-	"paski",
-	"kratery",
-	"poswiata",
-	"dwa-ksiezyce",
-]);
+// Planety przy numerach, w kolejności projektów; pliki w `grafiki/planety/`.
+const PLANETY = [
+	"mars-kanaly-1",
+	"mars-kanaly-2",
+	"wnetrze-ziemi",
+	"jowisz-zorza",
+	"pluton",
+	"merkury",
+	"wenus",
+	"ziemia",
+	"mars",
+	"uran-sierp",
+	"io",
+	"kallisto",
+	"mimas",
+	"tytan",
+	"ganimedes",
+	"mars-1877-trouvelot",
+	"jowisz-1880",
+	"mars-1877-green",
+	"tryton",
+	"europa",
+	"japet",
+	"ksiezyc-1647",
+	"ksiezyc-1645",
+	"enceladus",
+];
 
 /**
  * @param {readonly import("../typy").Projekt[]} projekty
@@ -102,6 +120,6 @@ export function projektyDoWidoku(projekty, jezyk) {
 		desc: p.desc[jezyk],
 		tags: p.tags.join(" · "),
 		url: p.url ?? null,
-		planeta: PLANETY[i % PLANETY.length],
+		planeta: `grafiki/planety/${PLANETY[i % PLANETY.length]}.png`,
 	}));
 }

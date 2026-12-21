@@ -84,7 +84,7 @@ function pokazListe() {
 			);
 			const w = (/** @type {string} */ s) =>
 				/** @type {HTMLElement} */ (kopia.querySelector(s));
-			w(".planeta").dataset.planeta = p.planeta;
+			/** @type {HTMLImageElement} */ (w(".planeta")).src = p.planeta;
 			w(".num").textContent = p.num;
 			w(".nazwa").textContent = p.name;
 			w(".desc").textContent = p.desc;

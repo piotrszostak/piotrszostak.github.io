@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import {
 	projektyDoWidoku,
@@ -105,10 +106,20 @@ test("pusta lista daje pustą listę, numery od 10 bez dopełnienia", () => {
 	assert.equal(projektyDoWidoku(jedenascie, "pl")[10].num, "11");
 });
 
-test("sześć pierwszych projektów ma różne planety, siódmy zaczyna od nowa", () => {
-	const lista = Array.from({ length: 7 }, () => przyklad().projekty[0]);
+test("24 pierwsze projekty mają różne planety, 25. zaczyna od nowa", () => {
+	const lista = Array.from({ length: 25 }, () => przyklad().projekty[0]);
 	const planety = projektyDoWidoku(lista, "pl").map((p) => p.planeta);
-	assert.ok(planety.every(Boolean));
-	assert.equal(new Set(planety.slice(0, 6)).size, 6);
-	assert.equal(planety[6], planety[0]);
+	assert.equal(new Set(planety.slice(0, 24)).size, 24);
+	assert.equal(planety[0], "grafiki/planety/mars-kanaly-1.png");
+	assert.equal(planety[23], "grafiki/planety/enceladus.png");
+	assert.equal(planety[24], planety[0]);
+});
+
+test("każda planeta ma plik z grafiką", () => {
+	const lista = Array.from({ length: 24 }, () => przyklad().projekty[0]);
+	for (const { planeta } of projektyDoWidoku(lista, "pl"))
+		assert.ok(
+			existsSync(new URL(`../strona/${planeta}`, import.meta.url)),
+			planeta,
+		);
 });
