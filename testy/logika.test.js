@@ -105,10 +105,10 @@ test("pusta lista daje pustą listę, numery od 10 bez dopełnienia", () => {
 	assert.equal(projektyDoWidoku(jedenascie, "pl")[10].num, "11");
 });
 
-test("fazy księżyca przy numerach powtarzają się co 7, siódma to pełnia", () => {
-	const lista = Array.from({ length: 8 }, () => przyklad().projekty[0]);
-	const widok = projektyDoWidoku(lista, "pl");
-	assert.equal(widok[6].maska, "none");
-	assert.notEqual(widok[0].maska, "none");
-	assert.equal(widok[7].maska, widok[0].maska);
+test("sześć pierwszych projektów ma różne planety, siódmy zaczyna od nowa", () => {
+	const lista = Array.from({ length: 7 }, () => przyklad().projekty[0]);
+	const planety = projektyDoWidoku(lista, "pl").map((p) => p.planeta);
+	assert.ok(planety.every(Boolean));
+	assert.equal(new Set(planety.slice(0, 6)).size, 6);
+	assert.equal(planety[6], planety[0]);
 });

@@ -35,5 +35,5 @@ export interface ProjektWidok {
 	desc: string;
 	tags: string;
 	url: string | null;
-	maska: string;
+	planeta: string;
 }

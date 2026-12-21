@@ -376,14 +376,115 @@ button:focus-visible {
 	width: 132px;
 }
 
-.faza {
+/* Planety: ::before to kula, ::after to pierścień, księżyc albo poświata */
+.planeta {
+	--raster:
+		radial-gradient(circle, var(--tusz) 1.2px, transparent 1.6px) 0 0 / 4px 4px;
 	flex: none;
-	width: 48px;
-	height: 48px;
+	position: relative;
+	width: 60px;
+	height: 60px;
+}
+
+.planeta::before,
+.planeta::after {
+	content: "";
+	position: absolute;
 	border-radius: 50%;
+}
+
+.planeta::before {
+	inset: 10%;
+	border: 2px solid var(--tusz);
+	background: var(--raster);
+}
+
+.planeta[data-planeta="pierscien"]::before {
+	inset: 20%;
+}
+
+/* Tył pierścienia (górna połowa) chowa się za kulą */
+.planeta[data-planeta="pierscien"]::after {
+	inset: 34% 0;
+	border: 3px solid var(--tusz);
+	rotate: -20deg;
+	mask:
+		linear-gradient(var(--tusz) 0 0) bottom / 100% 50% no-repeat,
+		linear-gradient(
+			90deg,
+			var(--tusz) 20%,
+			transparent 20% 80%,
+			var(--tusz) 80%
+		);
+}
+
+.planeta[data-planeta="ksiezyc"]::before {
+	inset: 22% 22% 0 0;
+}
+
+.planeta[data-planeta="ksiezyc"]::after {
+	inset: 0 0 76% 76%;
+	background: var(--tusz);
+}
+
+.planeta[data-planeta="paski"]::before {
+	rotate: -20deg;
 	background:
-		radial-gradient(circle, var(--tusz) 1.5px, transparent 2px) 0 0 / 6px 6px;
-	mask: var(--maska, none);
+		linear-gradient(var(--tusz) 0 0) 0 28% / 100% 12% no-repeat,
+		linear-gradient(var(--tusz) 0 0) 0 58% / 100% 20% no-repeat,
+		linear-gradient(var(--tusz) 0 0) 0 88% / 100% 8% no-repeat,
+		var(--raster);
+}
+
+.planeta[data-planeta="kratery"]::before {
+	background:
+		radial-gradient(
+			circle at 34% 34%,
+			var(--papier) 5px,
+			var(--tusz) 5.5px 7px,
+			transparent 7.5px
+		),
+		radial-gradient(
+			circle at 70% 56%,
+			var(--papier) 3.5px,
+			var(--tusz) 4px 5.5px,
+			transparent 6px
+		),
+		radial-gradient(
+			circle at 38% 76%,
+			var(--papier) 2.5px,
+			var(--tusz) 3px 4.5px,
+			transparent 5px
+		),
+		var(--raster);
+}
+
+.planeta[data-planeta="poswiata"]::before {
+	inset: 26%;
+	background: var(--tusz);
+}
+
+.planeta[data-planeta="poswiata"]::after {
+	inset: 0;
+	background: var(--raster);
+	mask: radial-gradient(
+		closest-side,
+		transparent 62%,
+		var(--tusz) 63% 98%,
+		transparent
+	);
+}
+
+.planeta[data-planeta="dwa-ksiezyce"]::before {
+	inset: 24%;
+}
+
+.planeta[data-planeta="dwa-ksiezyce"]::after {
+	inset: 0;
+	border-radius: 0;
+	background:
+		radial-gradient(circle at 86% 16%, var(--tusz) 5.5px, transparent 6px),
+		radial-gradient(circle at 10% 82%, var(--tusz) 4px, transparent 4.5px);
 }
 
 .num {

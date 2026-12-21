@@ -79,8 +79,15 @@ export function sprawdzDane(w) {
 	return /** @type {import("../typy").Dane} */ (w);
 }
 
-// Fazy księżyca przy numerach z makiety: położenie cienia w %, 0 = pełnia.
-const FAZY = [100, 80, 62, 50, 38, 20, 0];
+// Planety przy numerach; wygląd każdej w style.css (`.planeta[data-planeta]`).
+const PLANETY = /** @type {const} */ ([
+	"pierscien",
+	"ksiezyc",
+	"paski",
+	"kratery",
+	"poswiata",
+	"dwa-ksiezyce",
+]);
 
 /**
  * @param {readonly import("../typy").Projekt[]} projekty
@@ -88,19 +95,13 @@ const FAZY = [100, 80, 62, 50, 38, 20, 0];
  * @returns {import("../typy").ProjektWidok[]}
  */
 export function projektyDoWidoku(projekty, jezyk) {
-	return projekty.map((p, i) => {
-		const x = FAZY[i % FAZY.length];
-		return {
-			num: String(i + 1).padStart(2, "0"),
-			name: p.name,
-			lang: p.lang,
-			desc: p.desc[jezyk],
-			tags: p.tags.join(" · "),
-			url: p.url ?? null,
-			maska:
-				x === 0
-					? "none"
-					: `radial-gradient(circle at ${x}% 40%, transparent 0 42%, #000 43%)`,
-		};
-	});
+	return projekty.map((p, i) => ({
+		num: String(i + 1).padStart(2, "0"),
+		name: p.name,
+		lang: p.lang,
+		desc: p.desc[jezyk],
+		tags: p.tags.join(" · "),
+		url: p.url ?? null,
+		planeta: PLANETY[i % PLANETY.length],
+	}));
 }

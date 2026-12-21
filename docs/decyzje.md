@@ -42,3 +42,9 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Pas kropek nad kontaktem w CSS** zamiast obrazka z makiety (założenie).
 - **Dymek „już wkrótce” ma szerokość przycisku i stoi pod nim** – na telefonie przycisk jest po lewej i szerszy dymek wychodził za ekran (założenie). Zamyka go też Escape.
 - **Napisy zastępcze do czasu wczytania danych są ukryte** (żeby nie mignęło „Portfolio” przed imieniem) (założenie).
+
+## 2026-12-21 – planety przy projektach
+
+- **Sześć różnych planet zamiast faz księżyca** przy numerach projektów: z pierścieniem, z księżycem, w paski, z kraterami, z poświatą, z dwoma księżycami. Odrzucone: mieszanka różnych ciał (słońce, kometa, gwiazda…), wybór planety w danych projektu.
+- **Rysowane w CSS, w rastrze kropek jak księżyc w nagłówku**; po szóstym projekcie kolejność zaczyna się od nowa. Powód: bez nowych plików i licencji. Dotyczy tylko małych znaków w wersji jasnej; grafiki planet wersji kosmicznej dalej PD/CC0.
+- **Znak ma 60 px zamiast 48 px**, a raster jest gęstszy, żeby pierścień i kratery były czytelne (założenie).

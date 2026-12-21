@@ -84,7 +84,7 @@ function pokazListe() {
 			);
 			const w = (/** @type {string} */ s) =>
 				/** @type {HTMLElement} */ (kopia.querySelector(s));
-			w(".faza").style.setProperty("--maska", p.maska);
+			w(".planeta").dataset.planeta = p.planeta;
 			w(".num").textContent = p.num;
 			w(".nazwa").textContent = p.name;
 			w(".desc").textContent = p.desc;
