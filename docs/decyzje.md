@@ -54,3 +54,4 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **24 prawdziwe planety, księżyce i stare ryciny z Wikimedia Commons, we wzorze „Kratka”**; od 25. projektu kolejność zaczyna się od nowa. Powód: wybór użytkownika na planszy. Rozmiar 60 px bez zmian.
 - **Tylko domena publiczna.** Odrzucone: Jowisz w półcieniu (obróbka na CC BY 2.0); „Niebieska planeta” usunięta na prośbę użytkownika.
 - **Gotowe pliki PNG 180×180 zamiast przeróbki w przeglądarce** – 3 punkty na piksel, ostre na telefonie; wczytują się dopiero przy przewijaniu (założenie).
+- **Oryginały i skrypty zostają w gicie** (`oryginaly/planety/`, 2,3 MB, i `narzedzia/planety/`), poza stroną wysyłaną na hosting. Powód: prośba użytkownika, żeby dało się później zmienić grafiki. Zmiana wzoru: `node narzedzia/planety/przerob.mjs kropki` (także `paski`, `paski-skosne`, `kratka`).

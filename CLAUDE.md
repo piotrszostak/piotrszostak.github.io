@@ -13,7 +13,7 @@ Komendy:
 - sprawdź wszystko: `npm run sprawdz` (Biome, typy TypeScriptem, testy)
 - zbuduj: nie trzeba – `strona/` to gotowa strona do wysłania na hosting
 
-Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów); `testy/` – testy logiki (`node:test`); `docs/decyzje.md` – dziennik decyzji.
+Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów); `testy/` – testy logiki (`node:test`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `narzedzia/planety/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
 
 Zasady tej aplikacji:
 - Strona bez bibliotek i bez połączeń z obcymi serwerami: czcionki, grafiki i komponenty leżą w `strona/`, a nie z CDN ani z Google Fonts.
@@ -25,7 +25,7 @@ Zasady tej aplikacji:
 - Pułapka: makiety to kanwa Claude Design – `read_artifact` nie pokazuje treści; czytaj `list_files` + `read_file` (`project/Main.dc.html` – kosmiczna, `project/Receipt.dc.html` – jasna). Google Fonts z makiet zamieniasz na czcionki w `strona/`.
 - Pułapka: bramka commitu odrzuca w CSS odstępy w px (`gap`, `padding`, `margin`, `inset`) i kolory spoza zmiennych w `:root` – używaj skali `--oN` i kolorów z `strona/style.css`, nową wartość dopisz do skali.
 - Pułapka: `typy.d.ts` zostaje w `include` `jsconfig.json` – bez żadnego pliku TypeScript kończy się błędem TS18003 („No inputs were found”).
-- Pułapka: sandbox odrzuca pobieranie z internetu (`CONNECT tunnel failed, response 403`), także z `allowed_domains` – grafiki pobiera użytkownik skryptem z `_prototyp/`, a szukasz ich w panelu przeglądarki; podgląd pliku (`file://`) nie wczytuje obrazków z sieci, trzeba serwera z `launch.json`.
+- Pułapka: sandbox odrzuca pobieranie z internetu (`CONNECT tunnel failed, response 403`), dopóki nie podasz serwera w `allowed_domains` komendy (z `thumb.wikimedia.org` działa); podgląd pliku (`file://`) nie wczytuje obrazków z sieci, trzeba serwera z `launch.json`.
 - Pułapka: skrót licencji z API Wikimedia Commons pokazuje tylko jedną licencję – przed użyciem pliku przeczytaj szablony w treści jego strony (zdjęcie „PD-NASA” miało też CC BY za obróbkę).
 
 # Jak ze mną pracować
