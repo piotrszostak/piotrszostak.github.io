@@ -36,8 +36,29 @@
 					<span class="logo-napis" data-pole="logo">Portfolio</span>
 				</a>
 				<nav class="menu" data-t-label="menu" aria-label="Menu">
-					<a href="#pozycje" data-t="projekty">PROJEKTY</a>
-					<a href="#kontakt" data-t="kontakt">KONTAKT</a>
+					<!-- Na telefonie przycisk rozwija .menu-lista; na komputerze lista stoi w wierszu. -->
+					<button
+						type="button"
+						class="hamburger"
+						id="hamburger"
+						aria-expanded="false"
+						aria-controls="menu-lista"
+						data-t-label="menu"
+						aria-label="Menu"
+					>
+						<span aria-hidden="true"></span><span aria-hidden="true"></span
+						><span aria-hidden="true"></span>
+					</button>
+					<div class="menu-lista" id="menu-lista">
+						<a href="#pozycje" data-t="projekty">PROJEKTY</a>
+						<a href="#kontakt" data-t="kontakt">KONTAKT</a>
+						<span class="kosmos">
+							<button type="button" class="bk ol" id="kosmos" data-t="kosmos">
+								✦ WERSJA KOSMICZNA
+							</button>
+							<span class="dymek" id="dymek" role="status"></span>
+						</span>
+					</div>
 					<fieldset class="jezyki" data-t-label="jezyk" aria-label="Język">
 						<button type="button" data-jezyk="pl" lang="pl">PL</button>
 						<span aria-hidden="true">|</span>
@@ -57,12 +78,6 @@
 							><span class="ikona ksiezyc"></span></span
 						>
 					</button>
-					<span class="kosmos">
-						<button type="button" class="bk ol" id="kosmos" data-t="kosmos">
-							✦ WERSJA KOSMICZNA
-						</button>
-						<span class="dymek" id="dymek" role="status"></span>
-					</span>
 				</nav>
 			</header>
 			<div class="linia" aria-hidden="true"></div>

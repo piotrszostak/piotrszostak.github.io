@@ -1,5 +1,5 @@
 // Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje PL | EN,
-// przełącznik jasna/ciemna i dymek.
+// przełącznik jasna/ciemna, menu na telefonie i dymek.
 
 import {
 	projektyDoWidoku,
@@ -56,6 +56,8 @@ const szablon = element("#szablon-projektu", HTMLTemplateElement);
 const kosmos = element("#kosmos", HTMLButtonElement);
 const dymek = element("#dymek", HTMLElement);
 const przelacznik = element("#motyw", HTMLButtonElement);
+const hamburger = element("#hamburger", HTMLButtonElement);
+const menuLista = element("#menu-lista", HTMLElement);
 
 /** @type {import("../typy").Dane | null} */
 let dane = null;
@@ -172,12 +174,33 @@ kosmos.addEventListener("click", () => {
 	zegarDymka = setTimeout(schowajDymek, CZAS_DYMKA_MS);
 });
 
+/** @param {boolean} otwarte */
+function ustawMenu(otwarte) {
+	hamburger.setAttribute("aria-expanded", String(otwarte));
+}
+
+hamburger.addEventListener("click", () => {
+	ustawMenu(hamburger.getAttribute("aria-expanded") !== "true");
+});
+
+for (const link of menuLista.querySelectorAll("a")) {
+	link.addEventListener("click", () => ustawMenu(false));
+}
+
 document.addEventListener("click", (e) => {
-	if (e.target instanceof Node && !kosmos.contains(e.target)) schowajDymek();
+	if (!(e.target instanceof Node)) return;
+	if (!kosmos.contains(e.target)) schowajDymek();
+	if (!hamburger.contains(e.target) && !menuLista.contains(e.target))
+		ustawMenu(false);
 });
 
 document.addEventListener("keydown", (e) => {
-	if (e.key === "Escape") schowajDymek();
+	if (e.key !== "Escape") return;
+	schowajDymek();
+	if (hamburger.getAttribute("aria-expanded") === "true") {
+		ustawMenu(false);
+		hamburger.focus();
+	}
 });
 
 kazdy("[data-jezyk]", (el) => {
