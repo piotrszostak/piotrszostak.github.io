@@ -104,6 +104,31 @@ button:focus-visible {
 	cursor: pointer;
 }
 
+/* Strzałki rysowane zamiast znaków czcionki: znaki Space Mono w małym rozmiarze
+   wychodzą nierówno. Wysokość = wysokość wielkich liter, końce ścięte. */
+.strz-dol::after,
+.strz-ukos::after,
+.strz-prawo::after {
+	content: "";
+	width: 0.7em;
+	height: 0.7em;
+	flex: none;
+	background: currentColor;
+	mask: var(--strz) center / contain no-repeat;
+}
+
+.strz-dol {
+	--strz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='miter'%3E%3Cpath d='M6 0.5V10M2 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+.strz-ukos {
+	--strz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='miter'%3E%3Cpath d='M1.5 10.5 10 2M3.5 2H10V8.5'/%3E%3C/svg%3E");
+}
+
+.strz-prawo {
+	--strz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='miter'%3E%3Cpath d='M0.5 6H10M6 2l4 4-4 4'/%3E%3C/svg%3E");
+}
+
 .ol {
 	background: transparent;
 	color: var(--tusz);
