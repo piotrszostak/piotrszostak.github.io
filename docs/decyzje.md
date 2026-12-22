@@ -71,4 +71,13 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Czwarty projekt: centrala** (opis z repozytorium). Powód: prośba użytkownika.
 - **Na razie tylko GitHub; przeprowadzka na Codeberg kiedyś** (wtedy Codeberg Pages albo inny hosting – do decyzji). Zastępuje „Codeberg: kopia kodu” wyżej.
 - **Rola „twórca narzędzi” / „toolmaker”, tekst o mnie: wariant A4** (najkrótszy). E-mail: osobny alias (np. SimpleLogin), dopisany później – do tego czasu ukryty. LinkedIn: nie pokazujemy. Powód: wybór użytkownika w /wypytaj. Odrzucone: full-stack developer, programista JS/Python, dłuższe teksty o mnie.
-- **Grafiki planet do awatara: 4 wzory × 24 planety w 360 px** w `_awatary/` (poza gitem), z jednorazowej kopii skryptu (założenie).
+- **Grafiki planet do awatara: 4 wzory × 24 planety w 360 px** w `_awatary/` (poza gitem), z jednorazowej kopii skryptu (założenie). Usunięte po wyborze.
+
+## 2026-12-22 – poprawki i ciemna wersja
+
+- **Imię w nagłówku: „Piotr Szostak”** (zastępuje „Piotr” wyżej). Powód: słowo użytkownika.
+- **Strzałki w przyciskach rysowane (SVG jako maska w CSS), nie znaki czcionki** – znaki Space Mono w 15 px wychodziły nierówno; końce ścięte, wysokość wielkich liter, kolor tekstu. Odrzucone: przesuwanie znaków czcionki (założenie).
+- **Ciemna wersja strony jasnej („nocny papier”)**: ciepła czerń, kremowe litery, przyciski odwrócone, księżyc i planety jasne na ciemnym. Odrzucone: czysta czerń i biel. Powód: wybór użytkownika w /wypytaj.
+- **Start jak system gościa** (`prefers-color-scheme`); kliknięty wybór wygrywa i jest zapamiętany w przeglądarce. Odrzucone: zawsze jasna na start.
+- **Przełącznik w menu obok PL | EN: JASNA | CIEMNA (LIGHT | DARK)**, w stylu wyboru języka. Odrzucone: przycisk z ikoną.
+- **Wybór motywu ustawiany skryptem w `<head>` przed narysowaniem strony**, żeby jasna nie mignęła (założenie).

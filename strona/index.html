@@ -9,6 +9,19 @@
 		<script>
 		// Do wczytania danych chowa napisy zastępcze, żeby nie mignęły.
 		document.documentElement.classList.add("czeka");
+		// Wersja jasna/ciemna przed narysowaniem, żeby nie mignęła – ta sama reguła co
+		// wybierzMotyw w logika.js (moduł wczytuje się za późno).
+		{
+			let m = null;
+			try {
+				m = localStorage.getItem("motyw");
+			} catch {}
+			if (m !== "jasna" && m !== "ciemna")
+				m = matchMedia("(prefers-color-scheme: dark)").matches
+					? "ciemna"
+					: "jasna";
+			document.documentElement.dataset.motyw = m;
+		}
 		</script>
 		<script type="module" src="strona.js"></script>
 	</head>
@@ -29,6 +42,15 @@
 						<button type="button" data-jezyk="pl" lang="pl">PL</button>
 						<span aria-hidden="true">|</span>
 						<button type="button" data-jezyk="en" lang="en">EN</button>
+					</fieldset>
+					<fieldset class="jezyki" data-t-label="wersja" aria-label="Wersja">
+						<button type="button" data-motyw="jasna" data-t="jasna">
+							JASNA
+						</button>
+						<span aria-hidden="true">|</span>
+						<button type="button" data-motyw="ciemna" data-t="ciemna">
+							CIEMNA
+						</button>
 					</fieldset>
 					<span class="kosmos">
 						<button type="button" class="bk ol" id="kosmos" data-t="kosmos">

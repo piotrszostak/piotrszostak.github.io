@@ -2,6 +2,8 @@
 
 export type Jezyk = "pl" | "en";
 
+export type Motyw = "jasna" | "ciemna";
+
 /** Tekst w obu językach strony. */
 export interface Tekst {
 	pl: string;

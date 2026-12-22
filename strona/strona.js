@@ -1,26 +1,39 @@
-// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje PL | EN i dymek.
+// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje PL | EN,
+// JASNA | CIEMNA i dymek.
 
-import { projektyDoWidoku, sprawdzDane, wybierzJezyk } from "./logika.js";
+import {
+	projektyDoWidoku,
+	sprawdzDane,
+	wybierzJezyk,
+	wybierzMotyw,
+} from "./logika.js";
 import { TEKSTY } from "./teksty.js";
 
 /** @typedef {import("../typy").Jezyk} Jezyk */
 
 const KLUCZ_JEZYKA = "jezyk";
+const KLUCZ_MOTYWU = "motyw"; // ten sam klucz czyta skrypt w <head> index.html
 const CZAS_DYMKA_MS = 4000;
 
-/** @returns {string | null} */
-function zapamietanyJezyk() {
+/**
+ * @param {string} klucz
+ * @returns {string | null}
+ */
+function zapamietane(klucz) {
 	try {
-		return localStorage.getItem(KLUCZ_JEZYKA);
+		return localStorage.getItem(klucz);
 	} catch {
 		return null; // pamięć zablokowana (np. tryb prywatny) – jak pierwsza wizyta
 	}
 }
 
-/** @param {Jezyk} jezyk */
-function zapamietajJezyk(jezyk) {
+/**
+ * @param {string} klucz
+ * @param {string} wartosc
+ */
+function zapamietaj(klucz, wartosc) {
 	try {
-		localStorage.setItem(KLUCZ_JEZYKA, jezyk);
+		localStorage.setItem(klucz, wartosc);
 	} catch {
 		// bez pamięci wybór działa do końca wizyty
 	}
@@ -46,7 +59,8 @@ const dymek = element("#dymek", HTMLElement);
 /** @type {import("../typy").Dane | null} */
 let dane = null;
 /** @type {Jezyk} */
-let jezyk = wybierzJezyk(zapamietanyJezyk(), navigator.languages ?? []);
+let jezyk = wybierzJezyk(zapamietane(KLUCZ_JEZYKA), navigator.languages ?? []);
+const systemCiemny = matchMedia("(prefers-color-scheme: dark)");
 let bladDanych = false;
 
 /**
@@ -111,6 +125,7 @@ function pokaz() {
 	kazdy("[data-jezyk]", (el) => {
 		el.setAttribute("aria-pressed", String(el.dataset.jezyk === jezyk));
 	});
+	pokazMotyw();
 	if (dymek.textContent) dymek.textContent = t.wkrotce;
 	if (dane) {
 		const d = dane;
@@ -167,10 +182,31 @@ document.addEventListener("keydown", (e) => {
 kazdy("[data-jezyk]", (el) => {
 	el.addEventListener("click", () => {
 		jezyk = el.dataset.jezyk === "pl" ? "pl" : "en";
-		zapamietajJezyk(jezyk);
+		zapamietaj(KLUCZ_JEZYKA, jezyk);
 		pokaz();
 	});
 });
+
+function pokazMotyw() {
+	const motyw = wybierzMotyw(zapamietane(KLUCZ_MOTYWU), systemCiemny.matches);
+	document.documentElement.dataset.motyw = motyw;
+	kazdy("button[data-motyw]", (el) => {
+		el.setAttribute("aria-pressed", String(el.dataset.motyw === motyw));
+	});
+}
+
+kazdy("button[data-motyw]", (el) => {
+	el.addEventListener("click", () => {
+		zapamietaj(
+			KLUCZ_MOTYWU,
+			el.dataset.motyw === "ciemna" ? "ciemna" : "jasna",
+		);
+		pokazMotyw();
+	});
+});
+
+// Gość bez własnego wyboru zmienia tryb systemu – strona idzie za nim.
+systemCiemny.addEventListener("change", pokazMotyw);
 
 pokaz();
 

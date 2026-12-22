@@ -5,6 +5,7 @@ import {
 	projektyDoWidoku,
 	sprawdzDane,
 	wybierzJezyk,
+	wybierzMotyw,
 } from "../strona/logika.js";
 
 /** Stały przykład danych – tak wygląda `strona/dane.json`. */
@@ -36,6 +37,18 @@ function przyklad() {
 		],
 	};
 }
+
+test("zapamiętana wersja wygrywa z ustawieniem systemu", () => {
+	assert.equal(wybierzMotyw("jasna", true), "jasna");
+	assert.equal(wybierzMotyw("ciemna", false), "ciemna");
+});
+
+test("bez zapamiętanej wersji: jak system, śmieci w pamięci jak brak", () => {
+	assert.equal(wybierzMotyw(null, true), "ciemna");
+	assert.equal(wybierzMotyw(null, false), "jasna");
+	assert.equal(wybierzMotyw("dark", true), "ciemna");
+	assert.equal(wybierzMotyw("", false), "jasna");
+});
 
 test("zapamiętany język wygrywa z przeglądarką", () => {
 	assert.equal(wybierzJezyk("en", ["pl-PL"]), "en");

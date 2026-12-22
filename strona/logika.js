@@ -1,4 +1,4 @@
-// Logika bez DOM: wybór języka, sprawdzenie danych, przygotowanie listy projektów.
+// Logika bez DOM: wybór języka i wersji, sprawdzenie danych, przygotowanie listy projektów.
 
 /** @typedef {import("../typy").Jezyk} Jezyk */
 
@@ -12,6 +12,17 @@ export function wybierzJezyk(zapamietany, jezykiPrzegladarki) {
 	if (zapamietany === "pl" || zapamietany === "en") return zapamietany;
 	const pierwszy = jezykiPrzegladarki[0]?.toLowerCase() ?? "";
 	return pierwszy === "pl" || pierwszy.startsWith("pl-") ? "pl" : "en";
+}
+
+/**
+ * Zapamiętany wybór → tryb ciemny systemu → jasna.
+ * @param {string | null} zapamietany
+ * @param {boolean} systemCiemny
+ * @returns {import("../typy").Motyw}
+ */
+export function wybierzMotyw(zapamietany, systemCiemny) {
+	if (zapamietany === "jasna" || zapamietany === "ciemna") return zapamietany;
+	return systemCiemny ? "ciemna" : "jasna";
 }
 
 /**

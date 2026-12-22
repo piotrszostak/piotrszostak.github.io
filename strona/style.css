@@ -35,6 +35,17 @@
 	--o56: 56px;
 }
 
+/* Wersja ciemna („nocny papier”): te same nazwy kolorów, odwrócone wartości.
+   Atrybut ustawia skrypt w <head> (wybór gościa albo tryb systemu). */
+:root[data-motyw="ciemna"] {
+	color-scheme: dark;
+	--papier: #171614;
+	--tusz: #ecebe6;
+	--szary: #c4c2bb;
+	--bialy: #171614;
+	--tusz-jasny: #bdbbb4;
+}
+
 * {
 	box-sizing: border-box;
 }
@@ -213,7 +224,8 @@ button:focus-visible {
 .jezyki {
 	display: flex;
 	align-items: center;
-	margin: 0;
+	/* znosi wewnętrzny odstęp przycisków, żeby napisy stały w linii z menu */
+	margin: 0 calc(-1 * var(--o6));
 	padding: 0;
 	border: 0;
 }
@@ -345,6 +357,13 @@ button:focus-visible {
 	mix-blend-mode: multiply;
 }
 
+/* Na ciemnym: jasne piksele księżyca zostają, czarne znikają; białe tło
+   wokół tarczy obcina koło. */
+:root[data-motyw="ciemna"] .o-mnie-ksiezyc img {
+	mix-blend-mode: screen;
+	clip-path: circle(46.5%);
+}
+
 /* Projekty */
 .projekty {
 	border-top: var(--kreska) solid var(--tusz);
@@ -410,6 +429,11 @@ button:focus-visible {
 	flex: none;
 	width: 60px;
 	height: 60px;
+}
+
+/* Planety to czarne kropki na przezroczystym – na ciemnym kremowe. */
+:root[data-motyw="ciemna"] .planeta {
+	filter: invert(0.92);
 }
 
 .num {
