@@ -43,15 +43,20 @@
 						<span aria-hidden="true">|</span>
 						<button type="button" data-jezyk="en" lang="en">EN</button>
 					</fieldset>
-					<fieldset class="jezyki" data-t-label="wersja" aria-label="Wersja">
-						<button type="button" data-motyw="jasna" data-t="jasna">
-							JASNA
-						</button>
-						<span aria-hidden="true">|</span>
-						<button type="button" data-motyw="ciemna" data-t="ciemna">
-							CIEMNA
-						</button>
-					</fieldset>
+					<button
+						type="button"
+						class="przelacznik"
+						id="motyw"
+						role="switch"
+						aria-checked="false"
+						data-t-label="ciemna"
+						aria-label="Ciemna wersja"
+					>
+						<span class="tor" aria-hidden="true"
+							><span class="ikona slonce"></span
+							><span class="ikona ksiezyc"></span></span
+						>
+					</button>
 					<span class="kosmos">
 						<button type="button" class="bk ol" id="kosmos" data-t="kosmos">
 							✦ WERSJA KOSMICZNA

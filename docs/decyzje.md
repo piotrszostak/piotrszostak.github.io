@@ -81,3 +81,9 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Start jak system gościa** (`prefers-color-scheme`); kliknięty wybór wygrywa i jest zapamiętany w przeglądarce. Odrzucone: zawsze jasna na start.
 - **Przełącznik w menu obok PL | EN: JASNA | CIEMNA (LIGHT | DARK)**, w stylu wyboru języka. Odrzucone: przycisk z ikoną.
 - **Wybór motywu ustawiany skryptem w `<head>` przed narysowaniem strony**, żeby jasna nie mignęła (założenie).
+
+## 2026-12-22 – menu na telefonie
+
+- **JASNA | CIEMNA zastąpione przełącznikiem** (zastępuje wpis wyżej): ramka jak przycisk z obrysem, kwadratowa gałka, rysowane słońce i księżyc (SVG jako maska, jak strzałki). Powód: prośba użytkownika o przełącznik w stylu strony. Ikony zamiast napisów – założenie, żeby zmieścić się w jednym wierszu na telefonie.
+- **Prawdziwe menu (trzy kreski) tylko na telefonie**: w jednym wierszu logo, PL | EN, przełącznik i przycisk menu; pod przyciskiem PROJEKTY, KONTAKT, WERSJA KOSMICZNA. Na komputerze menu bez zmian. Trzy kreski znikają z logo na telefonie, przycisk menu stoi na prawym brzegu. Powód: wybór użytkownika (rekomendacje).
+- **Kod kreskowy przy PROJEKTY zastąpiony pasem kropek jak nad „Napisz do mnie”**. Powód: wybór użytkownika.

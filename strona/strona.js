@@ -1,5 +1,5 @@
 // Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje PL | EN,
-// JASNA | CIEMNA i dymek.
+// przełącznik jasna/ciemna i dymek.
 
 import {
 	projektyDoWidoku,
@@ -55,6 +55,7 @@ const lista = element("#lista", HTMLElement);
 const szablon = element("#szablon-projektu", HTMLTemplateElement);
 const kosmos = element("#kosmos", HTMLButtonElement);
 const dymek = element("#dymek", HTMLElement);
+const przelacznik = element("#motyw", HTMLButtonElement);
 
 /** @type {import("../typy").Dane | null} */
 let dane = null;
@@ -190,19 +191,13 @@ kazdy("[data-jezyk]", (el) => {
 function pokazMotyw() {
 	const motyw = wybierzMotyw(zapamietane(KLUCZ_MOTYWU), systemCiemny.matches);
 	document.documentElement.dataset.motyw = motyw;
-	kazdy("button[data-motyw]", (el) => {
-		el.setAttribute("aria-pressed", String(el.dataset.motyw === motyw));
-	});
+	przelacznik.setAttribute("aria-checked", String(motyw === "ciemna"));
 }
 
-kazdy("button[data-motyw]", (el) => {
-	el.addEventListener("click", () => {
-		zapamietaj(
-			KLUCZ_MOTYWU,
-			el.dataset.motyw === "ciemna" ? "ciemna" : "jasna",
-		);
-		pokazMotyw();
-	});
+przelacznik.addEventListener("click", () => {
+	const ciemna = przelacznik.getAttribute("aria-checked") === "true";
+	zapamietaj(KLUCZ_MOTYWU, ciemna ? "jasna" : "ciemna");
+	pokazMotyw();
 });
 
 // Gość bez własnego wyboru zmienia tryb systemu – strona idzie za nim.

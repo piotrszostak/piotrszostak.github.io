@@ -255,6 +255,66 @@ button:focus-visible {
 	text-underline-offset: 6px;
 }
 
+/* Przełącznik jasna/ciemna: ramka jak .ol, kwadratowa gałka jak .bk.
+   Cały przycisk ma 44 px wysokości (cel dotyku), widoczny tor jest niższy. */
+.przelacznik {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0;
+	background: none;
+	border: 0;
+	color: var(--tusz);
+	cursor: pointer;
+}
+
+.tor {
+	position: relative;
+	display: flex;
+	justify-content: space-between;
+	width: 56px;
+	height: 28px;
+	border: 2px solid var(--tusz);
+}
+
+.tor::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	width: 24px;
+	height: 24px;
+	background: var(--tusz);
+	transition: transform var(--czas);
+}
+
+.ikona {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	background: currentColor;
+	mask: var(--ikona) center / 14px no-repeat;
+	transition: color var(--czas);
+}
+
+.slonce {
+	--ikona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='6' cy='6' r='2.3'/%3E%3Cpath d='M6 0v2M6 10v2M0 6h2M10 6h2M1.8 1.8l1.4 1.4M8.8 8.8l1.4 1.4M1.8 10.2l1.4-1.4M8.8 3.2l1.4-1.4'/%3E%3C/svg%3E");
+}
+
+.ksiezyc {
+	--ikona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.6 0.6A5.6 5.6 0 1 0 11.4 8.2 4.4 4.4 0 0 1 7.6 0.6Z'/%3E%3C/svg%3E");
+}
+
+/* Gałka stoi na wybranej stronie, a ikona na niej jest w kolorze papieru. */
+.przelacznik[aria-checked="false"] .slonce,
+.przelacznik[aria-checked="true"] .ksiezyc {
+	color: var(--bialy);
+}
+
+.przelacznik[aria-checked="true"] .tor::before {
+	transform: translateX(28px);
+}
+
 .kosmos {
 	position: relative;
 	display: flex;
@@ -521,7 +581,9 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dymek {
+	.dymek,
+	.tor::before,
+	.ikona {
 		transition: none;
 	}
 }
