@@ -545,24 +545,13 @@ button:focus-visible {
 	letter-spacing: 1px;
 }
 
-/* Kod kreskowy z makiety */
-.kod {
-	display: block;
-	width: 160px;
+/* Pas kropek jak .zanik, zanika w stronę napisu PROJEKTY */
+.kropki {
+	flex: 1;
 	height: 28px;
-	background: repeating-linear-gradient(
-		90deg,
-		var(--tusz) 0 3px,
-		transparent 3px 6px,
-		var(--tusz) 6px 7px,
-		transparent 7px 10px,
-		var(--tusz) 10px 15px,
-		transparent 15px 17px,
-		var(--tusz) 17px 18px,
-		transparent 18px 22px,
-		var(--tusz) 22px 26px,
-		transparent 26px 28px
-	);
+	background:
+		radial-gradient(circle, var(--tusz) 1.6px, transparent 2px) 100% 0 / 6px 6px;
+	mask: linear-gradient(270deg, var(--tusz), transparent);
 }
 
 .proj {
