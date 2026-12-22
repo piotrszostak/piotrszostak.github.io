@@ -70,3 +70,5 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Puste pole w `dane.json` („”) nie pokazuje się na stronie** (rola, „o mnie”, e-mail, LinkedIn) – nieuzupełnione dane ukryte bez zmiany formatu danych. Powód: prośba „resztę na razie ukryj”.
 - **Czwarty projekt: centrala** (opis z repozytorium). Powód: prośba użytkownika.
 - **Na razie tylko GitHub; przeprowadzka na Codeberg kiedyś** (wtedy Codeberg Pages albo inny hosting – do decyzji). Zastępuje „Codeberg: kopia kodu” wyżej.
+- **Rola „twórca narzędzi” / „toolmaker”, tekst o mnie: wariant A4** (najkrótszy). E-mail: osobny alias (np. SimpleLogin), dopisany później – do tego czasu ukryty. LinkedIn: nie pokazujemy. Powód: wybór użytkownika w /wypytaj. Odrzucone: full-stack developer, programista JS/Python, dłuższe teksty o mnie.
+- **Grafiki planet do awatara: 4 wzory × 24 planety w 360 px** w `_awatary/` (poza gitem), z jednorazowej kopii skryptu (założenie).

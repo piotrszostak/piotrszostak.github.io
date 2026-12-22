@@ -2,12 +2,12 @@
 	"imie": "Piotr",
 	"logo": "piotrszostak",
 	"rola": {
-		"pl": "",
-		"en": ""
+		"pl": "twórca narzędzi",
+		"en": "toolmaker"
 	},
 	"oMnie": {
-		"pl": "",
-		"en": ""
+		"pl": "Buduję lekkie narzędzia do codziennych problemów – map myśli, muzyki, przepisów. JavaScript i Python, lokalnie i open source.",
+		"en": "I build lightweight tools for everyday problems – mind maps, music, recipes. JavaScript and Python, local and open source."
 	},
 	"kontakt": {
 		"email": "",
