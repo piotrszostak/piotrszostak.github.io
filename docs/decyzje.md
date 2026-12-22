@@ -55,3 +55,18 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Tylko domena publiczna.** Odrzucone: Jowisz w półcieniu (obróbka na CC BY 2.0); „Niebieska planeta” usunięta na prośbę użytkownika.
 - **Gotowe pliki PNG 180×180 zamiast przeróbki w przeglądarce** – 3 punkty na piksel, ostre na telefonie; wczytują się dopiero przy przewijaniu (założenie).
 - **Oryginały i skrypty zostają w gicie** (`oryginaly/planety/`, 2,3 MB, i `narzedzia/planety/`), poza stroną wysyłaną na hosting. Powód: prośba użytkownika, żeby dało się później zmienić grafiki. Zmiana wzoru: `node narzedzia/planety/przerob.mjs kropki` (także `paski`, `paski-skosne`, `kratka`).
+
+## 2026-12-22 – publikacja repozytorium
+
+- **Wersja jasna (czytelna) zostaje domyślna.** Powód: słowo użytkownika.
+- **Repozytorium publiczne razem z warsztatem** (`CLAUDE.md`, `.claude/`, dziennik decyzji, bramka). Powód: nic tajnego, pokazuje sposób pracy. Odrzucone: czysta historia z jednym commitem bez tych plików.
+- **Kod na licencji MIT**; czcionki dalej OFL, grafiki PD. Odrzucone: EUPL-1.2 (zmiany musiałyby zostać otwarte).
+- **README tylko po polsku.** Odrzucone: dwujęzyczne, tylko angielskie.
+- **Strona na GitHub Pages pod `piotrszostak.github.io`** (repozytorium o tej nazwie), publikowana przez GitHub Actions z folderu `strona/` – zwykłe Pages z gałęzi biorą tylko katalog główny albo `docs/`. Codeberg: tylko kopia kodu, bez Pages. Odrzucone: Codeberg Pages (osobna gałąź `pages` przy każdej zmianie).
+- **Automat bez uruchamiania `npm run sprawdz`** – sprawdza bramka przed commitem (założenie).
+- **W stopce licencji właściciel jako `piotrszostak`** (login GitHuba) (założenie).
+- **Logo `piotrszostak`, imię „Piotr”** – jak adres strony; bez „Works”. Powód: słowo użytkownika.
+- **Na liście trzy projekty z GitHuba: mindme, dlad, przepisy**; opisy z opisów i README repozytoriów (opis przepisów po angielsku – założenie).
+- **Puste pole w `dane.json` („”) nie pokazuje się na stronie** (rola, „o mnie”, e-mail, LinkedIn) – nieuzupełnione dane ukryte bez zmiany formatu danych. Powód: prośba „resztę na razie ukryj”.
+- **Czwarty projekt: centrala** (opis z repozytorium). Powód: prośba użytkownika.
+- **Na razie tylko GitHub; przeprowadzka na Codeberg kiedyś** (wtedy Codeberg Pages albo inny hosting – do decyzji). Zastępuje „Codeberg: kopia kodu” wyżej.

@@ -1,0 +1,48 @@
+# Portfolio – Piotr
+
+Retro portfolio programisty: statyczna strona w czystym HTML, CSS i JavaScripcie, bez bibliotek i bez połączeń z obcymi serwerami. Czcionki i grafiki leżą w repozytorium, więc odwiedzający nie wysyłają swojego adresu do Google Fonts ani CDN.
+
+Strona: <https://piotrszostak.github.io>
+
+## Co jest w środku
+
+- `strona/` – gotowa strona, która trafia na hosting (bez kroku budowania).
+- `strona/dane.json` – imię, opis, kontakt i lista projektów; jedna lista dla całej strony.
+- `testy/` – testy logiki (`node:test`).
+- `oryginaly/planety/` i `narzedzia/planety/` – oryginały grafik planet i skrypty, które przerabiają je na znaki przy projektach.
+- `docs/decyzje.md` – dziennik decyzji: co wybrano i dlaczego.
+
+## Uruchomienie u siebie
+
+Wystarczy dowolny serwer plików na folderze `strona/`, np.:
+
+```bash
+python3 -m http.server 8000 --directory strona
+```
+
+i adres <http://localhost:8000>. Otwarcie `index.html` prosto z dysku nie wczyta danych – przeglądarka blokuje odczyt plików przez `file://`.
+
+## Nowy projekt na stronie
+
+Dopisz wpis do listy `projekty` w `strona/dane.json` (nazwa, język, opis po polsku i angielsku, tagi, link). Kod strony się nie zmienia. Projekt bez linku nie dostaje przycisku do repozytorium.
+
+## Sprawdzenie
+
+```bash
+npm install
+npm run sprawdz
+```
+
+Uruchamia Biome (formatowanie i błędy), sprawdzenie typów TypeScriptem (z komentarzy JSDoc, nic nie jest budowane) i testy.
+
+## Publikacja
+
+Po każdym wysłaniu zmian na gałąź `main` GitHub Actions publikuje folder `strona/` na GitHub Pages (`.github/workflows/strona.yml`).
+
+## Licencje
+
+- Kod: MIT (`LICENSE`).
+- Czcionki: SIL Open Font License 1.1.
+- Grafiki: domena publiczna (NASA, stare ryciny z Wikimedia Commons).
+
+Źródło i licencja każdego pliku: `strona/ZRODLA.md`.

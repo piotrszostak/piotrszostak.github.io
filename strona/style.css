@@ -39,6 +39,11 @@
 	box-sizing: border-box;
 }
 
+/* Przyciski mają display: flex, który bez tego wygrywa z atrybutem hidden. */
+[hidden] {
+	display: none !important;
+}
+
 body {
 	margin: 0;
 	min-height: 100dvh;

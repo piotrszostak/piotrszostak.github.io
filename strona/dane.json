@@ -1,79 +1,59 @@
 {
-	"imie": "[Twoje imię]",
-	"logo": "[Imię]Works",
+	"imie": "Piotr",
+	"logo": "piotrszostak",
 	"rola": {
-		"pl": "[Twoja rola, np. full-stack developer]",
-		"en": "[Your role, e.g. full-stack developer]"
+		"pl": "",
+		"en": ""
 	},
 	"oMnie": {
-		"pl": "[2–3 zdania o tobie: co budujesz, w czym piszesz i czego szukasz.]",
-		"en": "[2–3 sentences about you: what you build, what you write in and what you are looking for.]"
+		"pl": "",
+		"en": ""
 	},
 	"kontakt": {
-		"email": "twoj@email.pl",
-		"github": "https://github.com/",
-		"linkedin": "https://www.linkedin.com/"
+		"email": "",
+		"github": "https://github.com/piotrszostak",
+		"linkedin": ""
 	},
 	"projekty": [
 		{
-			"name": "[Projekt 01]",
-			"lang": "[Język]",
+			"name": "mindme",
+			"lang": "JavaScript",
 			"desc": {
-				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
-				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+				"pl": "Lekka aplikacja do map myśli (PWA), która zapisuje mapy jako zwykłe pliki Markdown. Działa offline, na dotyk, z klawiatury i ze skrótami Vima.",
+				"en": "Lightweight mind-map PWA that stores maps as plain Markdown files – offline, touch, keyboard and Vim keys. Interface in Polish."
 			},
-			"tags": ["[tag]", "[tag]", "[tag]"],
-			"url": "https://github.com/"
+			"tags": ["pwa", "markdown", "offline-first"],
+			"url": "https://github.com/piotrszostak/mindme"
 		},
 		{
-			"name": "[Projekt 02]",
-			"lang": "[Język]",
+			"name": "dlad",
+			"lang": "Python",
 			"desc": {
-				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
-				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+				"pl": "Wklejasz link z YouTube Music, dostajesz porządny album: spójne nazwy plików, tagi, okładkę i ReplayGain. Lokalna aplikacja webowa na yt-dlp i ffmpeg, z metadanymi z MusicBrainz i Deezera.",
+				"en": "Paste a YouTube Music link, get a clean album: consistent file names, tags, cover art and ReplayGain. A local web app on top of yt-dlp and ffmpeg, with metadata from MusicBrainz and Deezer."
 			},
-			"tags": ["[tag]", "[tag]", "[tag]"],
-			"url": "https://github.com/"
+			"tags": ["ffmpeg", "musicbrainz", "self-hosted"],
+			"url": "https://github.com/piotrszostak/dlad"
 		},
 		{
-			"name": "[Projekt 03]",
-			"lang": "[Język]",
+			"name": "przepisy",
+			"lang": "JavaScript",
 			"desc": {
-				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
-				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+				"pl": "Moja kolekcja sprawdzonych przepisów: każdy to osobny plik Markdown, a strona i testy pilnują, żeby miał wszystkie sekcje, zdjęcie i kalorie.",
+				"en": "My collection of tried-and-tested recipes: each one is a separate Markdown file, and the site and tests make sure it has every section, a photo and calories."
 			},
-			"tags": ["[tag]", "[tag]", "[tag]"],
-			"url": "https://github.com/"
+			"tags": ["markdown", "github-pages"],
+			"url": "https://github.com/piotrszostak/przepisy"
 		},
 		{
-			"name": "[Projekt 04]",
-			"lang": "[Język]",
+			"name": "centrala",
+			"lang": "Python",
 			"desc": {
-				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
-				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
+				"pl": "Zakłada i utrzymuje projekty Claude Code: te same zasady, skille i bezpieczeństwo w każdym projekcie (Linux, po polsku).",
+				"en": "Sets up and maintains Claude Code projects: the same rules, skills and security in every project (Linux, in Polish)."
 			},
-			"tags": ["[tag]", "[tag]", "[tag]"],
-			"url": "https://github.com/"
-		},
-		{
-			"name": "[Projekt 05]",
-			"lang": "[Język]",
-			"desc": {
-				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
-				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
-			},
-			"tags": ["[tag]", "[tag]", "[tag]"],
-			"url": "https://github.com/"
-		},
-		{
-			"name": "[Projekt 06]",
-			"lang": "[Język]",
-			"desc": {
-				"pl": "[Opis: co robi projekt, jaki problem rozwiązuje, czym się wyróżnia.]",
-				"en": "[Description: what the project does, what problem it solves, what makes it stand out.]"
-			},
-			"tags": ["[tag]", "[tag]", "[tag]"],
-			"url": "https://github.com/"
+			"tags": ["claude-code", "ai-agents", "linux"],
+			"url": "https://github.com/piotrszostak/centrala"
 		}
 	]
 }

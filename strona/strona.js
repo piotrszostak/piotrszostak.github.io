@@ -122,11 +122,15 @@ function pokaz() {
 			oMnie: d.oMnie[jezyk],
 		};
 		kazdy("[data-pole]", (el) => {
-			el.textContent = pola[/** @type {keyof typeof pola} */ (el.dataset.pole)];
+			const wartosc = pola[/** @type {keyof typeof pola} */ (el.dataset.pole)];
+			el.textContent = wartosc;
+			// Puste pole w dane.json = jeszcze nieuzupełnione, więc go nie pokazujemy.
+			el.hidden = wartosc === "";
 		});
 		kazdy("[data-link]", (el) => {
 			const rodzaj = /** @type {keyof typeof d.kontakt} */ (el.dataset.link);
 			const adres = d.kontakt[rodzaj];
+			el.hidden = adres === "";
 			if (rodzaj === "email") {
 				el.setAttribute("href", `mailto:${adres}`);
 				el.textContent = adres.toUpperCase();
