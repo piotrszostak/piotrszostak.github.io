@@ -26,6 +26,8 @@ Zasady tej aplikacji:
 - Pułapka: bramka commitu odrzuca w CSS odstępy w px (`gap`, `padding`, `margin`, `inset`) i kolory spoza zmiennych w `:root` – używaj skali `--oN` i kolorów z `strona/style.css`, nową wartość dopisz do skali.
 - Pułapka: `typy.d.ts` zostaje w `include` `jsconfig.json` – bez żadnego pliku TypeScript kończy się błędem TS18003 („No inputs were found”).
 - Pułapka: sandbox odrzuca pobieranie z internetu (`CONNECT tunnel failed, response 403`), dopóki nie podasz serwera w `allowed_domains` komendy (z `thumb.wikimedia.org` działa); podgląd pliku (`file://`) nie wczytuje obrazków z sieci, trzeba serwera z `launch.json`.
+- Pułapka: archiwum (`zip`, `shutil.make_archive`) zapisuj poza pakowanym folderem – w środku pakuje samo siebie i rośnie w gigabajty.
+- Pułapka: bramka odrzuca commit, gdy w `strona/` albo `testy/` są niezapisane zmiany spoza commita (nawet grafiki); przywrócenie (`git restore`) blokuje blokada gita – robi je użytkownik.
 - Pułapka: skrót licencji z API Wikimedia Commons pokazuje tylko jedną licencję – przed użyciem pliku przeczytaj szablony w treści jego strony (zdjęcie „PD-NASA” miało też CC BY za obróbkę).
 
 # Jak ze mną pracować
