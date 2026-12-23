@@ -472,13 +472,16 @@ button:focus-visible {
 	display: flex;
 	flex-direction: column;
 	gap: var(--o22);
+	container-type: inline-size;
 }
 
+/* 19cqi: najdłuższe słowo nazwiska (ok. 4,9 em) mieści się w szerokości kolumny,
+   więc na szerokim ekranie ostatnia litera nie spada do nowej linii. */
 .o-mnie h1 {
 	margin: 0;
 	font-family: var(--f-tytul);
 	font-weight: 400;
-	font-size: clamp(56px, 8vw, 112px);
+	font-size: min(clamp(56px, 8vw, 112px), 19cqi);
 	line-height: 0.9;
 	letter-spacing: -3px;
 	text-transform: uppercase;
