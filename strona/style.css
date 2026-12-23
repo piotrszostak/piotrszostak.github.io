@@ -170,10 +170,11 @@ button:focus-visible {
 	}
 }
 
-/* Nagłówek */
+/* Nagłówek: w wierszu logo, PL | EN, przełącznik i przycisk menu;
+   lista rozwija się pod nagłówkiem (wzór: dymek – to samo pojawianie się). */
 .naglowek {
+	position: relative;
 	display: flex;
-	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
 	gap: var(--o16);
@@ -184,33 +185,25 @@ button:focus-visible {
 	display: flex;
 	align-items: center;
 	gap: var(--o14);
+	min-width: 0;
 	text-decoration: none;
 }
 
-.logo-paski {
-	display: flex;
-	flex-direction: column;
-	gap: var(--o5);
-}
-
-.logo-paski span {
-	display: block;
-	width: 44px;
-	height: 8px;
-	background: var(--tusz);
-}
-
+/* Na bardzo wąskim ekranie (320 px) logo ucina się wielokropkiem, a przyciski zostają. */
 .logo-napis {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	font-family: var(--f-tytul);
-	font-size: 30px;
+	font-size: clamp(18px, 5.4vw, 30px);
 	letter-spacing: -1px;
 }
 
 .menu {
 	display: flex;
-	flex-wrap: wrap;
+	flex: none;
 	align-items: center;
-	gap: var(--o8) var(--o24);
+	gap: var(--o6);
 	font-family: var(--f-mono);
 	font-weight: 700;
 	font-size: 15px;
@@ -221,102 +214,75 @@ button:focus-visible {
 	padding: var(--o12) 0;
 }
 
-/* Komputer: lista stoi w wierszu menu, wersja kosmiczna na końcu. */
-.menu-lista {
-	display: contents;
-}
-
-.kosmos {
-	order: 1;
-}
-
 .hamburger {
-	display: none;
+	order: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-end;
+	gap: var(--o5);
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	/* kreski równo z prawym brzegiem linii, cel dotyku wychodzi poza nią */
+	margin-inline-end: calc(-1 * var(--o7));
+	padding-inline-end: var(--o7);
+	background: none;
+	border: 0;
+	cursor: pointer;
 }
 
-/* Telefon i wąskie okno: w wierszu logo, PL | EN, przełącznik i przycisk menu;
-   lista rozwija się pod nagłówkiem (wzór: dymek – to samo pojawianie się). */
+.hamburger span {
+	display: block;
+	width: 30px;
+	height: 6px;
+	background: var(--tusz);
+	transition:
+		transform var(--czas),
+		opacity var(--czas);
+}
+
+.hamburger[aria-expanded="true"] span:nth-child(1) {
+	transform: translateY(11px) rotate(45deg);
+}
+
+.hamburger[aria-expanded="true"] span:nth-child(2) {
+	opacity: 0;
+}
+
+.hamburger[aria-expanded="true"] span:nth-child(3) {
+	transform: translateY(-11px) rotate(-45deg);
+}
+
+.menu-lista {
+	position: absolute;
+	inset-inline: 0;
+	top: 100%;
+	z-index: 3;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--o8);
+	padding: var(--o12) 0 var(--o24);
+	background: var(--papier);
+	border-top: var(--kreska) solid var(--tusz);
+	border-bottom: var(--kreska) solid var(--tusz);
+	transition:
+		opacity var(--czas),
+		transform var(--czas),
+		visibility var(--czas);
+}
+
+.hamburger[aria-expanded="false"] + .menu-lista {
+	visibility: hidden;
+	opacity: 0;
+	transform: translateY(-4px);
+}
+
+/* Telefon i wąskie okno: ciaśniej. */
 @media (max-width: 979px) {
 	.naglowek {
-		position: relative;
-		flex-wrap: nowrap;
 		gap: var(--o8);
-	}
-	.logo-paski {
-		display: none;
-	}
-	/* Na bardzo wąskim ekranie (320 px) logo ucina się wielokropkiem, a przyciski zostają. */
-	.logo {
-		min-width: 0;
-	}
-	.logo-napis {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: clamp(18px, 5.4vw, 30px);
-	}
-	.menu {
-		flex: none;
-		flex-wrap: nowrap;
-		gap: var(--o6);
-	}
-	.hamburger {
-		order: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: flex-end;
-		gap: var(--o5);
-		width: 44px;
-		height: 44px;
-		padding: 0;
-		/* kreski równo z prawym brzegiem linii, cel dotyku wychodzi poza nią */
-		margin-inline-end: calc(-1 * var(--o7));
-		padding-inline-end: var(--o7);
-		background: none;
-		border: 0;
-		cursor: pointer;
-	}
-	.hamburger span {
-		display: block;
-		width: 30px;
-		height: 6px;
-		background: var(--tusz);
-		transition:
-			transform var(--czas),
-			opacity var(--czas);
-	}
-	.hamburger[aria-expanded="true"] span:nth-child(1) {
-		transform: translateY(11px) rotate(45deg);
-	}
-	.hamburger[aria-expanded="true"] span:nth-child(2) {
-		opacity: 0;
-	}
-	.hamburger[aria-expanded="true"] span:nth-child(3) {
-		transform: translateY(-11px) rotate(-45deg);
-	}
-	.menu-lista {
-		position: absolute;
-		inset-inline: 0;
-		top: 100%;
-		z-index: 3;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: var(--o8);
-		padding: var(--o12) 0 var(--o24);
-		background: var(--papier);
-		border-top: var(--kreska) solid var(--tusz);
-		border-bottom: var(--kreska) solid var(--tusz);
-		transition:
-			opacity var(--czas),
-			transform var(--czas),
-			visibility var(--czas);
-	}
-	.hamburger[aria-expanded="false"] + .menu-lista {
-		visibility: hidden;
-		opacity: 0;
-		transform: translateY(-4px);
 	}
 }
 
@@ -421,7 +387,7 @@ button:focus-visible {
 
 .dymek {
 	position: absolute;
-	/* szerokość przycisku: na telefonie przycisk stoi po lewej, na komputerze po prawej */
+	/* szerokość przycisku w rozwiniętym menu */
 	inset-inline: 0;
 	top: calc(100% + 10px);
 	z-index: 3;
