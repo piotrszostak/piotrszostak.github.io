@@ -87,3 +87,8 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **JASNA | CIEMNA zastąpione przełącznikiem** (zastępuje wpis wyżej): ramka jak przycisk z obrysem, kwadratowa gałka, rysowane słońce i księżyc (SVG jako maska, jak strzałki). Powód: prośba użytkownika o przełącznik w stylu strony. Ikony zamiast napisów – założenie, żeby zmieścić się w jednym wierszu na telefonie.
 - **Prawdziwe menu (trzy kreski) tylko na telefonie**: w jednym wierszu logo, PL | EN, przełącznik i przycisk menu; pod przyciskiem PROJEKTY, KONTAKT, WERSJA KOSMICZNA. Na komputerze menu bez zmian. Trzy kreski znikają z logo na telefonie, przycisk menu stoi na prawym brzegu. Powód: wybór użytkownika (rekomendacje).
 - **Kod kreskowy przy PROJEKTY zastąpiony pasem kropek jak nad „Napisz do mnie”**. Powód: wybór użytkownika.
+
+## 2026-12-23 – menu z przyciskiem wszędzie
+
+- **Menu z trzema kreskami także na komputerze** (zastępuje „tylko na telefonie” wyżej): prośba użytkownika. Trzy paski przy logo usunięte także na komputerze – założenie: obok przycisku menu wyglądały jak drugi taki przycisk.
+- **Nazwisko w „O mnie” skaluje się do szerokości kolumny** (najwyżej 19 % jej szerokości), żeby „K” z SZOSTAK nie spadało do nowej linii na szerokim ekranie. Powód: zgłoszenie użytkownika.
