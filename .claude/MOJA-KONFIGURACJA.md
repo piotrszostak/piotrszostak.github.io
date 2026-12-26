@@ -30,6 +30,8 @@ Wyłączonych zasad i skilli nie ma. Praktyki „proponuj” działają na `/naz
 
 ## Zmiany z edytora
 
+- 2026-12-26: aktualizacja z centrali 6a03f32 → 805c8bf, naniesione proste zmiany: 1
+
 - 2026-12-21: uprawnienia: dodane do sandbox.network.allowedDomains: commons.wikimedia.org
 
 - 2026-12-20: uprawnienia: propozycja Claude'a – Praktyki z trybu „proponuj” mają się nie uruchamiać same, tylko na /nazwa albo po propozycji agenta.
