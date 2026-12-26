@@ -92,3 +92,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 - **Menu z trzema kreskami także na komputerze** (zastępuje „tylko na telefonie” wyżej): prośba użytkownika. Trzy paski przy logo usunięte także na komputerze – założenie: obok przycisku menu wyglądały jak drugi taki przycisk.
 - **Nazwisko w „O mnie” skaluje się do szerokości kolumny** (najwyżej 19 % jej szerokości), żeby „K” z SZOSTAK nie spadało do nowej linii na szerokim ekranie. Powód: zgłoszenie użytkownika.
+
+## 2026-12-26 – aktualizacja z centrali 0fe5b89 → 6a03f32
+
+- Aktualizacja z centrali 0fe5b89 → 6a03f32 (naniesiona z sesji centrali na prośbę użytkownika). Naniesione w `CLAUDE.md`: zasada o przekazaniu po sesji bez commita, blok JSON w propozycjach ustawień, „elementy się nie stykają”, narzędzia z katalogu domowego (Claude Code pomija `allowRead` pod `~/`). Usunięte wklejone linie o propozycjach `cel: projekt` (temat dla centrali, nie zasada).
