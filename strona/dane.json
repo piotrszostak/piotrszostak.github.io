@@ -46,14 +46,14 @@
 			"url": "https://github.com/piotrszostak/przepisy"
 		},
 		{
-			"name": "centrala",
-			"lang": "Python",
+			"name": "wycisk",
+			"lang": "TypeScript",
 			"desc": {
-				"pl": "Zakłada i utrzymuje projekty Claude Code: te same zasady, skille i bezpieczeństwo w każdym projekcie (Linux, po polsku).",
-				"en": "Sets up and maintains Claude Code projects: the same rules, skills and security in every project (Linux, in Polish)."
+				"pl": "Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć, odlicza przerwy i zapisuje, co zrobione. Bez konta i serwera, działa offline.",
+				"en": "A phone app that guides you through a home workout: it tells you what to do, times the breaks and logs what you have done. No account, no server, works offline. Interface in Polish."
 			},
-			"tags": ["claude-code", "ai-agents", "linux"],
-			"url": "https://github.com/piotrszostak/centrala"
+			"tags": ["pwa", "svelte", "offline-first"],
+			"url": "https://github.com/piotrszostak/wycisk"
 		},
 		{
 			"name": "launchpad",
@@ -66,14 +66,14 @@
 			"url": "https://github.com/piotrszostak/launchpad"
 		},
 		{
-			"name": "wycisk",
-			"lang": "TypeScript",
+			"name": "centrala",
+			"lang": "Python",
 			"desc": {
-				"pl": "Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć, odlicza przerwy i zapisuje, co zrobione. Bez konta i serwera, działa offline.",
-				"en": "A phone app that guides you through a home workout: it tells you what to do, times the breaks and logs what you have done. No account, no server, works offline. Interface in Polish."
+				"pl": "Zakłada i utrzymuje projekty Claude Code: te same zasady, skille i bezpieczeństwo w każdym projekcie (Linux, po polsku).",
+				"en": "Sets up and maintains Claude Code projects: the same rules, skills and security in every project (Linux, in Polish)."
 			},
-			"tags": ["pwa", "svelte", "offline-first"],
-			"url": "https://github.com/piotrszostak/wycisk"
+			"tags": ["claude-code", "ai-agents", "linux"],
+			"url": "https://github.com/piotrszostak/centrala"
 		}
 	]
 }

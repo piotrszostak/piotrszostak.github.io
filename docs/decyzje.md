@@ -116,5 +116,5 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 ## 2026-12-27 – projekty launchpad i wycisk
 
-- **Piąty i szósty projekt: launchpad i wycisk**, na końcu listy (kolejność – założenie, dotychczasowe projekty zachowują swoje planety). Powód: prośba użytkownika. Opisy i tagi z README repozytoriów (założenie).
+- **Nowe projekty: launchpad i wycisk**; kolejność 04 wycisk, 05 launchpad, 06 centrala (słowo użytkownika), planety zostają przy numerach. Powód: prośba użytkownika. Opisy i tagi z README repozytoriów (założenie).
 - **Przy launchpadzie napisane, że to nieoficjalny fork Scratchpad Launchera** (założenie). Powód: uczciwość wobec autorów pierwowzoru, tak samo mówi README.
