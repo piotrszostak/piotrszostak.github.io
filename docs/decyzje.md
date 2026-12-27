@@ -113,3 +113,8 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-27 – aktualizacja z centrali 72aa629 → a2b7100
 
 - Aktualizacja z centrali 72aa629 → a2b7100 (z sesji centrali, za zgodą użytkownika). Propozycje ustawień tylko dla tego projektu idą do `.claude/do-projektu/` (nagłówek: samo `dlaczego:`), nie do `do-centrali/`; naniesione w `CLAUDE.md` i skillach obsługi.
+
+## 2026-12-27 – projekty launchpad i wycisk
+
+- **Piąty i szósty projekt: launchpad i wycisk**, na końcu listy (kolejność – założenie, dotychczasowe projekty zachowują swoje planety). Powód: prośba użytkownika. Opisy i tagi z README repozytoriów (założenie).
+- **Przy launchpadzie napisane, że to nieoficjalny fork Scratchpad Launchera** (założenie). Powód: uczciwość wobec autorów pierwowzoru, tak samo mówi README.
