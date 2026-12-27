@@ -118,3 +118,4 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 - **Nowe projekty: launchpad i wycisk**; kolejność 04 wycisk, 05 launchpad, 06 centrala (słowo użytkownika), planety zostają przy numerach. Powód: prośba użytkownika. Opisy i tagi z README repozytoriów (założenie).
 - **Przy launchpadzie napisane, że to nieoficjalny fork Scratchpad Launchera** (założenie). Powód: uczciwość wobec autorów pierwowzoru, tak samo mówi README.
+- **Tekst „O mnie” bez nazw języków, z treningiem i „na telefon i komputer”** (zastępuje wariant A4). Powód: wybór użytkownika; nie starzeje się przy nowym projekcie, a języki widać przy każdym projekcie. Odrzucone: wszystkie cztery języki, wersja bez tematów.
