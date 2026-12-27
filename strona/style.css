@@ -232,6 +232,11 @@ button:focus-visible {
 	cursor: pointer;
 }
 
+/* Obrys fokusu do środka – na zewnątrz dotykałby przełącznika obok. */
+.hamburger:focus-visible {
+	outline-offset: calc(-1 * var(--kreska));
+}
+
 .hamburger span {
 	display: block;
 	width: 30px;
@@ -311,6 +316,11 @@ button:focus-visible {
 	letter-spacing: inherit;
 	cursor: pointer;
 	opacity: 0.55;
+}
+
+/* Obrys fokusu do środka – na zewnątrz nachodziłby na przełącznik i kreskę |. */
+.jezyki button:focus-visible {
+	outline-offset: calc(-1 * var(--o6));
 }
 
 .jezyki button[aria-pressed="true"] {

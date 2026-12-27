@@ -104,3 +104,8 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-27 – aktualizacja z centrali 1f46bdb → 72aa629
 
 - Aktualizacja z centrali 1f46bdb → 72aa629 (naniesiona z sesji centrali na prośbę użytkownika). Naniesione w `CLAUDE.md`: po „dalej” agent zaczyna ustalony krok bez osobnego „ok”.
+
+## 2026-12-27 – ramka fokusu w nagłówku
+
+- **Ramka fokusu przycisku menu i PL | EN rysowana do środka przycisku** (założenie): na zewnątrz dotykała przełącznika kolorów, a zasady nie pozwalają elementom się stykać. Odrzucone: większe odstępy w nagłówku – na telefonie zabrakłoby miejsca na logo.
+- **Plan projektu w `docs/plan.md`** (z `/szybki-start`): etapy i stan kroków, bez powtarzania decyzji.
