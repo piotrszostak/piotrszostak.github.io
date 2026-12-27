@@ -109,3 +109,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 - **Ramka fokusu przycisku menu i PL | EN rysowana do środka przycisku** (założenie): na zewnątrz dotykała przełącznika kolorów, a zasady nie pozwalają elementom się stykać. Odrzucone: większe odstępy w nagłówku – na telefonie zabrakłoby miejsca na logo.
 - **Plan projektu w `docs/plan.md`** (z `/szybki-start`): etapy i stan kroków, bez powtarzania decyzji.
+
+## 2026-12-27 – aktualizacja z centrali 72aa629 → a2b7100
+
+- Aktualizacja z centrali 72aa629 → a2b7100 (z sesji centrali, za zgodą użytkownika). Propozycje ustawień tylko dla tego projektu idą do `.claude/do-projektu/` (nagłówek: samo `dlaczego:`), nie do `do-centrali/`; naniesione w `CLAUDE.md` i skillach obsługi.
