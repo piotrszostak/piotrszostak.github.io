@@ -96,3 +96,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-26 – aktualizacja z centrali 0fe5b89 → 6a03f32
 
 - Aktualizacja z centrali 0fe5b89 → 6a03f32 (naniesiona z sesji centrali na prośbę użytkownika). Naniesione w `CLAUDE.md`: zasada o przekazaniu po sesji bez commita, blok JSON w propozycjach ustawień, „elementy się nie stykają”, narzędzia z katalogu domowego (Claude Code pomija `allowRead` pod `~/`). Usunięte wklejone linie o propozycjach `cel: projekt` (temat dla centrali, nie zasada).
+
+## 2026-12-27 – aktualizacja z centrali 805c8bf → 1f46bdb
+
+- Aktualizacja z centrali 805c8bf → 1f46bdb (naniesiona z sesji centrali na prośbę użytkownika). Naniesione w `CLAUDE.md`: krótka instrukcja użycia w raporcie, gdy narzędzie jest gotowe; wynik komendy uruchamianej przez użytkownika agent czyta z pliku.
