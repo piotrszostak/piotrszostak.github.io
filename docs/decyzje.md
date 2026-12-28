@@ -123,3 +123,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-28 – aktualizacja z centrali a2b7100 → c64e53e
 
 - Naniesiona z sesji centrali, na prośbę użytkownika. Zasada „Duże zadanie … najpierw `/wypytaj`” zastąpiła zdanie o większej funkcji: obejmuje też przeprojektowanie, makiety i pracę kilku podagentów.
+
+## 2026-12-28 – zasady ogólne tylko w jednym miejscu
+
+- Z `CLAUDE.md` usunięte zasady, które są też w ogólnych (`~/.claude/CLAUDE.md`); zostały dodatki projektu, a z linii różniących się tylko różnica. Wybór użytkownika, powód: ok. 4,5 tys. tokenów mniej w każdej sesji i jedno źródło zasad. Skutek: bez zasad ogólnych (np. na innym komputerze) projekt nie ma ich kompletu; pełny zestaw jest we wzorze centrali.
