@@ -131,3 +131,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-28 – aktualizacja z centrali c64e53e → cac44d5
 
 - Naniesiona z sesji centrali, za zgodą użytkownika. Skill `aktualizuj-projekt` usuwa teraz `.centrala-aktualizacja/` przed sprawdzeniem projektu, a nie po nim, żeby narzędzia nie zgłaszały błędów z tego folderu.
+
+## 2026-12-29 – aktualizacja z centrali cac44d5 → 6483352
+
+- Naniesiona z sesji centrali, za zgodą użytkownika. Hook `.claude/hooks/adb-poza-sandboksem.js` odmawia komendom adb, które trafiłyby do sandboksa i nie widzą telefonu; test 31 w `/sprawdz-izolacje`.
