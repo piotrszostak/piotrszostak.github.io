@@ -143,3 +143,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-30 – aktualizacja z centrali bdd6b39 → db35cbf
 
 - Naniesiona z sesji centrali, za zgodą użytkownika. Zmienia się tylko numer wersji: zmieniona zasada wzoru (model i wysiłek podagentów) jest w zasadach ogólnych (`~/.claude/CLAUDE.md`), a projekt nie ma jej u siebie.
+
+## 2026-12-30 – aktualizacja z centrali db35cbf → c6a5453
+
+- Naniesiona z sesji centrali, za zgodą użytkownika: nowy numer wersji. Zmiana okien zgody (karta następnej sesji bez okna, start poza projektem dalej z oknem) czeka na użytkownika: propozycja `.claude/do-projektu/okna-zgody-sesji.md`, a po niej usunięcie dwóch starych wpisów z listy `ask`. Z sesji centrali automat uprawnień jej nie przepuścił.
