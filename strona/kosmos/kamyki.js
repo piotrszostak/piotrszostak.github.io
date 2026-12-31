@@ -18,10 +18,11 @@ import {
 const KOLORY_KAMYKOW = ["--kamyk-maly", "--kamyk-sredni", "--kamyk-duzy"];
 
 /** @param {string} stopnie z CSS, np. "-3deg" */
-const naRadiany = (stopnie) => (Number.parseFloat(stopnie) * Math.PI) / 180;
+export const naRadiany = (stopnie) =>
+	(Number.parseFloat(stopnie) * Math.PI) / 180;
 
 /** @param {CSSStyleDeclaration} styl */
-const maAnimacje = (styl) => styl.animationName !== "none";
+export const maAnimacje = (styl) => styl.animationName !== "none";
 
 /**
  * Rysuje kamyki na orbitach i sam odświeża je przy krążeniu i zmianie rozmiaru.

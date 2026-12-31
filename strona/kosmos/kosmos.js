@@ -20,6 +20,7 @@ import {
 	zapamietaj,
 	zapamietane,
 } from "../wspolne.js";
+import { pokazGalaktyke } from "./galaktyka.js";
 import { pokazKamyki } from "./kamyki.js";
 
 /** @typedef {import("../../typy").Jezyk} Jezyk */
@@ -195,7 +196,12 @@ function zbudujUklad(d) {
 		}),
 	];
 	const plotno = document.createElement("canvas");
-	orbity.replaceChildren(...linie, plotno);
+	const dysk = document.createElement("div");
+	dysk.className = "galaktyka";
+	const niebo = document.createElement("canvas");
+	niebo.className = "galaktyka-plotno";
+	orbity.replaceChildren(niebo, dysk, ...linie, plotno);
+	pokazGalaktyke(dysk, niebo);
 	// Nazwy, grafiki i podpisy planet nie zależą od języka, więc układ powstaje raz.
 	planety.replaceChildren(
 		...projektyDoWidoku(d.projekty, jezyk).map((p, i) => {

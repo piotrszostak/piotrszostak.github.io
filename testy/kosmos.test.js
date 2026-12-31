@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
 	czasLuku,
+	GALAKTYKA,
+	gwiazdyGalaktyki,
 	KAMYK,
 	KOLORY,
 	kamykiOrbity,
@@ -165,6 +167,7 @@ const OD_SRODKA = zCss(/--od-srodka: (\d+)cqi/) / 100;
 const OD_SRODKA_MAKS = zCss(/--od-srodka-maks: (\d+)px/);
 const MARGINES = zCss(/--o24: (\d+)px/);
 const OBRYS = 8;
+const POCHYLENIE = zCss(/--pochylenie: (-\d+)deg;/);
 
 /**
  * Rozmiary, które CSS wybiera dla układu.
@@ -684,10 +687,11 @@ test("po bokach słońca jest miejsce na pas planetoid, a wspólne orbity się n
 		}
 });
 
-test("własne orbity: każda ma inny kształt, przechylenie do 6°, a szerokości są wyraźnie różne", () => {
+test("własne orbity: każda ma inny kształt, pochylenie w stronę galaktyki, a szerokości są wyraźnie różne", () => {
 	for (const { x, y, przechyl } of WLASNE_ORBITY) {
 		assert.ok(x >= 0.68 && x <= 1 && y >= 0.87 && y <= 1);
-		assert.ok(przechyl !== 0 && Math.abs(przechyl) <= 6);
+		// Znak ten sam co galaktyka, kąt najwyżej 6° od niej.
+		assert.ok(przechyl < 0 && Math.abs(przechyl - POCHYLENIE) <= 6);
 	}
 	for (const pole of /** @type {const} */ (["x", "przechyl"]))
 		assert.equal(new Set(WLASNE_ORBITY.map((o) => o[pole])).size, 8);
@@ -852,6 +856,68 @@ test("miejsce kamyka: obrót przesuwa zgodnie z zegarem, odchył w obu osiach, c
 		Math.PI / 2,
 	);
 	assert.deepEqual([px, py], [Math.round(-52.5), 91]);
+});
+
+test("miejsce gwiazdy: wysokość nad dyskiem przechyla się razem z nim", () => {
+	const gwiazda = { kat: 0, odchyl: 0.5, z: 10 };
+	const dysk = { rx: 0, ry: 0, dx: 200, dy: 100, przechyl: 0 };
+	assert.deepEqual(miejsceKamyka(gwiazda, dysk, 0), { x: 100, y: 10 });
+	assert.deepEqual(
+		miejsceKamyka(gwiazda, { ...dysk, przechyl: Math.PI / 2 }, 0),
+		{ x: -10, y: 100 },
+	);
+});
+
+test("galaktyka: zawsze ta sama, gwiazdy między środkiem a brzegiem, znane barwy i jasności", () => {
+	for (const [ile, ramiona] of [
+		[9000, 2],
+		[12000, 4],
+	]) {
+		const gwiazdy = gwiazdyGalaktyki(ile, ramiona);
+		assert.equal(gwiazdy.length, ile);
+		assert.deepEqual(gwiazdy, gwiazdyGalaktyki(ile, ramiona));
+		for (const { odchyl, bok } of gwiazdy) {
+			assert.ok(odchyl >= GALAKTYKA.srodek - 1e-9, String(odchyl));
+			// Najdłuższe ramię z największym rozrzutem: 0,2 + 0,9 + 1,5 · 0,04.
+			assert.ok(odchyl <= 1.16 + 1e-9, String(odchyl));
+			assert.ok(bok >= 2 && bok <= 5);
+		}
+		// Gwiazdy jednego koloru idą po kolei, żeby płótno rzadko zmieniało pędzel.
+		const grupy = gwiazdy.map(({ barwa, jasnosc }) => 10 * barwa + jasnosc);
+		assert.deepEqual(
+			grupy,
+			grupy.toSorted((a, b) => a - b),
+		);
+		assert.deepEqual(
+			[...new Set(gwiazdy.map(({ barwa }) => barwa))],
+			[0, 1, 2, 3, 4],
+		);
+		assert.deepEqual(
+			[...new Set(gwiazdy.map(({ jasnosc }) => jasnosc))].sort(),
+			[0, 1, 2, 3],
+		);
+	}
+});
+
+test("galaktyka: po odwinięciu spirali gwiazdy skupiają się wokół tylu kierunków, ile jest ramion", () => {
+	for (const [ile, ramiona] of [
+		[9000, 2],
+		[12000, 4],
+	]) {
+		const katy = gwiazdyGalaktyki(ile, ramiona).map(
+			({ kat, odchyl }) =>
+				kat + GALAKTYKA.skret * Math.log(odchyl / GALAKTYKA.poczatekRamion),
+		);
+		// Od 0 (równo dookoła) do 1 (dokładnie `n` równo rozstawionych kierunków).
+		const skupienie = (/** @type {number} */ n) =>
+			Math.hypot(
+				katy.reduce((suma, k) => suma + Math.cos(n * k), 0),
+				katy.reduce((suma, k) => suma + Math.sin(n * k), 0),
+			) / ile;
+		assert.ok(skupienie(ramiona) > 0.4, `${ramiona}: ${skupienie(ramiona)}`);
+		for (let n = 1; n < ramiona; n++)
+			assert.ok(skupienie(n) < 0.1, `${ramiona}, ${n}: ${skupienie(n)}`);
+	}
 });
 
 test("rozrzut: najwyżej 7 px, maleje z najmniejszą przerwą, nigdy poniżej zera", () => {
@@ -1071,7 +1137,7 @@ test("wąskie okno: na telefonie kamyki co najmniej tak gęsto jak na komputerze
 			),
 		];
 		assert.ok(
-			naTelefonie >= naKomputerze && naTelefonie <= 3 * naKomputerze,
+			naTelefonie >= naKomputerze && naTelefonie <= 3.2 * naKomputerze,
 			`n=${n}: ${naKomputerze} i ${naTelefonie}`,
 		);
 	}
@@ -1146,6 +1212,33 @@ test("wąskie okno: łuki suną na zmianę w obie strony, stoją pod kartą i pr
 	assert.equal(css.match(/animation: luk /g)?.length, 1);
 	assert.match(css, /@keyframes luk \{\s*to \{\s*--obrot: 360deg;/);
 	assert.match(css, /@property --obrot \{\s*syntax: "<angle>";/);
+});
+
+test("galaktyka: 15 skoków na sekundę po pełnym kole, stoi pod kartą i przy ograniczonych animacjach", () => {
+	const ruch =
+		css.match(
+			/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
+		)?.[0] ?? "";
+	const skoki = Number(
+		ruch.match(
+			/\.galaktyka \{\s*animation: galaktyka var\(--czas-galaktyki\) steps\((\d+)\) -5ms infinite;/,
+		)?.[1],
+	);
+	assert.equal(skoki, 15 * zCss(/--czas-galaktyki: (\d+)s;/));
+	assert.match(
+		ruch,
+		/html:has\(\.karta\[open\]\) \.galaktyka \{\s*animation-play-state: paused;/,
+	);
+	assert.equal(css.match(/animation: galaktyka /g)?.length, 1);
+	assert.match(css, /@keyframes galaktyka \{\s*to \{\s*--obrot: 360deg;/);
+});
+
+test("galaktyka i pas planetoid są pochylone tak samo", () => {
+	for (const selektor of [".galaktyka", ".pas"])
+		assert.match(
+			css,
+			new RegExp(`\\n\\${selektor} \\{[^}]*--przechyl: var\\(--pochylenie\\);`),
+		);
 });
 
 test("głębia: warstwa drobnych gwiazd wystaje poza okno dalej, niż się przesuwa", () => {

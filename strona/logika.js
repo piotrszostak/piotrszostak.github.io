@@ -172,16 +172,21 @@ export function projektyDoWidoku(projekty, jezyk) {
  * @typedef {{ x: number, y: number, przechyl: number }} Orbita
  */
 
-/** Do 8 projektów każda planeta ma swoją, w kolejności projektów. @type {Orbita[]} */
+/**
+ * Do 8 projektów każda planeta ma swoją, w kolejności projektów. Pochylone w tę samą stronę
+ * co galaktyka (`--pochylenie` w kosmos.css), każda trochę inaczej; bardziej się nie da, bo
+ * w niskim oknie planety wchodziłyby na blask słońca.
+ * @type {Orbita[]}
+ */
 export const WLASNE_ORBITY = [
-	{ x: 1, y: 0.93, przechyl: -3 },
-	{ x: 0.72, y: 0.95, przechyl: 5 },
-	{ x: 0.88, y: 0.96, przechyl: 4 },
-	{ x: 0.8, y: 0.93, przechyl: -6 },
-	{ x: 0.95, y: 0.91, przechyl: 3.5 },
-	{ x: 0.69, y: 0.95, przechyl: -2 },
-	{ x: 0.98, y: 0.97, przechyl: 1.5 },
-	{ x: 0.76, y: 0.92, przechyl: 2.5 },
+	{ x: 0.999, y: 0.906, przechyl: -8 },
+	{ x: 0.702, y: 0.897, przechyl: -11.75 },
+	{ x: 0.88, y: 0.905, przechyl: -9 },
+	{ x: 0.799, y: 0.906, przechyl: -10.75 },
+	{ x: 0.987, y: 0.914, przechyl: -8.25 },
+	{ x: 0.681, y: 0.897, przechyl: -11.25 },
+	{ x: 0.994, y: 0.929, przechyl: -6.5 },
+	{ x: 0.709, y: 0.901, przechyl: -10.25 },
 ];
 
 /** Od 9 projektów trzy dla wszystkich planet, od wewnętrznej. @type {Orbita[]} */
@@ -215,48 +220,48 @@ const STARTY = [
 		[3, 85],
 	],
 	[
-		[4, -90],
+		[4, -100],
 		[1, 2],
 		[3, 164],
 	],
 	[
-		[4, -93],
+		[4, -101],
 		[1, 139],
 		[3, -127],
 		[3, -44],
 	],
 	[
-		[4, -85],
+		[4, -83],
 		[1, -126],
-		[3, 24],
+		[3, 18],
 		[3, 107],
-		[4, 71],
+		[4, 82],
 	],
 	[
-		[4, -115],
-		[1, -174],
-		[3, -96],
-		[3, 0],
-		[4, 40],
-		[1, 55],
+		[4, -122],
+		[1, -172],
+		[3, -93],
+		[3, -9],
+		[4, 42],
+		[1, 52],
 	],
 	[
-		[4, -108],
-		[3, 128],
-		[3, 2],
-		[3, -77],
-		[4, 45],
-		[1, -166],
-		[4, 150],
+		[4, -63],
+		[3, -82],
+		[3, 120],
+		[3, -160],
+		[4, 95],
+		[1, 51],
+		[4, 138],
 	],
 	[
-		[4, -51],
-		[3, -148],
-		[3, 64],
-		[1, 92],
-		[3, -13],
+		[4, -56],
+		[3, -144],
+		[3, 65],
+		[1, 86],
+		[3, -12],
 		[3, 141],
-		[4, 151],
+		[4, 147],
 		[3, -75],
 	],
 ];
@@ -417,23 +422,112 @@ export function kamykiOrbity(ile, ziarno, { srednie, duze }) {
 }
 
 /**
- * Miejsce względem środka orbity, w całych px.
- * @param {Kamyk} kamyk
+ * Miejsce kamyka albo gwiazdy względem środka orbity, w całych px.
+ * @param {{ kat: number, odchyl: number, z?: number }} kamyk `z` – wysokość nad dyskiem w px
  * @param {Osie & { dx: number, dy: number, przechyl: number }} orbita `dx`, `dy` – największy
  *   odchył w px, `przechyl` w radianach
  * @param {number} obrot w radianach
  */
 export function miejsceKamyka(
-	{ kat, odchyl },
+	{ kat, odchyl, z = 0 },
 	{ rx, ry, dx, dy, przechyl },
 	obrot,
 ) {
 	const x = Math.cos(kat + obrot) * (rx + odchyl * dx);
-	const y = Math.sin(kat + obrot) * (ry + odchyl * dy);
+	const y = Math.sin(kat + obrot) * (ry + odchyl * dy) + z;
 	return {
 		x: Math.round(x * Math.cos(przechyl) - y * Math.sin(przechyl)),
 		y: Math.round(x * Math.sin(przechyl) + y * Math.cos(przechyl)),
 	};
+}
+
+/**
+ * @typedef {object} Gwiazda
+ * @property {number} kat w radianach
+ * @property {number} odchyl odległość od środka jako część promienia dysku
+ * @property {number} z wysokość nad dyskiem w px
+ * @property {number} barwa 0–4: od ciepłej przy środku do chłodnej na brzegu, 4 to biała
+ * @property {number} jasnosc 0–3
+ * @property {number} bok w px
+ */
+
+/**
+ * Odległości jako część promienia dysku; `skret` – jak ciasno zwijają się ramiona.
+ */
+export const GALAKTYKA = { srodek: 0.14, poczatekRamion: 0.2, skret: 2.7 };
+
+/** Liczby 0–1, zawsze te same dla tego samego ziarna (mulberry32). @param {number} ziarno */
+function losowe(ziarno) {
+	let a = ziarno;
+	return () => {
+		a = (a + 0x6d2b79f5) | 0;
+		let t = Math.imul(a ^ (a >>> 15), 1 | a);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+/**
+ * @param {number} odSrodka
+ * @param {() => number} los
+ */
+function barwaGwiazdy(odSrodka, los) {
+	if (los() > 0.97) return 4;
+	if (odSrodka < 0.3) return 0;
+	if (odSrodka < 0.42) return los() < 0.5 ? 0 : 1;
+	if (odSrodka < 0.68) return los() < 0.35 ? 1 : 2;
+	return los() < 0.45 ? 2 : 3;
+}
+
+/**
+ * Galaktyka spiralna, zawsze ta sama. Gwiazdy ułożone barwami i jasnościami, żeby płótno
+ * rzadko zmieniało pędzel.
+ * @param {number} ile
+ * @param {number} ramiona
+ * @returns {Gwiazda[]}
+ */
+export function gwiazdyGalaktyki(ile, ramiona) {
+	const { srodek, poczatekRamion, skret } = GALAKTYKA;
+	const los = losowe(7);
+	// Od -1,5 do 1,5, najczęściej blisko zera.
+	const dzwon = () => los() + los() + los() - 1.5;
+	const dookola = () => los() * 2 * Math.PI;
+	return Array.from({ length: ile }, (_, i) => {
+		// Z każdych 20 gwiazd 13 jest w ramionach, 4 w rzadkim dysku między nimi, a 3
+		// w zgrubieniu wokół słońca.
+		const wRamieniu = i % 20 < 13;
+		const wZgrubieniu = i % 20 >= 17;
+		let odchyl = 0;
+		let kat = 0;
+		if (wRamieniu) {
+			odchyl = poczatekRamion + 0.9 * los() ** 0.8;
+			const rozrzut = (0.32 + 0.12 * odchyl) * (2 / ramiona) ** 0.6;
+			// Minus: końce ramion zostają w tyle za obrotem.
+			kat =
+				((i % ramiona) * 2 * Math.PI) / ramiona -
+				skret * Math.log(odchyl / poczatekRamion) +
+				dzwon() * rozrzut;
+			odchyl += dzwon() * 0.04;
+		} else if (wZgrubieniu) {
+			odchyl = srodek + 0.24 * los() ** 1.5;
+			kat = dookola();
+		} else {
+			odchyl = poczatekRamion + 0.95 * los() ** 0.9;
+			kat = dookola();
+		}
+		const barwa = barwaGwiazdy(odchyl + dzwon() * 0.18, los);
+		const m = los();
+		// Ramiona są jaśniejsze od reszty, a brzeg galaktyki przygasa.
+		const j = los() * (wRamieniu ? 1 : 0.7) * (odchyl > 0.95 ? 0.6 : 1);
+		return {
+			odchyl,
+			kat,
+			z: dzwon() * (wZgrubieniu ? 26 : 9),
+			barwa,
+			bok: m > 0.985 ? 5 : m > 0.93 ? 4 : m > 0.6 ? 3 : 2,
+			jasnosc: j > 0.93 ? 3 : j > 0.7 ? 2 : j > 0.35 ? 1 : 0,
+		};
+	}).sort((a, b) => a.barwa - b.barwa || a.jasnosc - b.jasnosc);
 }
 
 /**

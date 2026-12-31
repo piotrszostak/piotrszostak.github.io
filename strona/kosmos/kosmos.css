@@ -72,6 +72,8 @@
 	   narzedzia/planety/piksele.mjs. */
 	--zasieg-bliski: 12;
 	--zasieg-daleki: 28;
+	/* Galaktyka i pas planetoid leżą w jednej płaszczyźnie. */
+	--pochylenie: -12deg;
 	/* Wąskie okno: planety jedna pod drugą, na zmianę po obu stronach. */
 	--pod-sloncem: 24px;
 	--krok-w-dol: 115px;
@@ -89,6 +91,7 @@
 	--czas-kamykow-2: 170s;
 	--czas-kamykow-3: 230s;
 	--czas-planetoid: 50s;
+	--czas-galaktyki: 240s;
 	--czas-asteroid: 33s;
 	--czas-blasku-bliskiego: 3s;
 	--czas-blasku-dalekiego: 7s;
@@ -471,6 +474,8 @@ html {
 	height: calc(170 * var(--piksel));
 	background: center / 100% 100% no-repeat;
 	image-rendering: pixelated;
+	/* Nie przyćmiewa galaktyki. */
+	opacity: 0.55;
 }
 
 .blekitna {
@@ -691,6 +696,7 @@ main {
 .pas {
 	--orbita-x: 0.47;
 	--orbita-y: 0.65;
+	--przechyl: var(--pochylenie);
 	--obrot: var(--planetoidy);
 	--odcien: var(--pomarancz);
 }
@@ -754,6 +760,26 @@ main {
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
+}
+
+/* Niewidoczny dysk galaktyki: daje tylko miejsce, półosie, pochylenie i kąt gwiazdom,
+   które rysuje galaktyka.js. */
+.galaktyka {
+	--przechyl: var(--pochylenie);
+	position: absolute;
+	left: 50%;
+	top: calc(50% - (var(--pole-dol-duze) - var(--pole-gora-duze)) / 2);
+	width: 102cqi;
+	height: 78cqb;
+	transform: translate(-50%, -50%);
+}
+
+/* Wystaje poza układ, bo końce ramion sięgają dalej niż orbity. */
+#orbity .galaktyka-plotno {
+	left: calc(-1 * var(--o24));
+	top: calc(-1 * var(--cel));
+	width: calc(100% + 2 * var(--o24));
+	height: calc(100% + 2 * var(--cel));
 }
 
 .slonce {
@@ -1667,6 +1693,21 @@ html:has(.karta[open]) body {
 	html:has(.karta[open]) .planety .tarcza {
 		animation-play-state: paused;
 	}
+
+	/* 15 skoków na sekundę, przesunięte jak przy .luk. */
+	.galaktyka {
+		animation: galaktyka var(--czas-galaktyki) steps(3600) -5ms infinite;
+	}
+
+	html:has(.karta[open]) .galaktyka {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes galaktyka {
+	to {
+		--obrot: 360deg;
+	}
 }
 
 @keyframes obrot {
@@ -1713,6 +1754,24 @@ html:has(.karta[open]) body {
 		overflow: clip;
 		/* Łuki zanikają pod paskiem, zamiast kończyć się ostro. */
 		mask: linear-gradient(transparent, black 64px);
+	}
+
+	/* Ekran pokazuje wycinek galaktyki; wysokość z liczby planet, bo cqb jest tu zerem. */
+	.galaktyka {
+		--przechyl: 14deg;
+		top: calc(var(--slonce-male) / 2);
+		width: 185cqi;
+		height: calc(
+			2.1 *
+			(var(--slonce-male) + var(--ile, 0) * var(--krok-w-dol))
+		);
+	}
+
+	#orbity .galaktyka-plotno {
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
 	}
 
 	.elipsa,

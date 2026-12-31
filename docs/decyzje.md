@@ -278,3 +278,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - Założenie: co jest pod myszą, sprawdza skrypt co 0,1 s (klasa `.pod-mysza` zamiast `:hover`), bo gdy mysz stoi, a planeta odlatuje, przeglądarka zostawiała ją wyróżnioną.
 - **Na telefonie pasy kamyków tak szerokie jak na komputerze i 2–3 razy gęstsze niż dotąd** (zastępuje wąskie sznurki). Powód: prośba użytkownika.
 - **Na telefonie planeta obraca się w tę stronę, w którą suną kamyki jej łuku**: nieparzyste w lewo, parzyste w prawo; przechył osi z grubsza pasuje do łuku. Powód: prośba użytkownika. Na komputerze bez zmian.
+
+## 2026-12-31 – kosmos: pochylona galaktyka
+
+- **Za planetami kręci się pochylona galaktyka spiralna** z ok. 9000 pikselowych gwiazd: przy słońcu ciepłych, dalej różowych i fioletowych, na brzegu błękitnych. Na komputerze ma dwa ramiona, na telefonie cztery i 12 000 gwiazd, bo widać tylko jej wycinek. Pełny obrót trwa 4 minuty. Powód: prośba użytkownika („zaśmiecić bardziej te orbity, cała galaktyka, może pochylona”), wybór po obejrzeniu próby. Odrzucone: kosmos bez galaktyki.
+- **Do 8 projektów orbity planet są pochylone razem z galaktyką, o 6,5–12°** (zastępuje przechylenia do 6° w obie strony). Galaktyka i pas planetoid mają 12°. Większe pochylenie (15° w próbie) nie mieści się w niskich oknach: planety wchodziłyby na blask słońca. Miejsca startu dobrane od nowa, planety dalej mijają się pojedynczo.
+- Założenia: mgławice w rogach przygaszone do 55%, żeby nie walczyły z galaktyką; od 9 projektów wspólne orbity zostają poziome; galaktyka stoi pod kartą i przy ograniczonych animacjach.
+- Założenie: gwiazdy rysuje osobne płótno, ok. 1,4 ms na klatkę, 15 razy na sekundę (zmierzone na komputerze, nie na telefonie).
