@@ -93,9 +93,13 @@ function znajdzSzew(przod, zaplecze) {
 	return najlepszy.szew;
 }
 
-/** Jasność tarczy n × n po obrocie o kąt, przed nałożeniem światła. */
-export function obroc(powierzchnia, n, kat) {
+/**
+ * Jasność tarczy n × n po obrocie o kąt, przed nałożeniem światła.
+ * os: przechył osi obrotu w radianach; dodatni wychyla górny biegun w prawo (zgodnie z zegarem).
+ */
+export function obroc(powierzchnia, n, kat, os = 0) {
 	const [c, s] = [Math.cos(kat), Math.sin(kat)];
+	const [co, so] = [Math.cos(os), Math.sin(os)];
 	return Float32Array.from({ length: n * n }, (_, i) => {
 		const m = miejsce(i, n);
 		if (m.r > 1) return 0;
@@ -108,7 +112,10 @@ export function obroc(powierzchnia, n, kat) {
 			x /= r;
 			y /= r;
 			const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
-			suma += powierzchnia(x * c - z * s, y, x * s + z * c);
+			// Najpierw punkt ekranu wraca do planety o pionowej osi, potem obrót wokół tej osi.
+			const xo = x * co + y * so;
+			const yo = y * co - x * so;
+			suma += powierzchnia(xo * c - z * s, yo, xo * s + z * c);
 		}
 		return suma / PROBKI ** 2;
 	});

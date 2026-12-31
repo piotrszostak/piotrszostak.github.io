@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PLANETY } from "../narzedzia/planety/lista.mjs";
 import {
 	bezLustra,
+	miejsce,
 	najwyzszaSymetria,
 	obroc,
 	symetria,
 	zLustrem,
 } from "../narzedzia/planety/obrot.mjs";
+import { PLANETY as KOLEJNOSC } from "../strona/logika.js";
 
 const N = 24;
 const KLATKI = 32;
@@ -93,4 +96,49 @@ test("powierzchnia bez lustra nie ma skoku na szwie ani na biegunach", () => {
 			poprzednia = v;
 		}
 	}
+});
+
+test("oś zerowa daje to samo co wywołanie bez osi", () => {
+	const powierzchnia = bezLustra(zdjecie, 165);
+	for (const kat of [0, 1, 4])
+		assert.deepEqual(
+			obroc(powierzchnia, N, kat, 0),
+			obroc(powierzchnia, N, kat),
+		);
+});
+
+test("biegun przechylonej planety stoi w miejscu, po stronie wychylenia osi", () => {
+	/** @type {(x: number, y: number, z: number) => number} */
+	const biegun = (x, y, z) =>
+		Math.exp(-(x ** 2 + (y + 1) ** 2 + z ** 2) / 0.05);
+	for (const os of [0.4, -0.4]) {
+		for (let k = 0; k < KLATKI; k++) {
+			const l = obroc(biegun, N, (2 * Math.PI * k) / KLATKI, os);
+			const { x, y } = miejsce(l.indexOf(Math.max(...l)), N);
+			const odleglosc = Math.hypot(x - Math.sin(os), y + Math.cos(os));
+			assert.ok(odleglosc < 0.15, `oś ${os}, klatka ${k}: ${x}, ${y}`);
+		}
+	}
+});
+
+test("pełny obrót wokół przechylonej osi wraca do pierwszej klatki", () => {
+	const powierzchnia = bezLustra(zdjecie, 165);
+	const pierwsza = obroc(powierzchnia, N, 0, 0.4);
+	obroc(powierzchnia, N, 2 * Math.PI, 0.4).forEach((v, i) => {
+		assert.ok(Math.abs(v - pierwsza[i]) < 1e-6, `piksel ${i}`);
+	});
+});
+
+test("każda planeta ma przechył 8–30 stopni, sąsiednie na stronie w przeciwne strony", () => {
+	const osie = KOLEJNOSC.map(
+		(nazwa) => PLANETY.find((p) => p.nazwa === nazwa)?.os ?? Number.NaN,
+	);
+	assert.equal(PLANETY.length, KOLEJNOSC.length);
+	osie.forEach((os, i) => {
+		assert.ok(
+			Math.abs(os) >= 8 && Math.abs(os) <= 30,
+			`${KOLEJNOSC[i]}: ${os}`,
+		);
+		if (i) assert.ok(os * osie[i - 1] < 0, `${KOLEJNOSC[i]}: ${os}`);
+	});
 });
