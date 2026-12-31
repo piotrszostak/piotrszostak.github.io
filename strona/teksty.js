@@ -18,8 +18,7 @@ export const TEKSTY = {
 		blad: "Nie udało się wczytać projektów.",
 		tytul: "portfolio",
 		tytulKosmosu: "kosmos",
-		nazwaJezyka: "POLSKI",
-		wersjaJasna: "WERSJA JASNA",
+		czytelna: "Wersja czytelna",
 		slonce: "Słońce",
 		podpowiedz:
 			"Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
@@ -44,8 +43,7 @@ export const TEKSTY = {
 		blad: "Could not load the projects.",
 		tytul: "portfolio",
 		tytulKosmosu: "space",
-		nazwaJezyka: "ENGLISH",
-		wersjaJasna: "LIGHT VERSION",
+		czytelna: "Readable version",
 		slonce: "Sun",
 		podpowiedz:
 			"Pick a planet to see a project, or the sun to meet the author.",

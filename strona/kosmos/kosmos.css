@@ -247,26 +247,84 @@ button:not(:disabled) {
 	white-space: nowrap;
 }
 
-/* Pasek */
+/* Ramka z cienia, jak w makiecie: rogi zostają wycięte w piksele. */
+.pbtn,
+.menu-lista,
+.karta {
+	box-shadow:
+		0 -4px 0 0 var(--c),
+		0 4px 0 0 var(--c),
+		-4px 0 0 0 var(--c),
+		4px 0 0 0 var(--c);
+}
+
+/* Przypięty pasek nie zasłania planety z fokusem. */
+html {
+	scroll-padding-top: calc(var(--cel) + 2 * var(--o20));
+}
+
+/* Pasek: PS (otwiera menu) po lewej, po prawej przełącznik języka i link do wersji
+   czytelnej. Przypięty u góry, nad słońcem i planetami; puste miejsce między
+   przyciskami przepuszcza kliknięcia do planet pod spodem. */
 .pasek {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	pointer-events: none;
 	width: 100%;
 	max-width: calc(var(--uklad-szer) + 2 * var(--o24));
 	margin-inline: auto;
 	padding: var(--o20) var(--o24);
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: var(--o32);
+	justify-content: flex-end; /* prawa strona zostaje na miejscu także bez menu */
+	gap: var(--o24);
 }
 
-.pasek-prawa {
-	margin-inline-start: auto;
+.pasek > * {
+	pointer-events: auto;
+}
+
+.menu {
+	--c: var(--fiolet);
+	margin-inline-end: auto;
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--o32);
 }
 
-/* Ramka z cienia, jak w makiecie: rogi zostają wycięte w piksele. */
+/* Bez tego display wyżej wygrywa z atrybutem hidden. */
+.menu[hidden] {
+	display: none;
+}
+
+.menu-lista {
+	position: absolute;
+	inset-inline: var(--o24);
+	top: 100%;
+	padding: var(--o12);
+	display: flex;
+	flex-direction: column;
+	gap: var(--o12);
+	background: var(--niebo);
+	transition:
+		opacity var(--czas-karty) steps(4),
+		transform var(--czas-karty) steps(4),
+		visibility var(--czas-karty);
+}
+
+.autor[aria-expanded="false"] + .menu-lista {
+	visibility: hidden;
+	opacity: 0;
+	transform: translateY(-4px);
+}
+
+.menu-lista button {
+	min-height: var(--cel);
+	padding: var(--o8) var(--o12);
+	background: none;
+	font-family: var(--f-piksel);
+	font-size: 12px;
+	text-align: start;
+}
+
 .pbtn {
 	display: inline-flex;
 	align-items: center;
@@ -280,16 +338,11 @@ button:not(:disabled) {
 	text-decoration: none;
 	background: var(--c);
 	color: var(--niebo);
-	box-shadow:
-		0 -4px 0 0 var(--c),
-		0 4px 0 0 var(--c),
-		-4px 0 0 0 var(--c),
-		4px 0 0 0 var(--c);
 }
 
-/* Bez tego display wyżej wygrywa z atrybutem hidden. */
-.pbtn[hidden] {
-	display: none;
+.pasek .pbtn {
+	flex: none;
+	padding-inline: var(--o8);
 }
 
 /* Tło zamiast przezroczystości, żeby gwiazdy nie wchodziły pod napis. */
@@ -298,20 +351,71 @@ button:not(:disabled) {
 	color: var(--c);
 }
 
-.autor {
-	--c: var(--fiolet);
+/* Otwarte menu: odwrócone kolory. */
+.autor[aria-expanded="true"] {
+	background: var(--c);
+	color: var(--niebo);
 }
 
-.jezyk {
+/* Przełącznik na dwa kwadraty: PL, EN i gałka pod włączonym językiem. */
+.pasek .jezyk {
 	--c: var(--blekit);
+	--galka: 0px;
+	--pierwsza: var(--niebo);
+	--druga: var(--c);
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(2, var(--cel));
+	justify-items: center;
+	padding: 0;
+}
+
+/* Po lang, nie po aria-checked: ustawia go skrypt w <head>, więc gałka od pierwszej
+   klatki stoi na miejscu. */
+:root[lang="en"] .pasek .jezyk {
+	--galka: var(--cel);
+	--pierwsza: var(--c);
+	--druga: var(--niebo);
+}
+
+.jezyk::before {
+	content: "";
+	position: absolute;
+	top: var(--o4);
+	inset-inline-start: var(--o4);
+	width: calc(var(--cel) - 2 * var(--o4));
+	height: calc(var(--cel) - 2 * var(--o4));
+	background: var(--c);
+	transform: translateX(var(--galka));
+	transition: transform var(--czas-karty) steps(4);
+}
+
+.jezyk > span {
+	position: relative; /* nad gałką */
+	color: var(--pierwsza);
+	transition: color var(--czas-karty) steps(4);
+}
+
+.jezyk > span:last-child {
+	color: var(--druga);
 }
 
 .jasna {
 	--c: var(--pomarancz);
 }
 
+/* Kartka z liniami; jeden piksel rysunku to 2 px na ekranie. */
+.ikona-kartki {
+	width: 24px;
+	height: 24px;
+	background: currentColor;
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M1 0h10v12H1ZM2 1v10h8V1ZM3 3h6v1H3ZM3 5h6v1H3ZM3 7h6v1H3Z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
 /* Odsunięty o ramkę z cienia i jeszcze raz tyle. */
-.pbtn:focus-visible {
+.pbtn:is(:focus-visible, .wskazane) {
 	outline: 4px dashed var(--fiolet);
 	outline-offset: 8px;
 }
@@ -703,6 +807,7 @@ main {
 	align-items: center;
 	gap: var(--o8);
 	background: none;
+	scroll-margin-block: var(--o24);
 }
 
 .planeta-obraz {
@@ -773,15 +878,18 @@ main {
 	visibility: visible;
 }
 
-/* Razem 8 px: tyle miejsca między planetami gwarantuje test. */
+/* Razem 8 px: tyle miejsca między planetami gwarantuje test, a w menu jest 12 px. */
+.menu-lista button:focus-visible,
 .slonce:focus-visible,
-.planeta:focus-visible {
+.planeta:is(:focus-visible, .wskazane) {
 	outline: 4px dashed var(--fiolet);
 	outline-offset: 4px;
 }
 
 @media (hover: hover) {
-	.ghost:hover {
+	/* Przełącznik bez odwrócenia tła – gałka i oba języki zostają widoczne. */
+	.ghost:not(.jezyk, :disabled):hover,
+	.menu-lista button:hover {
 		background: var(--c);
 		color: var(--niebo);
 	}
@@ -839,11 +947,6 @@ html:has(.karta[open]) body {
 	border: 0;
 	background: var(--karta);
 	color: var(--tekst);
-	box-shadow:
-		0 -4px 0 0 var(--c),
-		0 4px 0 0 var(--c),
-		-4px 0 0 0 var(--c),
-		4px 0 0 0 var(--c);
 }
 
 .karta::backdrop {
@@ -975,6 +1078,8 @@ html:has(.karta[open]) body {
 .przyciski .pbtn {
 	max-width: 100%;
 	padding-block: var(--o8);
+	/* Po przewinięciu do przycisku z fokusem widać też jego obrys. */
+	scroll-margin-block: var(--o12);
 	overflow-wrap: anywhere;
 	text-align: center;
 }
@@ -1197,26 +1302,28 @@ html:has(.karta[open]) body {
 		);
 	}
 
-	.miejsce:has(.planeta:focus-visible) {
+	.miejsce:has(.planeta:is(:focus-visible, .wskazane)) {
 		--powiekszenie: var(--stopien);
 		--przesuniecie: var(--opad-nazwy);
 		--podpis: flex;
 		z-index: 1000;
 	}
 
-	.uklad:has([data-orbita="1"] .planeta:focus-visible) .elipsa[data-orbita="1"],
-	.uklad:has([data-orbita="2"] .planeta:focus-visible) .elipsa[data-orbita="2"],
-	.uklad:has([data-orbita="3"] .planeta:focus-visible)
+	.uklad:has([data-orbita="1"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="1"],
+	.uklad:has([data-orbita="2"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="2"],
+	.uklad:has([data-orbita="3"] .planeta:is(:focus-visible, .wskazane))
 		.elipsa[data-orbita="3"] {
 		--blask: 100%;
 	}
 
 	/* Obrys wokół samej nazwy: urosła tarcza wystaje poza pole planety. */
-	.planeta:focus-visible {
+	.planeta:is(:focus-visible, .wskazane) {
 		outline: none;
 	}
 
-	.planeta:focus-visible .nazwa {
+	.planeta:is(:focus-visible, .wskazane) .nazwa {
 		outline: 4px dashed var(--fiolet);
 		outline-offset: 2px;
 	}
@@ -1226,7 +1333,7 @@ html:has(.karta[open]) body {
 		margin-block: var(--o20) var(--o24);
 	}
 
-	.scena:has(.planeta:focus-visible) + .podpowiedz {
+	.scena:has(.planeta:is(:focus-visible, .wskazane)) + .podpowiedz {
 		visibility: hidden;
 	}
 }
@@ -1358,7 +1465,7 @@ html:has(.karta[open]) body {
 		);
 	}
 
-	.uklad:has(:focus-visible),
+	.uklad:has(:focus-visible, .wskazane),
 	html:has(.karta[open]) .uklad {
 		animation-play-state: paused;
 	}
@@ -1462,31 +1569,6 @@ html:has(.karta[open]) body {
 
 /* Wąskie okno i telefon: słońce u góry, planety schodzą w dół, strona się przewija. */
 @media (width < 860px) {
-	.pasek {
-		flex-wrap: nowrap;
-		padding-inline: var(--o20);
-		gap: var(--o24);
-	}
-
-	.pasek-prawa {
-		flex-wrap: nowrap;
-		gap: var(--o24);
-	}
-
-	.pasek .pbtn {
-		flex: none;
-		padding-inline: var(--o8);
-		font-size: 10px;
-		text-align: center;
-	}
-
-	/* Na telefonie napis wersji jasnej łamie się na dwa wiersze. */
-	.pasek .pasek-prawa,
-	.pasek .jasna {
-		min-width: min-content;
-		flex-shrink: 1;
-	}
-
 	.scena {
 		flex: none;
 	}
@@ -1563,17 +1645,6 @@ html:has(.karta[open]) body {
 	}
 }
 
-@media (max-width: 360px) {
-	.pasek,
-	.pasek-prawa {
-		gap: var(--o20);
-	}
-
-	.pasek .pbtn {
-		padding-inline: var(--o4);
-	}
-}
-
 @media (width < 860px) and (prefers-reduced-motion: no-preference) {
 	.planeta .planeta-obraz {
 		animation: unoszenie 8s steps(3) calc(var(--i) * -1.7s) infinite;
@@ -1599,5 +1670,11 @@ html:has(.karta[open]) body {
 	.karta[open],
 	.karta[open]::backdrop {
 		animation: none;
+	}
+
+	.menu-lista,
+	.jezyk::before,
+	.jezyk > span {
+		transition: none;
 	}
 }

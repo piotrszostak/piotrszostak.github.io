@@ -52,7 +52,7 @@ export function kazdy(selektor, zrob) {
 
 /**
  * Przycisk otwiera i zamyka listę (wygląd: CSS po aria-expanded). Zamyka ją też klik
- * obok, Esc (fokus wraca na przycisk) i wybór linku z listy.
+ * obok, Esc (fokus wraca na przycisk) i wybór pozycji z listy, ale nie przełącznika.
  * @param {HTMLElement} przycisk
  * @param {HTMLElement} lista
  */
@@ -63,8 +63,10 @@ export function podlaczMenu(przycisk, lista) {
 
 	przycisk.addEventListener("click", () => ustaw(!otwarte()));
 
-	for (const link of lista.querySelectorAll("a")) {
-		link.addEventListener("click", () => ustaw(false));
+	for (const pozycja of lista.querySelectorAll(
+		'a, button:not([role="switch"])',
+	)) {
+		pozycja.addEventListener("click", () => ustaw(false));
 	}
 
 	document.addEventListener("click", (e) => {

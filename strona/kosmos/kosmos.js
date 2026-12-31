@@ -1,5 +1,5 @@
-// Wersja kosmiczna: wczytuje dane, ustawia słońce i planety na orbitach, obsługuje karty
-// projektów i autora oraz zmianę języka.
+// Wersja kosmiczna: wczytuje dane, ustawia słońce i planety na orbitach, obsługuje menu,
+// karty projektów i autora oraz zmianę języka.
 
 import {
 	inicjaly,
@@ -13,6 +13,7 @@ import {
 	element,
 	KLUCZ_JEZYKA,
 	kazdy,
+	podlaczMenu,
 	wczytajDane,
 	zapamietaj,
 	zapamietane,
@@ -22,7 +23,11 @@ import { pokazKamyki } from "./kamyki.js";
 /** @typedef {import("../../typy").Jezyk} Jezyk */
 
 const naglowek = element("#naglowek", HTMLElement);
+const menu = element("#menu", HTMLElement);
 const przyciskAutora = element("#autor", HTMLButtonElement);
+const pozycjaOMnie = element("#menu-o-mnie", HTMLButtonElement);
+const pozycjaProjekty = element("#menu-projekty", HTMLButtonElement);
+const pozycjaKontakt = element("#menu-kontakt", HTMLButtonElement);
 const przyciskJezyka = element("#jezyk", HTMLButtonElement);
 const uklad = element("#uklad", HTMLElement);
 const orbity = element("#orbity", HTMLElement);
@@ -46,9 +51,18 @@ let bladDanych = false;
 /** Dostaje fokus po zamknięciu karty. @type {HTMLElement | null} */
 let powrot = null;
 
-/** @returns {Jezyk} język, na który przełączy przycisk */
-function drugiJezyk() {
-	return jezyk === "pl" ? "en" : "pl";
+/**
+ * Fokus z widocznym wyróżnieniem także po kliknięciu myszą, gdy przeglądarka nie włącza
+ * :focus-visible (opcji focusVisible w focus() nie znają wszystkie).
+ * @param {HTMLElement} el
+ * @param {FocusOptions} [opcje]
+ */
+function wskaz(el, opcje) {
+	el.classList.add("wskazane");
+	el.addEventListener("blur", () => el.classList.remove("wskazane"), {
+		once: true,
+	});
+	el.focus(opcje);
 }
 
 /**
@@ -169,7 +183,7 @@ function zbudujUklad(d) {
 			// Na tej samej orbicie może stać planeta z fokusem – orbita wraca do jej koloru.
 			planeta.addEventListener("pointerleave", () => {
 				const zFokusem = planety.querySelector(
-					".miejsce:has(.planeta:focus-visible)",
+					".miejsce:has(.planeta:is(:focus-visible, .wskazane))",
 				);
 				if (zFokusem instanceof HTMLElement) pokolorujOrbite(zFokusem);
 			});
@@ -324,45 +338,78 @@ function otworzSlonce(przycisk) {
 	otworzKarte();
 }
 
+function otworzKontakt() {
+	otworzSlonce(przyciskAutora);
+	const link = karta.querySelector(".tresc:not([hidden]) .przyciski a");
+	if (link instanceof HTMLElement) wskaz(link);
+}
+
+function pokazPierwszaPlanete() {
+	const planeta = planety.querySelector(".planeta");
+	if (!(planeta instanceof HTMLElement)) return;
+	wskaz(planeta, { preventScroll: true });
+	const bezRuchu = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	planeta.scrollIntoView({
+		block: "nearest",
+		behavior: bezRuchu ? "auto" : "smooth",
+	});
+}
+
+/** Zostają tylko pozycje, które mają co otworzyć; bez żadnej znika całe menu. */
+function pokazMenu() {
+	przyciskAutora.disabled = dane === null;
+	if (dane) {
+		pozycjaOMnie.hidden = slonce.disabled;
+		pozycjaKontakt.hidden = slonce.disabled;
+		pozycjaProjekty.hidden = dane.projekty.length === 0;
+	}
+	menu.hidden = bladDanych || (pozycjaOMnie.hidden && pozycjaProjekty.hidden);
+}
+
 function pokaz() {
 	const t = TEKSTY[jezyk];
+	// Wygląd przełącznika zmienia CSS po lang, aria-checked to stan dla czytnika.
 	document.documentElement.lang = jezyk;
+	przyciskJezyka.setAttribute("aria-checked", String(jezyk === "en"));
 	kazdy("[data-t]", (el) => {
 		el.textContent = t[/** @type {string} */ (el.dataset.t)];
 	});
 	kazdy("[data-t-label]", (el) => {
 		el.setAttribute("aria-label", t[/** @type {string} */ (el.dataset.tLabel)]);
 	});
-	const inny = drugiJezyk();
-	przyciskJezyka.textContent = TEKSTY[inny].nazwaJezyka;
-	przyciskJezyka.lang = inny;
 	slonce.setAttribute("aria-label", `${t.slonce} – ${t.oAutorze}`);
 	if (dane) {
-		przyciskAutora.textContent = inicjaly(dane.imie);
+		// Bez imienia zostaje napis z HTML – przycisk otwiera menu, więc nie może być pusty.
+		const litery = inicjaly(dane.imie);
+		if (litery) {
+			przyciskAutora.textContent = litery;
+			przyciskAutora.setAttribute("aria-label", `${litery} – menu`);
+		}
 		document.title = `${dane.logo} – ${t.tytulKosmosu}`;
 		naglowek.textContent = `${dane.imie} – ${t.tytulKosmosu}`;
 	} else {
 		document.title = `Portfolio – ${t.tytulKosmosu}`;
 	}
-	przyciskAutora.setAttribute(
-		"aria-label",
-		`${przyciskAutora.textContent?.trim()} – ${t.oAutorze}`,
-	);
-	// Bez danych nie ma karty autora, którą ten przycisk otwiera.
-	przyciskAutora.hidden = bladDanych || przyciskAutora.textContent === "";
+	pokazMenu();
 	if (bladDanych) podpowiedz.textContent = t.blad;
 	else if (dane?.projekty.length === 0) podpowiedz.textContent = t.pusto;
 	else podpowiedz.textContent = t.podpowiedz;
 }
 
 przyciskJezyka.addEventListener("click", () => {
-	jezyk = drugiJezyk();
+	jezyk = jezyk === "pl" ? "en" : "pl";
 	zapamietaj(KLUCZ_JEZYKA, jezyk);
 	pokaz();
 });
 
 slonce.addEventListener("click", () => otworzSlonce(slonce));
-przyciskAutora.addEventListener("click", () => otworzSlonce(przyciskAutora));
+
+podlaczMenu(przyciskAutora, element("#menu-lista", HTMLElement));
+// Po zamknięciu karty fokus wraca na PS, bo pozycja menu jest już schowana.
+pozycjaOMnie.addEventListener("click", () => otworzSlonce(przyciskAutora));
+pozycjaProjekty.addEventListener("click", pokazPierwszaPlanete);
+pozycjaKontakt.addEventListener("click", otworzKontakt);
+
 element("#zamknij", HTMLButtonElement).addEventListener("click", () =>
 	karta.close(),
 );
