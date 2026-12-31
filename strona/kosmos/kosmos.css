@@ -40,6 +40,18 @@
 	--obraz: 96px;
 	--slonce-male: 144px;
 	--slonce-duze: 216px;
+	/* Wąskie okno: planety jedna pod drugą, na zmianę po obu stronach. */
+	--pod-sloncem: 12px;
+	--krok-w-dol: 115px;
+	--od-srodka: 23cqi;
+	--od-srodka-maks: 200px;
+	--czas-obiegu: 180s;
+}
+
+@property --obrot {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
 }
 
 * {
@@ -228,6 +240,10 @@ main {
 	transform: translate(-50%, -50%);
 }
 
+.luk {
+	display: none;
+}
+
 .slonce {
 	--slonce: var(--slonce-male);
 	width: var(--slonce);
@@ -260,14 +276,15 @@ main {
 }
 
 .miejsce {
-	--alfa: calc(var(--obrot, 0deg) + var(--kat));
+	--alfa: calc(var(--obrot) + var(--kat));
 	width: var(--pole-szer);
 	height: calc(var(--pole-gora) + var(--pole-dol));
 	margin-inline-start: calc(var(--pole-szer) / -2);
 	margin-block-start: calc(var(--pole-gora) * -1);
+	/* Całe piksele, bo między nimi pikselowa grafika by się zniekształcała. */
 	transform: translate(
-		calc(cos(var(--alfa)) * var(--rx)),
-		calc(sin(var(--alfa)) * var(--ry))
+		round(cos(var(--alfa)) * var(--rx), 1px),
+		round(sin(var(--alfa)) * var(--ry), 1px)
 	);
 }
 
@@ -665,6 +682,151 @@ html:has(.karta[open]) body {
 	50% {
 		opacity: 0.5;
 		transform: scale(0.75);
+	}
+}
+
+/* Szerokie okno: planety krążą. */
+@media (width >= 860px) and (prefers-reduced-motion: no-preference) {
+	.uklad {
+		/* 2700 skoków w 180 s to 15 na sekundę. */
+		animation: krazenie var(--czas-obiegu) steps(2700) infinite;
+	}
+
+	.uklad:has(:focus-visible),
+	html:has(.karta[open]) .uklad {
+		animation-play-state: paused;
+	}
+}
+
+@media (hover: hover) {
+	.uklad:has(.planeta:hover, .slonce:hover) {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes krazenie {
+	to {
+		--obrot: 360deg;
+	}
+}
+
+/* Wąskie okno i telefon: słońce u góry, planety schodzą w dół, strona się przewija. */
+@media (width < 860px) {
+	.pasek {
+		flex-wrap: nowrap;
+		padding-inline: var(--o20);
+		gap: var(--o24);
+	}
+
+	.pasek-prawa {
+		flex-wrap: nowrap;
+		gap: var(--o24);
+	}
+
+	.pasek .pbtn {
+		flex: none;
+		padding-inline: var(--o8);
+		font-size: 10px;
+		text-align: center;
+	}
+
+	.pasek .jasna {
+		flex-shrink: 1;
+	}
+
+	.scena {
+		flex: none;
+	}
+
+	.uklad,
+	.uklad[data-orbity="3"] {
+		min-height: calc(
+			var(--slonce-male) +
+			var(--pod-sloncem) +
+			var(--pole-gora) +
+			var(--pole-dol) +
+			(var(--ile, 0) - 1) *
+			var(--krok-w-dol)
+		);
+	}
+
+	/* Do krawędzi ekranu; ucina tylko łuki, planety i obrys fokusu są poza nim. */
+	#orbity {
+		position: absolute;
+		inset: 0 calc(-1 * var(--o24));
+		overflow: clip;
+		/* Łuki zanikają pod paskiem, zamiast kończyć się ostro. */
+		mask: linear-gradient(transparent, black 64px);
+	}
+
+	.elipsa {
+		display: none;
+	}
+
+	.luk {
+		display: block;
+	}
+
+	.orbita,
+	.slonce,
+	.miejsce {
+		--bok: min(var(--od-srodka), var(--od-srodka-maks));
+		--w-dol: calc(
+			var(--slonce-male) /
+			2 +
+			var(--pod-sloncem) +
+			var(--pole-gora) +
+			var(--i, 0) *
+			var(--krok-w-dol)
+		);
+		top: calc(var(--slonce-male) / 2);
+	}
+
+	.slonce {
+		--slonce: var(--slonce-male);
+	}
+
+	/* Okrąg wokół słońca przez środek tarczy planety. */
+	.orbita {
+		--promien: hypot(var(--bok), var(--w-dol));
+		width: calc(2 * var(--promien));
+		height: calc(2 * var(--promien));
+	}
+
+	.miejsce {
+		--strona: -1;
+		transform: translate(
+			round(var(--strona) * var(--bok), 1px),
+			round(var(--w-dol), 1px)
+		);
+	}
+
+	.miejsce:nth-child(even) {
+		--strona: 1;
+	}
+
+	.tylko-szeroko {
+		display: none;
+	}
+}
+
+@media (width < 860px) and (prefers-reduced-motion: no-preference) {
+	.planeta .planeta-obraz {
+		animation: unoszenie 8s steps(3) calc(var(--i) * -1.7s) infinite;
+	}
+
+	.miejsce:nth-child(3n + 2) .planeta-obraz {
+		animation-duration: 10s;
+	}
+
+	.miejsce:nth-child(3n) .planeta-obraz {
+		animation-duration: 7s;
+	}
+}
+
+@keyframes unoszenie {
+	50% {
+		transform: translateY(-6px);
 	}
 }
 

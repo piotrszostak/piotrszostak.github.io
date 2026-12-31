@@ -27,8 +27,8 @@ Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta:
 - [x] 1. Czcionki, słońce i 24 pikselowe planety ze źródłami w `strona/ZRODLA.md` – (ja: wybór wyglądu)
 - [x] 2. Strona `/kosmos/`: niebo, pasek, słońce i planety z `dane.json` na orbitach, na razie nieruchome; testy rozkładu na orbity – (Opus, niski)
 - [x] 3. Karta projektu i karta słońca: strzałki, Escape, klik obok, klawiatura – (Opus, niski)
-- [ ] 4. Krążenie i zatrzymywanie, ograniczone animacje – (Opus, niski)
-- [ ] 5. Telefon: łuki w dół – (Opus, niski)
+- [x] 4. Krążenie i zatrzymywanie, ograniczone animacje – (Opus, niski)
+- [x] 5. Telefon: łuki w dół – (Opus, niski)
 - [ ] 6. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)
 
 Kroki 2–6 po kolei, bo zmieniają te same pliki. Do kroku 6 strona `/kosmos/` nie ma linku z wersji jasnej.

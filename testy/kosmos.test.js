@@ -96,9 +96,17 @@ const SLONCE_DUZE = zCss(/--slonce-duze: (\d+)px/);
 const PROG_DUZEGO = zCss(/@container uklad \(min-height: (\d+)px\)/);
 const MIN = zCss(/--uklad-min: (\d+)px/);
 const MIN_TRZY = zCss(/--uklad-min-trzy: (\d+)px/);
+const PROG = zCss(/@media \(width < (\d+)px\)/);
+const POD_SLONCEM = zCss(/--pod-sloncem: (\d+)px/);
+const KROK_W_DOL = zCss(/--krok-w-dol: (\d+)px/);
+const OD_SRODKA = zCss(/--od-srodka: (\d+)cqi/) / 100;
+const OD_SRODKA_MAKS = zCss(/--od-srodka-maks: (\d+)px/);
+const MARGINES = zCss(/--o24: (\d+)px/);
+const OBRYS = 8;
 
 /**
- * Najmniejszy odstęp między prostokątami planet, słońca i brzegiem układu przy pełnym obrocie.
+ * Najmniejsze odstępy przy pełnym obrocie: między prostokątami planet i słońca (`sasiad`),
+ * planet od brzegu układu (`brzeg`) i od okrągłej tarczy słońca (`tarcza`).
  * @param {number} n
  * @param {number} szer
  * @param {number} wys
@@ -111,6 +119,7 @@ function luz(n, szer, wys) {
 	const sy = wys / 2 - (DOL - GORA) / 2;
 	let sasiad = Number.POSITIVE_INFINITY;
 	let brzeg = Number.POSITIVE_INFINITY;
+	let tarcza = Number.POSITIVE_INFINITY;
 	for (let obrot = 0; obrot < 360; obrot += 5) {
 		const pola = miejsca.map(({ orbita, kat }) => {
 			const rad = ((obrot + kat) * Math.PI) / 180;
@@ -124,8 +133,12 @@ function luz(n, szer, wys) {
 				d: py + DOL,
 			};
 		});
-		for (const { l, p, g, d } of pola)
+		for (const { l, p, g, d } of pola) {
 			brzeg = Math.min(brzeg, l, g, szer - p, wys - d);
+			const dx = Math.max(l - sx, sx - p, 0);
+			const dy = Math.max(g - sy, sy - d, 0);
+			tarcza = Math.min(tarcza, Math.hypot(dx, dy) - promien);
+		}
 		pola.push({
 			l: sx - promien,
 			p: sx + promien,
@@ -140,7 +153,7 @@ function luz(n, szer, wys) {
 				);
 		});
 	}
-	return { sasiad, brzeg };
+	return { sasiad, brzeg, tarcza };
 }
 
 /**
@@ -160,7 +173,6 @@ function sprawdzUklad(odN, doN, rozmiary, odstep) {
 }
 
 test("do 8 projektów: planety nie dotykają siebie ani słońca, z miejscem na obrys fokusu", () => {
-	const obrys = 8;
 	sprawdzUklad(
 		1,
 		8,
@@ -173,7 +185,7 @@ test("do 8 projektów: planety nie dotykają siebie ani słońca, z miejscem na 
 			[1200, PROG_DUZEGO],
 			[1200, 1000],
 		],
-		obrys,
+		OBRYS,
 	);
 });
 
@@ -190,4 +202,49 @@ test("9–12 projektów: mieszczą się od najmniejszej wysokości układu z trz
 		],
 		0,
 	);
+});
+
+test("najwęższe okno z krążeniem mieści 6 projektów, także z paskiem przewijania", () => {
+	for (const pasek of [0, 17]) {
+		const szer = PROG - 2 * MARGINES - pasek;
+		// Rogi pól mijają kwadrat słońca o włos, ale samo słońce jest okrągłe.
+		sprawdzUklad(1, 6, [[szer, MIN]], 0);
+		for (let n = 1; n <= 6; n++)
+			assert.ok(luz(n, szer, MIN).tarcza >= OBRYS, `n=${n}, ${szer}`);
+	}
+});
+
+test("cały plik ma jeden próg między układem szerokim a wąskim", () => {
+	const progi = [...css.matchAll(/\(width (?:<|>=) (\d+)px\)/g)].map(
+		(m) => m[1],
+	);
+	assert.deepEqual([...new Set(progi)], [String(PROG)]);
+});
+
+test("wąskie okno: planety nie dotykają siebie ani słońca i mieszczą się na szerokość", () => {
+	for (const okno of [320, 375, 430, 768, PROG - 1])
+		for (let n = 1; n <= 12; n++) {
+			const szer = okno - 2 * MARGINES;
+			const bok = Math.min(OD_SRODKA * szer, OD_SRODKA_MAKS);
+			const pola = Array.from({ length: n }, (_, i) => {
+				const x = szer / 2 + (i % 2 === 0 ? -bok : bok);
+				const y = SLONCE + POD_SLONCEM + GORA + i * KROK_W_DOL;
+				return { l: x - SZER / 2, p: x + SZER / 2, g: y - GORA, d: y + DOL };
+			});
+			const opis = `n=${n}, okno ${okno}`;
+			for (const { l, p } of pola)
+				assert.ok(l >= OBRYS && p <= szer - OBRYS, opis);
+			pola.push({
+				l: (szer - SLONCE) / 2,
+				p: (szer + SLONCE) / 2,
+				g: 0,
+				d: SLONCE,
+			});
+			pola.forEach((a, i) => {
+				for (const b of pola.slice(i + 1)) {
+					const luz = Math.max(a.l - b.p, b.l - a.p, a.g - b.d, b.g - a.d);
+					assert.ok(luz >= OBRYS, `${opis}: ${luz}`);
+				}
+			});
+		}
 });

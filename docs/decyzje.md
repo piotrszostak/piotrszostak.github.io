@@ -185,3 +185,14 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Planety: nasze 24 zdjęcia i ryciny w grubych pikselach i kolorach z makiety**, ta sama przy projekcie w obu wersjach. Odrzucone: szukanie gotowych pikselowych planet na CC0.
 - **Założenia pokazane w streszczeniu i przyjęte:** PS otwiera kartę słońca; podpowiedź „Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.”; strzałki po ostatnim projekcie wracają do pierwszego; słońce ze zdjęcia z domeny publicznej, gwiazdy w CSS; na razie bez planety z pierścieniem; więcej projektów = kolejna orbita; pusta lista = słońce i „Projekty wkrótce”; błąd danych = komunikat jak w jasnej.
 - **Nie robimy:** dźwięków, linku do pojedynczej karty, dziennej wersji kosmosu, zmian w wersji jasnej poza gwiazdką.
+
+## 2026-12-31 – wersja kosmiczna: budowa (kroki 1–5)
+
+Wszystko w tym wpisie to założenia agenta.
+
+- **Planety stają, gdy mysz jest nad planetą albo słońcem**, a nie w dowolnym miejscu układu: układ zajmuje prawie cały ekran i ruchu nie byłoby widać. Stają też przy fokusie z klawiatury i otwartej karcie.
+- **Wszystkie planety mają tę samą prędkość kątową (okrążenie 180 s) i równe odstępy kątowe** – dzięki temu nigdy na siebie nie wpadają, czego pilnuje test. Odrzucone: szybsze orbity wewnętrzne.
+- **Układ na telefon działa w oknie węższym niż 860 px**; krążenie tylko w szerszym.
+- **Układ szeroki sprawdzony testem do 12 projektów** (od 9 trzy orbity i wyższa strona); w oknie około 860–950 px przy 12 projektach pola planet zachodzą na siebie o kilka pikseli.
+- **Karta projektu ma stałą wysokość** (najdłuższy opis w obu językach), żeby strzałki nie uciekały spod kursora. Na telefonie planeta w karcie jest o połowę mniejsza.
+- **Kolory planet to sześć kolorów z makiety po kolei**, nie prawdziwe barwy ciał niebieskich.

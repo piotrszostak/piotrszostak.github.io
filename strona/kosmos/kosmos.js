@@ -80,11 +80,19 @@ function zbudujUklad(d) {
 	const ile = Math.max(0, ...miejsca.map((m) => m.orbita));
 	uklad.dataset.orbity = String(ile);
 	const promienie = ile > 0 ? ORBITY[ile - 1] : [];
+	uklad.style.setProperty("--ile", String(d.projekty.length));
+	// Dwa zestawy linii, CSS pokazuje jeden: elipsy w szerokim oknie, łuk każdej planety w wąskim.
 	orbity.replaceChildren(
 		...promienie.map((promien) => {
 			const linia = document.createElement("div");
-			linia.className = "orbita";
+			linia.className = "orbita elipsa";
 			ustawOrbite(linia, promien);
+			return linia;
+		}),
+		...miejsca.map((_, i) => {
+			const linia = document.createElement("div");
+			linia.className = "orbita luk";
+			linia.style.setProperty("--i", String(i));
 			return linia;
 		}),
 	);
@@ -98,6 +106,7 @@ function zbudujUklad(d) {
 				/** @type {HTMLElement} */ (kopia.querySelector(s));
 			const miejsce = w(".miejsce");
 			ustawOrbite(miejsce, promienie[miejsca[i].orbita - 1]);
+			miejsce.style.setProperty("--i", String(i));
 			miejsce.style.setProperty("--kat", `${miejsca[i].kat}deg`);
 			// Gęstość 0,5x: przeglądarka sama pokazuje plik dokładnie dwa razy większy.
 			/** @type {HTMLImageElement} */ (w("img")).srcset = `${p.piksele} 0.5x`;
