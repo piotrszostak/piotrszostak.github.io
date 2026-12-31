@@ -13,7 +13,7 @@ Komendy:
 - sprawdź wszystko: `npm run sprawdz` (Biome, typy TypeScriptem, testy)
 - zbuduj: nie trzeba – `strona/` to gotowa strona do wysłania na hosting
 
-Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów); `testy/` – testy logiki (`node:test`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `narzedzia/planety/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
+Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów; `strona/kosmos/` – wersja kosmiczna); `testy/` – testy logiki (`node:test`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `narzedzia/planety/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
 
 Zasady tej aplikacji:
 - Strona bez bibliotek i bez połączeń z obcymi serwerami: czcionki, grafiki i komponenty leżą w `strona/`, a nie z CDN ani z Google Fonts.
@@ -30,6 +30,7 @@ Zasady tej aplikacji:
 - Pułapka: archiwum (`zip`, `shutil.make_archive`) zapisuj poza pakowanym folderem – w środku pakuje samo siebie i rośnie w gigabajty.
 - Pułapka: bramka odrzuca commit, gdy w `strona/` albo `testy/` są niezapisane zmiany spoza commita (nawet grafiki); przywrócenie (`git restore`) blokuje blokada gita – robi je użytkownik.
 - Pułapka: podgląd z serwerem Pythona trzyma w przeglądarce stare CSS i JS – po zmianie przeładuj pliki przez `fetch(url, {cache: "reload"})` przed oglądaniem, inaczej widzisz starą wersję.
+- Pułapka: gdy panel podglądu jest schowany, animacje CSS i zdarzenie `close` okna `<dialog>` prawie stoją – przed zrzutem dokończ animacje (`document.getAnimations()`, `finish()` albo `currentTime`), a przed wnioskiem „nie działa” zrób zrzut (budzi stronę) i sprawdź drugi raz.
 - Pułapka: skrót licencji z API Wikimedia Commons pokazuje tylko jedną licencję – przed użyciem pliku przeczytaj szablony w treści jego strony (zdjęcie „PD-NASA” miało też CC BY za obróbkę).
 
 # Jak ze mną pracować
