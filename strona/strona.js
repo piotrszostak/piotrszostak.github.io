@@ -1,5 +1,5 @@
-// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje przyciski
-// języka i kolorów oraz menu.
+// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje menu
+// i przełączniki języka i kolorów.
 
 import {
 	inicjaly,
@@ -12,6 +12,7 @@ import {
 	element,
 	KLUCZ_JEZYKA,
 	kazdy,
+	podlaczMenu,
 	wczytajDane,
 	zapamietaj,
 	zapamietane,
@@ -19,15 +20,13 @@ import {
 
 /** @typedef {import("../typy").Jezyk} Jezyk */
 
-const KLUCZ_MOTYWU = "motyw"; // ten sam klucz czyta skrypt w <head> index.html
+const KLUCZ_MOTYWU = "motyw"; // ten klucz i KLUCZ_JEZYKA czyta też skrypt w <head> index.html
 
 const lista = element("#lista", HTMLElement);
 const szablon = element("#szablon-projektu", HTMLTemplateElement);
-const poleInicjalow = element("#inicjaly", HTMLAnchorElement);
+const przyciskInicjalow = element("#inicjaly", HTMLButtonElement);
 const przyciskJezyka = element("#jezyk", HTMLButtonElement);
 const przyciskMotywu = element("#motyw", HTMLButtonElement);
-const hamburger = element("#hamburger", HTMLButtonElement);
-const menuLista = element("#menu-lista", HTMLElement);
 
 /** @type {import("../typy").Dane | null} */
 let dane = null;
@@ -84,34 +83,26 @@ function pokazListe() {
 	);
 }
 
-/** @returns {Jezyk} język, na który przełączy przycisk */
-function drugiJezyk() {
-	return jezyk === "pl" ? "en" : "pl";
-}
-
 function pokaz() {
 	const t = TEKSTY[jezyk];
+	// Wygląd przełącznika zmienia CSS po lang, aria-checked to stan dla czytnika.
 	document.documentElement.lang = jezyk;
+	przyciskJezyka.setAttribute("aria-checked", String(jezyk === "en"));
 	kazdy("[data-t]", (el) => {
 		el.textContent = t[/** @type {string} */ (el.dataset.t)];
 	});
 	kazdy("[data-t-label]", (el) => {
 		el.setAttribute("aria-label", t[/** @type {string} */ (el.dataset.tLabel)]);
 	});
-	const inny = drugiJezyk();
-	przyciskJezyka.textContent = TEKSTY[inny].wersjaJezykowa;
-	przyciskJezyka.lang = inny;
 	pokazMotyw();
 	if (dane) {
-		poleInicjalow.textContent = inicjaly(dane.imie);
-		poleInicjalow.hidden = poleInicjalow.textContent === "";
-	}
-	poleInicjalow.setAttribute(
-		"aria-label",
-		`${poleInicjalow.textContent} – ${t.naGore}`,
-	);
-	if (dane) {
 		const d = dane;
+		// Bez imienia zostaje napis z HTML – przycisk otwiera menu, więc nie może zniknąć.
+		const litery = inicjaly(d.imie);
+		if (litery) {
+			przyciskInicjalow.textContent = litery;
+			przyciskInicjalow.setAttribute("aria-label", `${litery} – menu`);
+		}
 		document.title = `${d.logo} – ${t.tytul}`;
 		const pola = {
 			imie: d.imie,
@@ -137,35 +128,10 @@ function pokaz() {
 	pokazListe();
 }
 
-/** @param {boolean} otwarte */
-function ustawMenu(otwarte) {
-	hamburger.setAttribute("aria-expanded", String(otwarte));
-}
-
-hamburger.addEventListener("click", () => {
-	ustawMenu(hamburger.getAttribute("aria-expanded") !== "true");
-});
-
-for (const link of menuLista.querySelectorAll("a")) {
-	link.addEventListener("click", () => ustawMenu(false));
-}
-
-document.addEventListener("click", (e) => {
-	if (!(e.target instanceof Node)) return;
-	if (!hamburger.contains(e.target) && !menuLista.contains(e.target))
-		ustawMenu(false);
-});
-
-document.addEventListener("keydown", (e) => {
-	if (e.key !== "Escape") return;
-	if (hamburger.getAttribute("aria-expanded") === "true") {
-		ustawMenu(false);
-		hamburger.focus();
-	}
-});
+podlaczMenu(przyciskInicjalow, element("#menu-lista", HTMLElement));
 
 przyciskJezyka.addEventListener("click", () => {
-	jezyk = drugiJezyk();
+	jezyk = jezyk === "pl" ? "en" : "pl";
 	zapamietaj(KLUCZ_JEZYKA, jezyk);
 	pokaz();
 });

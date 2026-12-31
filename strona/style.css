@@ -8,6 +8,8 @@
 	--bok: 24px;
 	--kreska: 3px;
 	--cel: 48px;
+	/* wysokość przypiętego nagłówka */
+	--pasek: calc(var(--cel) + 2 * var(--o12) + var(--kreska));
 	--f-tytul: "Archivo Black", sans-serif;
 	--f-tekst: "Atkinson Hyperlegible", Verdana, sans-serif;
 	--f-mono: "Space Mono", monospace;
@@ -55,9 +57,9 @@
 	display: none !important;
 }
 
-/* Wysokość przypiętego nagłówka – nie zasłania celu linku ani elementu z fokusem. */
+/* Przypięty nagłówek nie zasłania celu linku ani elementu z fokusem. */
 html {
-	scroll-padding-top: calc(var(--cel) + 2 * var(--o12) + var(--kreska));
+	scroll-padding-top: var(--pasek);
 }
 
 body {
@@ -179,7 +181,7 @@ button:focus-visible {
 		background: var(--tusz);
 		color: var(--bialy);
 	}
-	/* Bez odwrócenia tła – gałka i obie ikony zostają widoczne. */
+	/* Bez odwrócenia tła – gałka i obie opcje zostają widoczne. */
 	.przelacznik:hover {
 		background: transparent;
 		color: var(--tusz);
@@ -194,15 +196,14 @@ button:focus-visible {
 	padding: 0;
 }
 
-/* Nagłówek przypięty na górze: PS po lewej, po prawej gwiazdka, przełącznik
-   kolorów i przycisk menu; lista rozwija się pod nagłówkiem.
-   Zmiana wysokości = zmiana scroll-padding-top w html. */
+/* Nagłówek przypięty na górze: PS (otwiera menu) po lewej, po prawej przełącznik
+   języka i gwiazdka; lista menu rozwija się pod nagłówkiem.
+   Zmiana wysokości = zmiana --pasek. */
 .naglowek {
 	position: sticky;
 	top: 0;
 	z-index: 1;
 	display: flex;
-	justify-content: flex-end;
 	align-items: center;
 	gap: var(--o8);
 	padding: var(--o12) 0;
@@ -210,47 +211,30 @@ button:focus-visible {
 	border-bottom: var(--kreska) solid var(--tusz);
 }
 
-.inicjaly {
-	margin-inline-end: auto;
-}
-
 .menu {
 	display: flex;
+	margin-inline-end: auto;
 	font-family: var(--f-mono);
 	font-weight: 700;
 	font-size: 15px;
 	letter-spacing: 1px;
 }
 
+/* Otwarte menu: kolory jak .ol */
+.inicjaly[aria-expanded="true"] {
+	background: transparent;
+	color: var(--tusz);
+}
+
 .menu-lista a {
 	padding: var(--o12) 0;
 }
 
-.hamburger {
-	flex-direction: column;
-	gap: var(--o5);
-}
-
-.hamburger span {
-	width: 22px;
-	height: 4px;
-	background: currentColor;
-	transition:
-		transform var(--czas),
-		opacity var(--czas);
-}
-
-/* X: skrajne kreski schodzą się na środkowej (odstęp + grubość kreski). */
-.hamburger[aria-expanded="true"] span:nth-child(1) {
-	transform: translateY(calc(var(--o5) + 4px)) rotate(45deg);
-}
-
-.hamburger[aria-expanded="true"] span:nth-child(2) {
-	opacity: 0;
-}
-
-.hamburger[aria-expanded="true"] span:nth-child(3) {
-	transform: translateY(calc(-1 * (var(--o5) + 4px))) rotate(-45deg);
+.menu-linia {
+	width: 100%;
+	margin: var(--o8) 0;
+	border: 0;
+	border-top: var(--kreska) solid var(--tusz);
 }
 
 /* top: 100% liczy się bez dolnej linii nagłówka, więc górna linia listy ją przykrywa. */
@@ -273,10 +257,20 @@ button:focus-visible {
 		visibility var(--czas);
 }
 
-.hamburger[aria-expanded="false"] + .menu-lista {
+.inicjaly[aria-expanded="false"] + .menu-lista {
 	visibility: hidden;
 	opacity: 0;
 	transform: translateY(-4px);
+}
+
+/* Niskie okno (telefon poziomo): lista się przewija, a boczny odstęp chroni
+   obrys fokusu przed ucięciem. */
+@media (max-height: 400px) {
+	.menu-lista {
+		max-height: calc(100dvh - var(--pasek));
+		overflow-y: auto;
+		padding-inline: var(--o8);
+	}
 }
 
 .czeka [data-pole],
@@ -303,10 +297,12 @@ button:focus-visible {
 	--ikona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0Q6.9 5.1 12 6Q6.9 6.9 6 12Q5.1 6.9 0 6Q5.1 5.1 6 0Z'/%3E%3C/svg%3E");
 }
 
-/* Przełącznik na dwa kwadraty: słońce, księżyc i gałka pod włączoną wersją.
-   Kolumna ma szerokość wnętrza kwadratu (bez ramki 2px), więc ikona leży na
-   środku gałki. */
+/* Przełącznik na dwa kwadraty: dwie opcje i gałka pod włączoną. Kolumna ma
+   szerokość wnętrza kwadratu (bez ramki 2px), więc opcja leży na środku gałki. */
 .przelacznik {
+	--galka: 0px;
+	--pierwsza: var(--papier);
+	--druga: var(--tusz);
 	position: relative;
 	flex: none;
 	display: grid;
@@ -319,6 +315,15 @@ button:focus-visible {
 	gap: 0;
 }
 
+/* Włączona druga opcja. Po atrybutach <html>, nie po aria-checked: ustawia je
+   skrypt w <head>, więc gałka od pierwszej klatki stoi na miejscu. */
+:root[data-motyw="ciemna"] #motyw,
+:root[lang="en"] #jezyk {
+	--galka: var(--cel);
+	--pierwsza: var(--tusz);
+	--druga: var(--papier);
+}
+
 .przelacznik::before {
 	content: "";
 	position: absolute;
@@ -327,21 +332,18 @@ button:focus-visible {
 	width: calc(var(--cel) - 4px - 2 * var(--o5));
 	height: calc(var(--cel) - 4px - 2 * var(--o5));
 	background: var(--tusz);
+	transform: translateX(var(--galka));
 	transition: transform var(--czas);
 }
 
-:root[data-motyw="ciemna"] .przelacznik::before {
-	transform: translateX(var(--cel));
-}
-
-.przelacznik .ikona {
+.przelacznik > span {
 	position: relative; /* nad gałką */
+	color: var(--pierwsza);
 	transition: color var(--czas);
 }
 
-:root:not([data-motyw="ciemna"]) .przelacznik .slonce,
-:root[data-motyw="ciemna"] .przelacznik .ksiezyc {
-	color: var(--papier);
+.przelacznik > span:last-child {
+	color: var(--druga);
 }
 
 /* O mnie */
@@ -575,9 +577,8 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
 	.przelacznik::before,
-	.przelacznik .ikona,
-	.menu-lista,
-	.hamburger span {
+	.przelacznik > span,
+	.menu-lista {
 		transition: none;
 	}
 }

@@ -1,4 +1,4 @@
-// Wspólne dla obu wersji strony: pamięć przeglądarki, szukanie elementów, wczytanie danych.
+// Wspólne dla obu wersji strony: pamięć przeglądarki, szukanie elementów, menu, wczytanie danych.
 
 import { sprawdzDane } from "./logika.js";
 
@@ -48,6 +48,35 @@ export function kazdy(selektor, zrob) {
 	for (const el of document.querySelectorAll(selektor)) {
 		if (el instanceof HTMLElement) zrob(el);
 	}
+}
+
+/**
+ * Przycisk otwiera i zamyka listę (wygląd: CSS po aria-expanded). Zamyka ją też klik
+ * obok, Esc (fokus wraca na przycisk) i wybór linku z listy.
+ * @param {HTMLElement} przycisk
+ * @param {HTMLElement} lista
+ */
+export function podlaczMenu(przycisk, lista) {
+	const otwarte = () => przycisk.getAttribute("aria-expanded") === "true";
+	const ustaw = (/** @type {boolean} */ czy) =>
+		przycisk.setAttribute("aria-expanded", String(czy));
+
+	przycisk.addEventListener("click", () => ustaw(!otwarte()));
+
+	for (const link of lista.querySelectorAll("a")) {
+		link.addEventListener("click", () => ustaw(false));
+	}
+
+	document.addEventListener("click", (e) => {
+		if (!(e.target instanceof Node)) return;
+		if (!przycisk.contains(e.target) && !lista.contains(e.target)) ustaw(false);
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (e.key !== "Escape" || !otwarte()) return;
+		ustaw(false);
+		przycisk.focus();
+	});
 }
 
 /**

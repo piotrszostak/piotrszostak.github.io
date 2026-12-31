@@ -10,18 +10,24 @@
 		<script>
 		// Do wczytania danych chowa napisy zastępcze, żeby nie mignęły.
 		document.documentElement.classList.add("czeka");
-		// Wersja jasna/ciemna przed narysowaniem, żeby nie mignęła – ta sama reguła co
-		// wybierzMotyw w logika.js (moduł wczytuje się za późno).
+		// Wersja jasna/ciemna i język przed narysowaniem, żeby nic nie mignęło, a gałki
+		// przełączników nie przejeżdżały – te same reguły co wybierzMotyw i wybierzJezyk
+		// w logika.js (moduł wczytuje się za późno).
 		{
 			let m = null;
+			let j = null;
 			try {
 				m = localStorage.getItem("motyw");
+				j = localStorage.getItem("jezyk");
 			} catch {}
 			if (m !== "jasna" && m !== "ciemna")
 				m = matchMedia("(prefers-color-scheme: dark)").matches
 					? "ciemna"
 					: "jasna";
+			if (j !== "pl" && j !== "en")
+				j = /^pl(-|$)/i.test(navigator.languages?.[0] ?? "") ? "pl" : "en";
 			document.documentElement.dataset.motyw = m;
+			document.documentElement.lang = j;
 		}
 		</script>
 		<script type="module" src="strona.js"></script>
@@ -30,52 +36,52 @@
 		<a class="skip" href="#pozycje" data-t="skip">Przejdź do projektów</a>
 		<div class="kartka">
 			<header class="naglowek">
-				<a
-					class="bk kwadrat inicjaly"
-					id="inicjaly"
-					href="#top"
-					aria-label="PS – na górę strony"
-					>PS</a
+				<nav class="menu" data-t-label="menu" aria-label="Menu">
+					<!-- PS rozwija .menu-lista pod nagłówkiem. -->
+					<button
+						type="button"
+						class="bk kwadrat inicjaly"
+						id="inicjaly"
+						aria-expanded="false"
+						aria-controls="menu-lista"
+						aria-label="PS – menu"
+					>
+						PS
+					</button>
+					<div class="menu-lista" id="menu-lista">
+						<a href="#top" data-t="oMnie">O MNIE</a>
+						<a href="#pozycje" data-t="projekty">PROJEKTY</a>
+						<a href="#kontakt" data-t="kontakt">KONTAKT</a>
+						<hr class="menu-linia">
+						<button
+							type="button"
+							class="bk ol przelacznik"
+							id="motyw"
+							role="switch"
+							aria-checked="false"
+							data-t-label="ciemna"
+							aria-label="Ciemna wersja"
+						>
+							<span class="ikona slonce" aria-hidden="true"></span
+							><span class="ikona ksiezyc" aria-hidden="true"></span>
+						</button>
+					</div>
+				</nav>
+				<button
+					type="button"
+					class="bk ol przelacznik"
+					id="jezyk"
+					role="switch"
+					aria-checked="false"
+					data-t-label="angielska"
+					aria-label="Wersja angielska"
 				>
+					<span aria-hidden="true">PL</span><span aria-hidden="true">EN</span>
+				</button>
 				<a class="bk ol kwadrat" id="kosmos" href="kosmos/">
 					<span class="ikona gwiazda" aria-hidden="true"></span>
 					<span class="ukryty" data-t="kosmos">Wersja kosmiczna</span>
 				</a>
-				<button
-					type="button"
-					class="bk ol przelacznik"
-					id="motyw"
-					role="switch"
-					aria-checked="false"
-					data-t-label="ciemna"
-					aria-label="Ciemna wersja"
-				>
-					<span class="ikona slonce" aria-hidden="true"></span
-					><span class="ikona ksiezyc" aria-hidden="true"></span>
-				</button>
-				<nav class="menu" data-t-label="menu" aria-label="Menu">
-					<!-- Przycisk rozwija .menu-lista pod nagłówkiem (telefon i komputer). -->
-					<button
-						type="button"
-						class="bk ol kwadrat hamburger"
-						id="hamburger"
-						aria-expanded="false"
-						aria-controls="menu-lista"
-						data-t-label="menu"
-						aria-label="Menu"
-					>
-						<span aria-hidden="true"></span><span aria-hidden="true"></span
-						><span aria-hidden="true"></span>
-					</button>
-					<div class="menu-lista" id="menu-lista">
-						<a href="#pozycje" data-t="projekty">PROJEKTY</a>
-						<a href="#kontakt" data-t="kontakt">KONTAKT</a>
-						<!-- Pokazuje język, na który przełączy. -->
-						<button type="button" class="bk ol" id="jezyk" lang="en">
-							ENGLISH VERSION
-						</button>
-					</div>
-				</nav>
 			</header>
 
 			<section id="top" class="o-mnie">
