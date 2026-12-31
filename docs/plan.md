@@ -35,5 +35,6 @@ Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta:
 - [x] 9. Komputer: mgławica i pas planetoid – (ja: wybór wyglądu)
 - [x] 10. Komputer: kometa, głębia za myszą, pulsowanie słońca – (Opus, niski)
 - [x] 11. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)
+- [x] 12. „PS” w pasku, „O MNIE” na słońcu, orbity z kamyków, obracające się planety – (Sonnet, średni; Opus, niski)
 
-Kroki 2–11 po kolei, bo zmieniają te same pliki.
+Kroki 2–12 po kolei, bo zmieniają te same pliki.

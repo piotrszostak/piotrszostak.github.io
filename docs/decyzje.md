@@ -215,3 +215,13 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - Założenia: dwie mgławice – błękitna u góry z lewej, różowa u dołu z prawej; pas planetoid krąży dwa razy szybciej niż planety i staje razem z nimi.
 - **Naprawione: w oknie niższym niż około 770 px orbity spłaszczały się w linię** (także przy 9 i więcej projektach). Najmniejsza wysokość układu jest teraz na jego rodzicu; w niskim oknie strona się przewija.
 - Założenie: gwiazdka w jasnej wersji to link z ukrytym tekstem „Wersja kosmiczna” zamiast `aria-label`. Odrzucone: wyłączenie sprawdzenia Biome w tym miejscu.
+
+## 2026-12-31 – kosmos: „PS”, orbity z kamyków, obracające się planety
+
+- **W pasku samo „PS”** (zastępuje pełne nazwisko w pasku), **a na słońcu po najechaniu i przy fokusie „O MNIE” / „ABOUT ME”.** Powód: prośba użytkownika. Na telefonie słońce jest bez napisu, bo palcem nie da się najechać.
+- **Wszystkie orbity z pikselowych kamyków, jak pas planetoid** (zastępuje przerywane linie, także łuki na telefonie). Kamyki krążą razem z planetami, a orbita wyróżnionej planety świeci jej kolorem. Powód: prośba użytkownika.
+- **Planety obracają się wokół własnej osi, cień stoi w miejscu**, także pod myszą i na telefonie. Powód: prośba użytkownika; metoda z filmu <https://www.youtube.com/watch?v=3fBORqGLCrs> (z jednego obrazu matematyka liczy resztę klatek). Druga półkula to lustrzane odbicie, bo zdjęcia pokazują jedną.
+- Założenia: obrót trwa 18, 20 albo 23 s, żeby planety nie szły równo; planeta w karcie też się obraca; słońce nie.
+- Założenie: klatki są policzone wcześniej i leżą w plikach grafik (96 na planetę, sześć widocznych planet waży razem około 160 KB zamiast 3 KB). Odrzucone: liczenie obrotu w przeglądarce – więcej kodu i pracy telefonu.
+- Założenie: kamyki rysuje jedno płótno (canvas). Odrzucone: osobny element na kamyk, bo jest ich ponad 600 i ruszają się 15 razy na sekundę.
+- Założenie: osiem planet ma w kosmosie węższy kadr niż w jasnej wersji, a Uran obrócone zdjęcie, bo brzeg zdjęcia dawał przy obrocie ciemną smugę.
