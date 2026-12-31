@@ -156,3 +156,4 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-31 – przycisk „OTWÓRZ” przy projektach
 
 - **Projekt z działającą stroną ma drugi przycisk „OTWÓRZ” (EN „OPEN”)**: główny, pełny, a GITHUB w obrysie; strona otwiera się w tej samej karcie. Adres w nieobowiązkowym polu `app` w `dane.json`. Powód: prośba użytkownika, żeby od razu podejrzeć, co aplikacja robi.
+- **Budzet i globtroter jeszcze nie na liście projektów** – oba za wczesne. Powód: słowo użytkownika (budzet), założenie (globtroter, w README opisany jako wczesny projekt).
