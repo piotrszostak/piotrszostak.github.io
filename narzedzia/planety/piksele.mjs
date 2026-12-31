@@ -1,8 +1,9 @@
 // Przerabia oryginały z oryginaly/planety/ (pobiera je pobierz.sh) na małe pikselowe planety i słońce
 // wersji kosmicznej: strona/kosmos/grafiki/.
-// Użycie: node narzedzia/planety/piksele.mjs [nazwy planet] [--sprawdz]
-// Z nazwami przerabia tylko te planety (bez słońca); --sprawdz tylko wypisuje symetrię, bez zapisu.
-// Plik planety to pionowy pasek klatek jej obrotu wokół osi (liczy je obrot.mjs), słońce to jeden obraz.
+// Użycie: node narzedzia/planety/piksele.mjs [nazwy planet albo slonce] [--sprawdz]
+// Z nazwami przerabia tylko je; --sprawdz tylko wypisuje symetrię planet, bez zapisu.
+// Plik planety to pionowy pasek klatek jej obrotu wokół osi (liczy je obrot.mjs), słońce to jeden obraz
+// tarczy i dwie warstwy blasku, policzone bez zdjęcia.
 // Kolejność, boki i kolory planet bierze ze strona/logika.js, liczbę klatek z kosmos.css.
 // Wymaga ImageMagicka (`magick`).
 import { execFileSync } from "node:child_process";
@@ -20,7 +21,7 @@ const KLATKI = Number(css.match(/--klatki: (\d+);/)?.[1]);
 const ODSTEP = Number(css.match(/--odstep-klatek: (\d+)px;/)?.[1]);
 if (!KLATKI || !ODSTEP) throw new Error("Brak --klatki albo --odstep-klatek w kosmos.css");
 
-const BOK_SLONCA = 72;
+const BOK_SLONCA = 60;
 // Tarcza zdjęcia, z którego czytane są klatki, w pikselach
 const BOK_ZDJECIA = 256;
 // Jaka część dużych plam jasności (cień i przyciemnione brzegi zdjęcia) jest usuwana na środku
@@ -41,12 +42,17 @@ const BIEL = rgb("#ffffff");
 const paletaPlanety = (c) => [
 	miks(c, NOC, 0.86), miks(c, NOC, 0.68), miks(c, NOC, 0.42), c, miks(c, BIEL, 0.35), miks(c, BIEL, 0.65),
 ];
-const PALETA_SLONCA = ["#d9481c", "#ff7a2e", "#ffa44f", "#ffd06a", "#fff27a"].map(rgb);
+const PALETA_SLONCA = ["#ff8a2e", "#ffa44f", "#ffc75c", "#ffe06a", "#fff27a", "#fffbd0"].map(rgb);
+// Zasięg w pikselach słońca, ten sam co --zasieg-… w kosmos.css
+const BLASKI = [
+	{ nazwa: "blask-bliski", zasieg: 12, kolor: "#ffb04f", moc: 0.75, spadek: 1.4, stopnie: 4 },
+	{ nazwa: "blask-daleki", zasieg: 28, kolor: "#ff7a2e", moc: 0.5, spadek: 1.7, stopnie: 5 },
+];
 
 // Światło pada z lewej z góry; r = odległość od środka tarczy, t = jasność zdjęcia
 const swiatloPlanety = (t, x, y, r) =>
 	utnij((-0.6 * x - 0.42 * y + 0.68 * Math.sqrt(1 - r * r)) * 1.05) * (0.5 + 0.62 * t);
-const swiatloSlonca = (t, _x, _y, r) => 0.95 - 0.75 * r ** 4 + (t - 0.5) * 0.4;
+const swiatloSlonca = (t, _x, _y, r) => 0.8 - 0.5 * r ** 5 + (t - 0.5) * 0.6;
 
 // Progi mieszania sąsiednich kolorów (macierz Bayera 4×4) – stąd „kratka” na przejściach
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -120,6 +126,28 @@ function zapisz(klatki, { n, cel, paleta, swiatlo, odstep = 0 }) {
 	], { input: o });
 }
 
+/**
+ * Warstwa blasku słońca: jeden kolor, który gaśnie od brzegu tarczy. Mieszane są stopnie
+ * przezroczystości, więc gwiazdy i kamyki prześwitują.
+ */
+function zapiszBlask({ nazwa, zasieg, kolor, moc, spadek, stopnie }) {
+	const n = BOK_SLONCA + 2 * zasieg;
+	const o = Buffer.alloc(n * n * 4);
+	for (let i = 0; i < n * n; i++) {
+		const odBrzegu = (miejsce(i, n).r * n - BOK_SLONCA) / 2;
+		// Piksel pod tarczą, żeby między schodkami jej brzegu nie było szpar; głębiej pusto.
+		if (odBrzegu < -2) continue;
+		const s = utnij(1 - odBrzegu / zasieg) ** spadek * stopnie;
+		const nizszy = Math.floor(s);
+		const prog = BAYER[(Math.floor(i / n) % 4) * 4 + ((i % n) % 4)];
+		const k = Math.min(stopnie, nizszy + (s - nizszy > prog ? 1 : 0));
+		if (k) o.set([...rgb(kolor), Math.round((255 * moc * k) / stopnie)], i * 4);
+	}
+	execFileSync("magick", [
+		"-size", `${n}x${n}`, "-depth", "8", "rgba:-", "-strip", "-define", "png:compression-level=9", `${CEL}${nazwa}.png`,
+	], { input: o });
+}
+
 /** Wypisuje najwyższą symetrię lewo–prawo i ostrzega, gdy na wyraźnym wzorze widać jej oś. */
 function wypiszSymetrie({ nazwa, tyl }, klatki, n) {
 	const { nr, ile, wzor } = najwyzszaSymetria(klatki, n);
@@ -132,7 +160,7 @@ const { values: opcje, positionals: nazwy } = parseArgs({
 	allowPositionals: true,
 	options: { sprawdz: { type: "boolean" } },
 });
-const nieznana = nazwy.find((nazwa) => !KOLEJNOSC.includes(nazwa));
+const nieznana = nazwy.find((nazwa) => nazwa !== "slonce" && !KOLEJNOSC.includes(nazwa));
 if (nieznana) throw new Error(`Nie ma planety „${nieznana}”`);
 
 const pliki = readdirSync(ZRODLA);
@@ -159,9 +187,11 @@ KOLEJNOSC.forEach((nazwa, i) => {
 		swiatlo: swiatloPlanety,
 	});
 });
-if (!nazwy.length && !opcje.sprawdz)
+if ((!nazwy.length || nazwy.includes("slonce")) && !opcje.sprawdz) {
 	zapisz(
 		[wczytaj({ plik: `${ZRODLA}slonce.jpg`, kadr: [0.5, 0.507, 0.79], tlo: "black" }, BOK_SLONCA)],
 		{ n: BOK_SLONCA, cel: `${CEL}slonce.png`, paleta: PALETA_SLONCA, swiatlo: swiatloSlonca },
 	);
+	for (const blask of BLASKI) zapiszBlask(blask);
+}
 console.log(opcje.sprawdz ? "Sprawdzone, nic nie zapisano." : "Gotowe.");

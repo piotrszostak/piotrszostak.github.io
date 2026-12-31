@@ -125,17 +125,16 @@ const ODSTEP_KLATEK = zCss(/--odstep-klatek: (\d+)px;/);
 const SLONCE = zCss(/--slonce-male: (\d+)px/);
 const SLONCE_DUZE = zCss(/--slonce-duze: (\d+)px/);
 const SLONCE_NAJWIEKSZE = zCss(/--slonce-najwieksze: (\d+)px/);
-// Wymiary grafik: słońce ma 72 px, planety najwyżej 48 px.
-const PIKSELE_SLONCA = 72;
+// Wymiary grafik: słońce ma 60 px, planety najwyżej 48 px.
+const PIKSELE_SLONCA = 60;
 const PIKSELE_PLANETY = 48;
 const PIKSEL = zCss(/--piksel: calc\(var\(--slonce\) \/ (\d+)\)/);
-/** Zasięg poświaty poza tarczę, w pikselach słońca. */
-const POSWIATA =
-	Math.max(
-		...[...css.matchAll(/0 0 0 calc\((\d+) \* var\(--piksel\)\)/g)].map((m) =>
-			Number(m[1]),
-		),
-	) - 1;
+/**
+ * Zasięg bliskiego blasku poza tarczę, w pikselach słońca. Daleki się nie liczy: jest prawie
+ * przezroczysty i leży pod planetami, które mogą na niego wchodzić.
+ */
+const POSWIATA = zCss(/--zasieg-bliski: (\d+);/);
+const BLASK_DALEKI = zCss(/--zasieg-daleki: (\d+);/);
 /** @param {string} regula początek selektora pierwszej reguły w zapytaniu */
 const progUkladu = (regula) => {
 	const trafienie = css.match(
@@ -427,6 +426,18 @@ test("rozmiary w typowych oknach: słońce 2x, 3x, 3x, 4x, duże planety od 1440
 			[4, true],
 		],
 	);
+});
+
+test("grafiki słońca mają wymiary, na które liczy CSS", () => {
+	for (const [nazwa, bok] of /** @type {[string, number][]} */ ([
+		["slonce", PIKSEL],
+		["blask-bliski", PIKSEL + 2 * POSWIATA],
+		["blask-daleki", PIKSEL + 2 * BLASK_DALEKI],
+	])) {
+		const png = readFileSync(new URL(`grafiki/${nazwa}.png`, KOSMOS));
+		// Szerokość i wysokość z nagłówka PNG.
+		assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [bok, bok]);
+	}
 });
 
 test("grafiki są powiększane całkowitą krotnością, a tarcza mieści się w polu", () => {

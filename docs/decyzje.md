@@ -262,3 +262,12 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Na telefonie łuki suną, na zmianę w obie strony, a planety stoją** (zastępuje stojące łuki). Powód: prośba użytkownika.
 - Założenie: łuki suną 15–25 px/s i stoją pod otwartą kartą oraz przy ograniczonych animacjach; dotyk i fokus ich nie zatrzymują, bo planety i tak stoją.
 - Założenie: od 9 projektów zostają trzy wspólne orbity i czasy 75, 120 i 165 s.
+
+## 2026-12-31 – kosmos: przechylone osie planet, żarzące się słońce
+
+- **Każda planeta obraca się wokół własnej osi, przechylonej o stały kąt 8–30°**, sąsiednie w przeciwne strony (zastępuje pionową oś wszystkich planet). Powód: prośba użytkownika. Kąty są dobrane na oko, a nie z astronomii, bo prawdziwy Merkury ma prawie 0° i nic nie byłoby widać.
+- Założenie: przechył jest policzony w klatkach grafik (`os` w `narzedzia/planety/lista.mjs`). Odrzucone: obrócenie obrazka w CSS – przekręcałoby też cień i rozmywało piksele.
+- **Słońce mniejsze o około 17% (240, 180 i 120 px), ze złotym brzegiem i szerokim blaskiem z pikselowej kratki** (zastępuje 288, 216 i 144 px, ciemny brzeg i trzy pierścienie). Powód: prośba użytkownika, plan zatwierdzony.
+- **Blask żarzy się w dwóch warstwach: bliska co 3 s, daleka co 7 s.** Na telefonie, przy otwartej karcie i ograniczonych animacjach stoi.
+- Założenie: planety trzymają odstęp od bliskiego blasku, tak jak dotąd od pierścieni, a na daleki, prawie przezroczysty, mogą wchodzić. Blask nie łapie kliknięć.
+- Założenie: w karcie „O mnie” słońce też jest mniejsze (60 zamiast 72 px).

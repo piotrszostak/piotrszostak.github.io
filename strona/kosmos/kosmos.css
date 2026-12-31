@@ -65,11 +65,15 @@
 	/* W 196 px tagi mieszczą się w dwóch wierszach, w 360 px w jednym. */
 	--podpis-min: 196px;
 	--podpis-maks: 360px;
-	--slonce-male: 144px;
-	--slonce-duze: 216px;
-	--slonce-najwieksze: 288px;
+	--slonce-male: 120px;
+	--slonce-duze: 180px;
+	--slonce-najwieksze: 240px;
+	/* Jak daleko poza tarczę sięgają warstwy blasku, w pikselach słońca; te same liczby zna
+	   narzedzia/planety/piksele.mjs. */
+	--zasieg-bliski: 12;
+	--zasieg-daleki: 28;
 	/* Wąskie okno: planety jedna pod drugą, na zmianę po obu stronach. */
-	--pod-sloncem: 12px;
+	--pod-sloncem: 24px;
 	--krok-w-dol: 115px;
 	--od-srodka: 23cqi;
 	--od-srodka-maks: 200px;
@@ -86,7 +90,8 @@
 	--czas-kamykow-3: 230s;
 	--czas-planetoid: 50s;
 	--czas-asteroid: 33s;
-	--czas-poswiaty: 4s;
+	--czas-blasku-bliskiego: 3s;
+	--czas-blasku-dalekiego: 7s;
 	--czas-rozjasnienia-blekitnej: 9s;
 	--czas-rozjasnienia-rozowej: 11s;
 	--czas-glebi: 0.4s;
@@ -753,6 +758,7 @@ main {
 
 .slonce {
 	--slonce: var(--slonce-male);
+	--piksel: calc(var(--slonce) / 60);
 	width: var(--slonce);
 	height: var(--slonce);
 	padding: 0;
@@ -761,33 +767,38 @@ main {
 	background: none;
 }
 
-/* Tarcza na osobnej warstwie, żeby poświata (::before) była pod nią. */
+/* Warstwy od spodu: daleki blask, bliski blask, tarcza. */
+.slonce-blask,
+.slonce::before,
 .slonce::after {
 	content: "";
 	position: absolute;
 	inset: 0;
-	border-radius: inherit;
-	background: url("grafiki/slonce.png") center / 100% 100% no-repeat;
+	background: center / 100% 100% no-repeat;
 	image-rendering: pixelated;
 }
 
-/* Trzy pierścienie po dwa piksele słońca. Zaczynają się piksel pod tarczą, żeby między
-   schodkami jej brzegu nie było szpar; cień nie łapie kliknięć. */
-@media (width >= 860px) {
-	.slonce::before {
-		--piksel: calc(var(--slonce) / 72);
-		content: "";
-		position: absolute;
-		inset: var(--piksel);
-		border-radius: inherit;
-		box-shadow:
-			0 0 0 calc(3 * var(--piksel))
-			color-mix(in srgb, var(--pomarancz) 45%, var(--niebo)),
-			0 0 0 calc(5 * var(--piksel))
-			color-mix(in srgb, var(--pomarancz) 25%, var(--niebo)),
-			0 0 0 calc(7 * var(--piksel))
-			color-mix(in srgb, var(--pomarancz) 12%, var(--niebo));
-	}
+.slonce::after {
+	background-image: url("grafiki/slonce.png");
+}
+
+/* Pod planetami, które mogą na niego wchodzić, i poza kliknięciem słońca. Ujemny z-index
+   kładzie blask też pod obrysem fokusu. */
+.slonce-blask,
+.slonce::before {
+	pointer-events: none;
+}
+
+.slonce-blask {
+	z-index: -2;
+	inset: calc(-1 * var(--zasieg-daleki) * var(--piksel));
+	background-image: url("grafiki/blask-daleki.png");
+}
+
+.slonce::before {
+	z-index: -1;
+	inset: calc(-1 * var(--zasieg-bliski) * var(--piksel));
+	background-image: url("grafiki/blask-bliski.png");
 }
 
 @container uklad (min-height: 760px) {
@@ -1445,8 +1456,8 @@ html:has(.karta[open]) body {
 	}
 }
 
-/* Szerokie okno: tło rusza się za myszą (położenie od -1 do 1 ustawia kosmos.js), poświata
-   słońca pulsuje, a średnio co 5,5 s błyska asteroida, na około 0,5 s. Nieśmiałe gwiazdy
+/* Szerokie okno: tło rusza się za myszą (położenie od -1 do 1 ustawia kosmos.js), blask
+   słońca żarzy się, a średnio co 5,5 s błyska asteroida, na około 0,5 s. Nieśmiałe gwiazdy
    mrugają, a środki mgławic powoli jaśnieją. */
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
 	.drobne,
@@ -1469,7 +1480,11 @@ html:has(.karta[open]) body {
 	}
 
 	.slonce::before {
-		animation: poswiata var(--czas-poswiaty) steps(4) infinite;
+		animation: blask var(--czas-blasku-bliskiego) steps(6) infinite;
+	}
+
+	.slonce-blask {
+		animation: blask var(--czas-blasku-dalekiego) steps(10) infinite;
 	}
 
 	.asteroida {
@@ -1494,14 +1509,15 @@ html:has(.karta[open]) body {
 	html:has(.karta[open]) .asteroida,
 	html:has(.karta[open]) .niesmiala,
 	html:has(.karta[open]) .mglawica::after,
+	html:has(.karta[open]) .slonce-blask,
 	html:has(.karta[open]) .slonce::before {
 		animation-play-state: paused;
 	}
 }
 
-@keyframes poswiata {
+@keyframes blask {
 	50% {
-		opacity: 0.4;
+		opacity: 0.55;
 	}
 }
 
