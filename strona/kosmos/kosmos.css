@@ -172,9 +172,8 @@ button:not(:disabled) {
 	color: var(--c);
 }
 
-.inicjaly {
+.autor {
 	--c: var(--fiolet);
-	padding: 0;
 }
 
 .jezyk {
@@ -249,18 +248,10 @@ main {
 	width: var(--slonce);
 	height: var(--slonce);
 	padding: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
 	border-radius: 50%;
 	transform: translate(-50%, -50%);
 	background: url("grafiki/slonce.png") center / 100% 100% no-repeat;
 	image-rendering: pixelated;
-	color: var(--niebo);
-	font-family: var(--f-piksel);
-	font-size: calc(var(--slonce) / 9);
-	line-height: 1.5;
 }
 
 @container uklad (min-height: 760px) {
@@ -441,20 +432,10 @@ html:has(.karta[open]) body {
 	outline-offset: -4px;
 }
 
-.tresci {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-}
-
 .tresc {
-	grid-area: 1 / 1;
 	display: flex;
 	flex-direction: column;
 	gap: var(--o12);
-}
-
-.tresc[inert] {
-	visibility: hidden;
 }
 
 .tresc p,
@@ -517,9 +498,7 @@ html:has(.karta[open]) body {
 	font-size: 16px;
 }
 
-/* Na dole karty, żeby stały w miejscu przy zmianie projektu. */
 .przyciski {
-	margin-block-start: auto;
 	padding: var(--o12) var(--o4) var(--o4);
 	display: flex;
 	flex-wrap: wrap;
@@ -532,21 +511,6 @@ html:has(.karta[open]) body {
 	padding-block: var(--o8);
 	overflow-wrap: anywhere;
 	text-align: center;
-}
-
-.strzalki {
-	padding: var(--o20) calc(var(--o24) + var(--o4)) var(--o24);
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	color: var(--przygaszony);
-	font-family: var(--f-piksel);
-	font-size: 12px;
-}
-
-.strzalka {
-	padding: 0;
-	font-size: 16px;
 }
 
 /* Na telefonie planeta o połowę mniejsza, żeby przyciski mieściły się bez przewijania. */
@@ -730,7 +694,11 @@ html:has(.karta[open]) body {
 		text-align: center;
 	}
 
+	/* Na telefonie te dwa napisy łamią się na dwa wiersze. */
+	.pasek .autor,
+	.pasek .pasek-prawa,
 	.pasek .jasna {
+		min-width: min-content;
 		flex-shrink: 1;
 	}
 
@@ -807,6 +775,17 @@ html:has(.karta[open]) body {
 
 	.tylko-szeroko {
 		display: none;
+	}
+}
+
+@media (max-width: 360px) {
+	.pasek,
+	.pasek-prawa {
+		gap: var(--o20);
+	}
+
+	.pasek .pbtn {
+		padding-inline: var(--o4);
 	}
 }
 

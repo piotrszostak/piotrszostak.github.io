@@ -7,7 +7,6 @@ import {
 	PLANETY,
 	projektyDoWidoku,
 	rozklad,
-	sasiedni,
 } from "../strona/logika.js";
 
 const KOSMOS = new URL("../strona/kosmos/", import.meta.url);
@@ -30,15 +29,6 @@ test("widok projektu ma pikselową planetę tę samą co w jasnej i kolor po kol
 		assert.ok(existsSync(new URL(p.piksele, KOSMOS)), p.piksele);
 		assert.equal(p.kolor, KOLORY[i % KOLORY.length]);
 	});
-});
-
-test("sąsiedni projekt zawija się na obu końcach, przy jednym zostaje on sam", () => {
-	assert.equal(sasiedni(0, 1, 6), 1);
-	assert.equal(sasiedni(3, -1, 6), 2);
-	assert.equal(sasiedni(5, 1, 6), 0);
-	assert.equal(sasiedni(0, -1, 6), 5);
-	assert.equal(sasiedni(0, 1, 1), 0);
-	assert.equal(sasiedni(0, -1, 1), 0);
 });
 
 test("rozkład: kąty równo od góry, w kolejności projektów", () => {

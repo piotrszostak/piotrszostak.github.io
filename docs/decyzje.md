@@ -196,3 +196,9 @@ Wszystko w tym wpisie to założenia agenta.
 - **Układ szeroki sprawdzony testem do 12 projektów** (od 9 trzy orbity i wyższa strona); w oknie około 860–950 px przy 12 projektach pola planet zachodzą na siebie o kilka pikseli.
 - **Karta projektu ma stałą wysokość** (najdłuższy opis w obu językach), żeby strzałki nie uciekały spod kursora. Na telefonie planeta w karcie jest o połowę mniejsza.
 - **Kolory planet to sześć kolorów z makiety po kolei**, nie prawdziwe barwy ciał niebieskich.
+
+## 2026-12-31 – wersja kosmiczna: uwagi po obejrzeniu
+
+- **Nazwisko tylko w pasku, słońce bez napisu** (zastępuje „PS” w pasku i napis na słońcu); oba dalej otwierają kartę „O mnie”. Powód: prośba użytkownika. Na telefonie nazwisko łamie się na dwa wiersze (założenie).
+- **Karty bez strzałek i licznika**, także bez strzałek na klawiaturze (zastępuje „strzałki do poprzedniej i następnej planety”). Powód: prośba użytkownika. Karta ma teraz wysokość swojej treści, bo stała wysokość służyła tylko strzałkom (założenie).
+- **Układ na telefon zostaje**, na komputerze jest za ubogi – do ustalenia, co dodać.

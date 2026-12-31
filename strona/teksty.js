@@ -28,8 +28,6 @@ export const TEKSTY = {
 		planeta: "PLANETA",
 		oAutorze: "o autorze",
 		zamknij: "Zamknij",
-		poprzedni: "Poprzedni projekt",
-		nastepny: "Następny projekt",
 	},
 	en: {
 		skip: "Skip to projects",
@@ -57,7 +55,5 @@ export const TEKSTY = {
 		planeta: "PLANET",
 		oAutorze: "about the author",
 		zamknij: "Close",
-		poprzedni: "Previous project",
-		nastepny: "Next project",
 	},
 };

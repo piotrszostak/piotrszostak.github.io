@@ -1,14 +1,7 @@
 // Wersja kosmiczna: wczytuje dane, ustawia słońce i planety na orbitach, obsługuje karty
 // projektów i autora oraz zmianę języka.
 
-import {
-	inicjaly,
-	ORBITY,
-	projektyDoWidoku,
-	rozklad,
-	sasiedni,
-	wybierzJezyk,
-} from "../logika.js";
+import { ORBITY, projektyDoWidoku, rozklad, wybierzJezyk } from "../logika.js";
 import { TEKSTY } from "../teksty.js";
 import {
 	element,
@@ -22,7 +15,7 @@ import {
 /** @typedef {import("../../typy").Jezyk} Jezyk */
 
 const naglowek = element("#naglowek", HTMLElement);
-const poleInicjalow = element("#inicjaly", HTMLButtonElement);
+const przyciskAutora = element("#autor", HTMLButtonElement);
 const przyciskJezyka = element("#jezyk", HTMLButtonElement);
 const uklad = element("#uklad", HTMLElement);
 const orbity = element("#orbity", HTMLElement);
@@ -32,11 +25,6 @@ const podpowiedz = element("#podpowiedz", HTMLElement);
 const szablon = element("#szablon-planety", HTMLTemplateElement);
 const karta = element("#karta", HTMLDialogElement);
 const srodekKarty = element("#karta-srodek", HTMLElement);
-const tresciProjektow = element("#tresci-projektow", HTMLElement);
-const tresciSlonca = element("#tresci-slonca", HTMLElement);
-const strzalki = element("#strzalki", HTMLElement);
-const licznik = element("#licznik", HTMLElement);
-const ogloszenie = element("#ogloszenie", HTMLElement);
 const szablonTresci = element("#szablon-tresci", HTMLTemplateElement);
 
 /** @type {import("../../typy").Dane | null} */
@@ -44,8 +32,6 @@ let dane = null;
 /** @type {Jezyk} */
 let jezyk = wybierzJezyk(zapamietane(KLUCZ_JEZYKA), navigator.languages ?? []);
 let bladDanych = false;
-/** Projekt pokazany w karcie; null, gdy to karta słońca. @type {number | null} */
-let pokazany = null;
 /** Dostaje fokus po zamknięciu karty. @type {HTMLElement | null} */
 let powrot = null;
 
@@ -65,17 +51,7 @@ function ustawOrbite(el, orbita) {
 
 /** @param {import("../../typy").Dane} d */
 function zbudujUklad(d) {
-	const slowa = d.imie.split(/\s+/).filter(Boolean);
-	slonce.disabled = slowa.length === 0;
-	if (slowa.length > 0) slonce.removeAttribute("aria-label");
-	slonce.replaceChildren(
-		...slowa.flatMap((slowo) => {
-			const span = document.createElement("span");
-			span.textContent = slowo.toUpperCase();
-			return [span, " "]; // spacja, żeby czytnik nie skleił słów
-		}),
-	);
-
+	slonce.disabled = d.imie.trim() === "";
 	const miejsca = rozklad(d.projekty.length);
 	const ile = Math.max(0, ...miejsca.map((m) => m.orbita));
 	uklad.dataset.orbity = String(ile);
@@ -111,7 +87,8 @@ function zbudujUklad(d) {
 			// Gęstość 0,5x: przeglądarka sama pokazuje plik dokładnie dwa razy większy.
 			/** @type {HTMLImageElement} */ (w("img")).srcset = `${p.piksele} 0.5x`;
 			w(".nazwa").textContent = p.name;
-			w(".planeta").addEventListener("click", () => otworzProjekt(i));
+			const planeta = w(".planeta");
+			planeta.addEventListener("click", () => otworzProjekt(i, planeta));
 			return kopia;
 		}),
 	);
@@ -142,7 +119,7 @@ function zbudujTresc(j, klucz, tresc) {
 	const artykul = w(".tresc");
 	artykul.id = `tresc-${j}-${klucz}`;
 	artykul.lang = j;
-	artykul.inert = true;
+	artykul.hidden = true;
 	/** @type {HTMLImageElement} */ (w("img")).srcset = tresc.obraz;
 	w("h2").id = `tytul-${j}-${klucz}`;
 	w("h2").textContent = tresc.tytul;
@@ -189,7 +166,7 @@ function zbudujKarty(d) {
 					adres: p.url,
 					etykieta: `GITHUB: ${p.name}`,
 				});
-			tresciProjektow.append(
+			srodekKarty.append(
 				zbudujTresc(j, i, {
 					obraz: `${p.piksele} 0.5x`,
 					numer: `${t.planeta} ${p.num} · ${p.lang}`,
@@ -200,7 +177,7 @@ function zbudujKarty(d) {
 				}),
 			);
 		});
-		tresciSlonca.append(
+		srodekKarty.append(
 			zbudujTresc(j, "slonce", {
 				obraz: "grafiki/slonce.png",
 				tytul: d.imie,
@@ -215,30 +192,11 @@ function zbudujKarty(d) {
 /** @param {number | "slonce"} klucz */
 function pokazTresc(klucz) {
 	for (const tresc of karta.querySelectorAll(".tresc"))
-		tresc.toggleAttribute("inert", tresc.id !== `tresc-${jezyk}-${klucz}`);
+		tresc.toggleAttribute("hidden", tresc.id !== `tresc-${jezyk}-${klucz}`);
 	karta.setAttribute("aria-labelledby", `tytul-${jezyk}-${klucz}`);
-	tresciSlonca.hidden = klucz !== "slonce";
-	tresciProjektow.hidden = klucz === "slonce";
-	srodekKarty.scrollTop = 0;
-}
-
-/**
- * @param {import("../../typy").Dane} d
- * @param {number} i
- */
-function pokazProjekt(d, i) {
-	const p = projektyDoWidoku(d.projekty, jezyk)[i];
-	pokazany = i;
-	powrot = /** @type {HTMLElement[]} */ ([
-		...planety.querySelectorAll(".planeta"),
-	])[i];
-	karta.style.setProperty("--c", p.kolor);
-	licznik.textContent = `${i + 1} / ${d.projekty.length}`;
-	pokazTresc(i);
 }
 
 function otworzKarte() {
-	ogloszenie.textContent = "";
 	// Strona pod kartą traci pasek przewijania – bez tego odstępu układ by drgnął.
 	document.documentElement.style.setProperty(
 		"--pasek-przewijania",
@@ -248,32 +206,28 @@ function otworzKarte() {
 	srodekKarty.scrollTop = 0;
 }
 
-/** @param {number} i */
-function otworzProjekt(i) {
+/**
+ * @param {number} i
+ * @param {HTMLElement} planeta
+ */
+function otworzProjekt(i, planeta) {
 	if (!dane) return;
-	strzalki.hidden = dane.projekty.length < 2;
-	pokazProjekt(dane, i);
+	powrot = planeta;
+	karta.style.setProperty(
+		"--c",
+		projektyDoWidoku(dane.projekty, jezyk)[i].kolor,
+	);
+	pokazTresc(i);
 	otworzKarte();
 }
 
 /** @param {HTMLElement} przycisk */
 function otworzSlonce(przycisk) {
 	if (!dane) return;
-	pokazany = null;
 	powrot = przycisk;
 	karta.style.setProperty("--c", "var(--zolty)");
-	strzalki.hidden = true;
 	pokazTresc("slonce");
 	otworzKarte();
-}
-
-/** @param {1 | -1} krok */
-function przejdz(krok) {
-	if (!dane || pokazany === null || dane.projekty.length < 2) return;
-	const i = sasiedni(pokazany, krok, dane.projekty.length);
-	pokazProjekt(dane, i);
-	// Samej podmiany widocznej treści czytnik nie odczyta.
-	ogloszenie.textContent = `${TEKSTY[jezyk].planeta} ${i + 1}: ${dane.projekty[i].name}`;
 }
 
 function pokaz() {
@@ -288,20 +242,20 @@ function pokaz() {
 	const inny = drugiJezyk();
 	przyciskJezyka.textContent = TEKSTY[inny].nazwaJezyka;
 	przyciskJezyka.lang = inny;
-	if (slonce.disabled) slonce.setAttribute("aria-label", t.slonce);
+	slonce.setAttribute("aria-label", `${t.slonce} – ${t.oAutorze}`);
 	if (dane) {
-		poleInicjalow.textContent = inicjaly(dane.imie);
+		przyciskAutora.textContent = dane.imie.trim().toUpperCase();
 		document.title = `${dane.logo} – ${t.tytulKosmosu}`;
 		naglowek.textContent = `${dane.imie} – ${t.tytulKosmosu}`;
 	} else {
 		document.title = `Portfolio – ${t.tytulKosmosu}`;
 	}
-	poleInicjalow.setAttribute(
+	przyciskAutora.setAttribute(
 		"aria-label",
-		`${poleInicjalow.textContent?.trim()} – ${t.oAutorze}`,
+		`${przyciskAutora.textContent?.trim()} – ${t.oAutorze}`,
 	);
 	// Bez danych nie ma karty autora, którą ten przycisk otwiera.
-	poleInicjalow.hidden = bladDanych || poleInicjalow.textContent === "";
+	przyciskAutora.hidden = bladDanych || przyciskAutora.textContent === "";
 	if (bladDanych) podpowiedz.textContent = t.blad;
 	else if (dane?.projekty.length === 0) podpowiedz.textContent = t.pusto;
 	else podpowiedz.textContent = t.podpowiedz;
@@ -314,23 +268,10 @@ przyciskJezyka.addEventListener("click", () => {
 });
 
 slonce.addEventListener("click", () => otworzSlonce(slonce));
-poleInicjalow.addEventListener("click", () => otworzSlonce(poleInicjalow));
+przyciskAutora.addEventListener("click", () => otworzSlonce(przyciskAutora));
 element("#zamknij", HTMLButtonElement).addEventListener("click", () =>
 	karta.close(),
 );
-element("#poprzedni", HTMLButtonElement).addEventListener("click", () =>
-	przejdz(-1),
-);
-element("#nastepny", HTMLButtonElement).addEventListener("click", () =>
-	przejdz(1),
-);
-
-karta.addEventListener("keydown", (e) => {
-	// Alt + strzałka to „wstecz” i „dalej” w przeglądarce.
-	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-	if (e.key === "ArrowLeft") przejdz(-1);
-	else if (e.key === "ArrowRight") przejdz(1);
-});
 
 // Celem na tle jest sam <dialog>. Po przeciągnięciu przez brzeg karty „click” też trafia
 // w <dialog>, dlatego liczy się miejsce wciśnięcia i puszczenia.

@@ -17,12 +17,12 @@
 		<header class="pasek">
 			<button
 				type="button"
-				class="pbtn ghost inicjaly"
-				id="inicjaly"
+				class="pbtn ghost autor"
+				id="autor"
 				aria-haspopup="dialog"
-				aria-label="PS – o autorze"
+				aria-label="PIOTR SZOSTAK – o autorze"
 			>
-				PS
+				PIOTR SZOSTAK
 			</button>
 			<div class="pasek-prawa">
 				<!-- Pokazuje język, na który przełączy. -->
@@ -106,7 +106,7 @@
 						class="slonce"
 						id="slonce"
 						aria-haspopup="dialog"
-						aria-label="Słońce"
+						aria-label="Słońce – o autorze"
 						disabled
 					></button>
 					<ul class="planety" id="planety"></ul>
@@ -128,34 +128,7 @@
 				>
 					×
 				</button>
-				<div class="karta-srodek" id="karta-srodek">
-					<!-- Treści leżą jedna na drugiej, w obu językach: kartę wymiaruje najdłuższa,
-					więc strzałki stoją w miejscu przy zmianie projektu. -->
-					<div class="tresci" id="tresci-projektow"></div>
-					<div class="tresci" id="tresci-slonca"></div>
-				</div>
-				<div class="strzalki" id="strzalki">
-					<button
-						type="button"
-						class="pbtn ghost strzalka"
-						id="poprzedni"
-						data-t-label="poprzedni"
-						aria-label="Poprzedni projekt"
-					>
-						←
-					</button>
-					<span id="licznik"></span>
-					<button
-						type="button"
-						class="pbtn ghost strzalka"
-						id="nastepny"
-						data-t-label="nastepny"
-						aria-label="Następny projekt"
-					>
-						→
-					</button>
-				</div>
-				<p class="ukryty" id="ogloszenie" aria-live="polite"></p>
+				<div class="karta-srodek" id="karta-srodek"></div>
 			</div>
 		</dialog>
 

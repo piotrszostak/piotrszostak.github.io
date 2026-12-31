@@ -211,14 +211,3 @@ export function rozklad(n) {
 	});
 	return miejsca;
 }
-
-/**
- * Projekt obok; po ostatnim pierwszy, przed pierwszym ostatni.
- * @param {number} i
- * @param {1 | -1} krok
- * @param {number} n
- * @returns {number}
- */
-export function sasiedni(i, krok, n) {
-	return (i + krok + n) % n;
-}
