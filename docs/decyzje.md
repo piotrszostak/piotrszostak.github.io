@@ -285,3 +285,11 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Do 8 projektów orbity planet są pochylone razem z galaktyką, o 6,5–12°** (zastępuje przechylenia do 6° w obie strony). Galaktyka i pas planetoid mają 12°. Większe pochylenie (15° w próbie) nie mieści się w niskich oknach: planety wchodziłyby na blask słońca. Miejsca startu dobrane od nowa, planety dalej mijają się pojedynczo.
 - Założenia: mgławice w rogach przygaszone do 55%, żeby nie walczyły z galaktyką; od 9 projektów wspólne orbity zostają poziome; galaktyka stoi pod kartą i przy ograniczonych animacjach.
 - Założenie: gwiazdy rysuje osobne płótno, ok. 1,4 ms na klatkę, 15 razy na sekundę (zmierzone na komputerze, nie na telefonie).
+
+## 2026-12-31 – kosmos: głębia planet i pochylone orbity na telefonie
+
+- **Komputer: góra orbity to daleko, dół to blisko.** Daleka planeta ma 65% rozmiaru i 55% jasności, bliska pełne; kamyki orbit drobnieją i przygasają tak samo. Kształty orbit bez zmian. Powód: prośba użytkownika („że są dalej, dodaj głębię”). Planeta pod myszą albo z fokusem ma zawsze pełny rozmiar i kolor, a nazwy stałą wielkość i jasność (założenie: czytelność).
+- **Telefon: każda planeta leży na środku własnej elipsy wokół słońca, wszystkie są pochylone o 18°**, każda w jednym kolorze i z ciemną przerwą do następnej (zastępuje koła i pasy tak szerokie jak na komputerze). Im niżej, tym bliżej: planety od ok. 75% do 100% rozmiaru. Powód: użytkownik widział „misz-masz”. Pochylenie większe niż 12° na komputerze to założenie po obejrzeniu: przy 12° na wąskim ekranie prawie go nie widać.
+- **Telefon: wszystkie łuki suną i wszystkie planety obracają się w jedną stronę** (zastępuje ruch na zmianę). Powód: zgoda użytkownika na zmianę wcześniejszej decyzji; ruch na zmianę potęgował chaos.
+- **Telefon: galaktyka ma 5000 gwiazd, dwa ramiona, 35% jasności i pochylenie orbit** (zastępuje 12 000 gwiazd i cztery ramiona). Powód: zasłaniała orbity.
+- Założenia: rozmiar tarczy zmienia się co 2 px, więc piksele grafiki nie są po drodze idealnie równe; odrzucone skoki co całą krotność, bo planeta zmieniałaby rozmiar o jedną trzecią naraz. Kamyki łuków są losowe i gęstsze w środku pasa, bo równomierne układały się w sznurki.
