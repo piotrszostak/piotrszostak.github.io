@@ -36,6 +36,7 @@ Zasady tej aplikacji:
 - Pułapka: Biome odrzuca link z samą ikoną mimo `aria-label` (`useAnchorContent`) – nazwę daj w środku linku jako tekst z klasą `.ukryty` i `data-t`.
 - Planeta z wyraźnym wzorem nie może mieć tyłu z lustrzanego odbicia, bo w obrocie widać oś symetrii: przed dodaniem projektu uruchom `node narzedzia/planety/piksele.mjs <planeta> --sprawdz`, a przy ostrzeżeniu ustaw jej kąt `tyl` w `narzedzia/planety/lista.mjs` i obejrzyj klatki 24 i 72.
 - Pułapka: obrazów z `/tmp` nie da się obejrzeć (odczyt poza projektem jest zablokowany) – robocze zrzuty i klatki zapisuj w `_prototyp/` i kasuj po obejrzeniu.
+- Pułapka: gdy mysz stoi, a element pod nią sam odjeżdża (animacja `transform`), Chrome nie odświeża `:hover` – co jest pod myszą, sprawdzaj w JS przez `elementFromPoint` (klasa `.pod-mysza` w `strona/kosmos/kosmos.js`).
 - Pułapka: podgląd nie umie włączyć `prefers-reduced-motion` ani zepsuć danych – oglądaj chwilową kopię strony w `strona/_proba-…/` (zmieniony warunek w CSS albo brak `dane.json`) i usuń ją przed commitem.
 
 # Jak ze mną pracować
