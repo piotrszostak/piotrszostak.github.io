@@ -236,3 +236,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - Założenie: planety jednej orbity mają wspólne średnie tempo, a każda przyspiesza i zwalnia we własnym rytmie (najwyżej o 44%). Odrzucone: zupełnie różne tempo na jednej orbicie – planety doganiałyby się i długo szły jedna na drugiej.
 - Założenie: przy 1–3 projektach jest jedna orbita i wspólne średnie tempo dużych i małych.
 - Założenie: gdy planeta jest wyróżniona, nazwy planet schowanych pod nią znikają, bo wyglądały jak jej podpis.
+
+## 2026-12-31 – kosmos: szybszy obrót, krótkie asteroidy, nieśmiałe gwiazdy, jaśniejące galaktyki
+
+- **Planety obracają się wokół osi 2 razy szybciej**: małe w 7–9 s, duże w 13–17 s, w karcie 10 s (zastępuje 14–18, 26–34 i 20 s). Krążenie wokół słońca bez zmian. Powód: prośba użytkownika.
+- **Asteroida błyska na około 0,5 s i przelatuje 1/10 okna**, każda w swoim miejscu, dalej średnio co 5,5 s (zastępuje przelot przez całe okno w 5 s). Powód: prośba użytkownika. Odrzucone: 1 s i 1/5 okna.
+- **Osiem bladych gwiazdek, które co 6–11 s na chwilę jaśnieją**, i **środki galaktyk, które powoli jaśnieją i przygasają** (błękitna co 9 s, różowa co 11 s). Powód: prośba użytkownika. Tylko okno od 860 px; pod otwartą kartą i przy ograniczonych animacjach stoją.
+- Założenie: asteroidy i nowe gwiazdki leżą poza galaktykami, bo galaktyki są nad nimi i by je zasłoniły.

@@ -51,13 +51,13 @@
 	--odstep-klatek: 2px;
 	/* Duże planety (nieparzyste) obracają się wolniej od małych; po trzy czasy, żeby żadne
 	   sąsiednie nie szły równo. Pierwszy czas jest dla planety w karcie. */
-	--czas-obrotu: 20s;
-	--czas-obrotu-1: 26s;
-	--czas-obrotu-2: 14s;
-	--czas-obrotu-3: 30s;
-	--czas-obrotu-4: 16s;
-	--czas-obrotu-5: 34s;
-	--czas-obrotu-6: 18s;
+	--czas-obrotu: 10s;
+	--czas-obrotu-1: 13s;
+	--czas-obrotu-2: 7s;
+	--czas-obrotu-3: 15s;
+	--czas-obrotu-4: 8s;
+	--czas-obrotu-5: 17s;
+	--czas-obrotu-6: 9s;
 	/* Wyróżniona planeta: tarcza ma już 2x, więc 0,5 to o jeden stopień pikseli
 	   więcej. Tarcza rośnie wtedy o 24 px w dół i o tyle zsuwa się nazwa. */
 	--stopien: 0.5;
@@ -84,6 +84,8 @@
 	--czas-planetoid: 50s;
 	--czas-asteroid: 33s;
 	--czas-poswiaty: 4s;
+	--czas-rozjasnienia-blekitnej: 9s;
+	--czas-rozjasnienia-rozowej: 11s;
 	--czas-glebi: 0.4s;
 }
 
@@ -361,9 +363,36 @@ button:not(:disabled) {
 	background-image: url("grafiki/mglawica-rozowa.png");
 }
 
+/* Jaśniejsza kopia tylko na środku; animowana jest sama jej przezroczystość. */
+.mglawica::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: inherit;
+	image-rendering: pixelated;
+	filter: brightness(1.6);
+	mask-image: radial-gradient(black, transparent 48%);
+	opacity: 0;
+}
+
+/* Nieśmiałe gwiazdy: prawie niewidoczne, co jakiś czas na chwilę jaśnieją. */
+.niesmiala {
+	--h: color-mix(in srgb, var(--s) 55%, transparent);
+	position: absolute;
+	width: 3px;
+	height: 3px;
+	background: var(--s);
+	opacity: 0.12;
+	box-shadow:
+		3px 0 0 var(--h),
+		-3px 0 0 var(--h),
+		0 3px 0 var(--h),
+		0 -3px 0 var(--h);
+}
+
 /* Rysowana jak gwiazdki .tw, ale z kwadratów 2 px i ciemniejsza, więc wygląda na odległą.
-   Ogon schodzi 2 w bok na 1 w dół i po tej samej linii asteroida leci, przez środek okna
-   (--srodek to miejsce w poprzek). Bez klasy kierunku: z lewej w dół; pozostałe odbijają albo
+   Ogon schodzi 2 w bok na 1 w dół i po tej samej linii asteroida leci krótki odcinek
+   (--x i --y to jego środek). Bez klasy kierunku: z lewej w dół; pozostałe odbijają albo
    obracają cały element, a z nim ogon i tor, bo transform działa wewnątrz rotate i scale. */
 .asteroida {
 	--w1: color-mix(in srgb, var(--blekit) 85%, transparent);
@@ -371,16 +400,15 @@ button:not(:disabled) {
 	--w3: color-mix(in srgb, var(--blekit) 40%, transparent);
 	--w4: color-mix(in srgb, var(--blekit) 25%, transparent);
 	--w5: color-mix(in srgb, var(--blekit) 14%, transparent);
-	/* Zapas większy niż ogon, żeby na starcie i końcu był poza oknem. */
-	--zasieg: calc(50vw + 60px);
+	--zasieg: 5vw;
 	position: absolute;
-	left: 50%;
-	top: var(--srodek);
+	left: var(--x);
+	top: var(--y);
 	display: none;
 	width: 2px;
 	height: 2px;
 	background: var(--bialy);
-	opacity: 0.5;
+	opacity: 0;
 	box-shadow:
 		-2px 0 0 var(--bialy),
 		0 -2px 0 var(--bialy),
@@ -421,13 +449,6 @@ button:not(:disabled) {
 	scale: -1 -1;
 }
 
-.z-gory,
-.z-dolu {
-	--zasieg: calc(50vh + 60px);
-	left: var(--srodek);
-	top: 50%;
-}
-
 .z-gory {
 	rotate: 90deg;
 }
@@ -437,9 +458,19 @@ button:not(:disabled) {
 }
 
 @keyframes asteroida {
-	15%,
+	0% {
+		opacity: 0;
+	}
+
+	0.4%,
+	1.1% {
+		opacity: 0.5;
+	}
+
+	1.5%,
 	100% {
 		transform: translate(var(--zasieg), calc(0.5 * var(--zasieg)));
+		opacity: 0;
 	}
 }
 
@@ -1227,7 +1258,8 @@ html:has(.karta[open]) body {
 }
 
 /* Szerokie okno: tło rusza się za myszą (położenie od -1 do 1 ustawia kosmos.js), poświata
-   słońca pulsuje, a średnio co 5,5 s przelatuje asteroida, przez około 5 s. */
+   słońca pulsuje, a średnio co 5,5 s błyska asteroida, na około 0,5 s. Nieśmiałe gwiazdy
+   mrugają, a środki mgławic powoli jaśnieją. */
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
 	.drobne,
 	.mglawica {
@@ -1257,7 +1289,23 @@ html:has(.karta[open]) body {
 		animation: asteroida var(--czas-asteroid) linear var(--start) infinite;
 	}
 
+	.niesmiala {
+		animation: niesmiale var(--czas) ease-in-out var(--start) infinite;
+	}
+
+	.blekitna::after {
+		animation: rozjasnienie var(--czas-rozjasnienia-blekitnej) ease-in-out
+			infinite;
+	}
+
+	.rozowa::after {
+		animation: rozjasnienie var(--czas-rozjasnienia-rozowej) ease-in-out -4s
+			infinite;
+	}
+
 	html:has(.karta[open]) .asteroida,
+	html:has(.karta[open]) .niesmiala,
+	html:has(.karta[open]) .mglawica::after,
 	html:has(.karta[open]) .slonce::before {
 		animation-play-state: paused;
 	}
@@ -1266,6 +1314,24 @@ html:has(.karta[open]) body {
 @keyframes poswiata {
 	50% {
 		opacity: 0.4;
+	}
+}
+
+@keyframes niesmiale {
+	0%,
+	65%,
+	100% {
+		opacity: 0.12;
+	}
+
+	82% {
+		opacity: 0.7;
+	}
+}
+
+@keyframes rozjasnienie {
+	50% {
+		opacity: 0.7;
 	}
 }
 

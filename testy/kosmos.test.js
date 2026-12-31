@@ -409,8 +409,11 @@ test("obrót planety przeskakuje o całe klatki, a duże obracają się wolniej 
 		assert.ok(zmienna, `planeta ${nr}`);
 		return zCss(new RegExp(`${zmienna}: (\\d+)s;`));
 	};
-	assert.deepEqual([1, 3, 5].map(czas), [26, 30, 34]);
-	assert.deepEqual([2, 4, 6].map(czas), [14, 16, 18]);
+	const duze = [1, 3, 5].map(czas);
+	const male = [2, 4, 6].map(czas);
+	assert.deepEqual(duze, [13, 15, 17]);
+	assert.deepEqual(male, [7, 8, 9]);
+	assert.ok(Math.max(...male) < Math.min(...duze));
 });
 
 /** Animacje krążenia z reguły .uklad: nazwa, czas w sekundach i liczba skoków. */
@@ -859,7 +862,7 @@ const regulaCss = (selektor) => {
 	return css.slice(i, css.indexOf("}", i));
 };
 
-test("asteroidy: ogon leży na torze za głową, a na starcie i końcu jest poza oknem", () => {
+test("asteroidy: ogon leży na torze za głową, a na starcie i końcu jest niewidoczna", () => {
 	const baza = regulaCss(".asteroida");
 	const ogon = [...baza.matchAll(/(-?\d+)(?:px)? (-?\d+)(?:px)? 0 var/g)].map(
 		(m) => [Number(m[1]), Number(m[2])],
@@ -874,17 +877,17 @@ test("asteroidy: ogon leży na torze za głową, a na starcie i końcu jest poza
 		baza,
 		/transform: translate\(\s*calc\(-1 \* var\(--zasieg\)\),\s*calc\(-0\.5 \* var\(--zasieg\)\)\s*\)/,
 	);
+	const klatki = css.match(/@keyframes asteroida \{[\s\S]*?\n\}/)?.[0] ?? "";
+	assert.match(klatki, /\s0% \{\s*opacity: 0;/);
 	assert.match(
-		css,
-		/@keyframes asteroida \{[^}]*translate\(var\(--zasieg\), calc\(0\.5 \* var\(--zasieg\)\)\)/,
+		klatki,
+		/1\.5%,\s*100% \{\s*transform: translate\(var\(--zasieg\), calc\(0\.5 \* var\(--zasieg\)\)\);\s*opacity: 0;/,
 	);
-	const zapas = Number(baza.match(/--zasieg: calc\(50vw \+ (\d+)px\)/)?.[1]);
-	assert.ok(zapas > maks + 2, `${zapas}, ${maks}`);
-	assert.match(baza, /left: 50%;\s*top: var\(--srodek\)/);
-	// Strome lecą w osi pionowej, więc zasięg liczą z wysokości okna.
-	const strome = regulaCss(".z-gory,\n.z-dolu");
-	assert.match(strome, new RegExp(`--zasieg: calc\\(50vh \\+ ${zapas}px\\)`));
-	assert.match(strome, /left: var\(--srodek\);\s*top: 50%/);
+	assert.match(klatki, /opacity: 0\.5;/);
+	// Poza przelotem (także przed pierwszym, w czasie --start) nie widać jej.
+	assert.match(baza, /\sopacity: 0;/);
+	assert.match(baza, /--zasieg: 5vw;/);
+	assert.match(baza, /left: var\(--x\);\s*top: var\(--y\)/);
 	// Obrót i odbicie to osobne właściwości: obejmują też przesunięcie z transform.
 	const kierunki = {
 		"z-lewej-w-dol": [2, 1],
@@ -907,6 +910,8 @@ test("asteroidy: ogon leży na torze za głową, a na starcie i końcu jest poza
 		const obrot =
 			(Number(regula.match(/rotate: (-?\d+)deg/)?.[1] ?? 0) * Math.PI) / 180;
 		const [x, y] = [2 * sx, sy];
+		// Zasięg i miejsce są wspólne dla wszystkich kierunków.
+		assert.doesNotMatch(regula, /--zasieg|left:|top:/, klasa);
 		assert.deepEqual(
 			[
 				Math.round(x * Math.cos(obrot) - y * Math.sin(obrot)),
@@ -916,12 +921,20 @@ test("asteroidy: ogon leży na torze za głową, a na starcie i końcu jest poza
 			klasa,
 		);
 	}
+	const miejsca = [
+		...html.matchAll(/class="asteroida [^>]*--x: (\d+)%; --y: (\d+)%;/g),
+	];
+	assert.equal(miejsca.length, klasy.length);
+	for (const [, x, y] of miejsca)
+		for (const v of [Number(x), Number(y)])
+			assert.ok(v >= 15 && v <= 85, `${x}% ${y}%`);
 });
 
-test("asteroidy: przelot trwa 4–6 s, a kolejne lecą co 4–7 s, nierówno", () => {
+test("asteroidy: przelot trwa 0,4–0,6 s, a kolejne lecą co 4–7 s, nierówno", () => {
 	const okres = zCss(/--czas-asteroid: (\d+)s/);
-	const przelot = (okres * zCss(/@keyframes asteroida \{\s*(\d+)%/)) / 100;
-	assert.ok(przelot >= 4 && przelot <= 6, String(przelot));
+	const koniec = zCss(/@keyframes asteroida \{[\s\S]*?([\d.]+)%,\s*100%/);
+	const przelot = (okres * koniec) / 100;
+	assert.ok(przelot >= 0.4 && przelot <= 0.6, String(przelot));
 	const html = readFileSync(new URL("index.html", KOSMOS), "utf8");
 	const starty = [...html.matchAll(/class="asteroida [^>]*--start: ([\d.]+)s/g)]
 		.map((m) => Number(m[1]))
@@ -932,6 +945,21 @@ test("asteroidy: przelot trwa 4–6 s, a kolejne lecą co 4–7 s, nierówno", (
 	);
 	for (const p of przerwy) assert.ok(p >= 4 && p <= 7, String(przerwy));
 	assert.ok(new Set(przerwy.map((p) => p.toFixed(1))).size >= 4);
+});
+
+test("nieśmiałe gwiazdy: 8 w warstwie drobnych, każda mruga we własnym czasie", () => {
+	const html = readFileSync(new URL("index.html", KOSMOS), "utf8");
+	const drobne = html.match(/<div class="drobne">([\s\S]*?)<\/div>/)?.[1] ?? "";
+	const gwiazdy = [
+		...drobne.matchAll(
+			/class="niesmiala"\s*style="[^"]*--czas: ([\d.]+)s; --start: -([\d.]+)s;/g,
+		),
+	];
+	assert.equal(gwiazdy.length, 8);
+	const czasy = gwiazdy.map((m) => Number(m[1]));
+	for (const czas of czasy) assert.ok(czas >= 6 && czas <= 11, String(czasy));
+	assert.equal(new Set(czasy).size, 8);
+	assert.equal(new Set(gwiazdy.map((m) => m[2])).size, 8);
 });
 
 test("głębia: niższa planeta jest na wierzchu, a wyróżniona nad wszystkimi", () => {
