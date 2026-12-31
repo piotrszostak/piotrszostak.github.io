@@ -6,7 +6,7 @@ Kierunek i stan kroków. Powody i szczegóły: `docs/decyzje.md`.
 
 1. Wersja jasna (z ciemnymi kolorami, PL i EN) – zrobiona
 2. Publikacja na <https://piotrszostak.github.io> – zostały drobiazgi
-3. Wersja kosmiczna – ustalona w `/wypytaj`, w budowie
+3. Wersja kosmiczna – zrobiona, czeka na wysłanie i sprawdzenie na telefonie
 4. Przeprowadzka na Codeberg – kiedyś
 
 ## Etap 2 – publikacja

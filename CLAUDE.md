@@ -33,6 +33,8 @@ Zasady tej aplikacji:
 - Pułapka: gdy panel podglądu jest schowany, animacje CSS i zdarzenie `close` okna `<dialog>` prawie stoją – przed zrzutem dokończ animacje (`document.getAnimations()`, `finish()` albo `currentTime`), a przed wnioskiem „nie działa” zrób zrzut (budzi stronę) i sprawdź drugi raz.
 - Pułapka: `min-height` na elemencie z `container: … / size` zeruje w Chrome `cqb` (orbity kosmosu spłaszczały się w niskim oknie) – najmniejszą wysokość daj rodzicowi, a układ oglądaj też w niskim oknie (1280×640).
 - Pułapka: skrót licencji z API Wikimedia Commons pokazuje tylko jedną licencję – przed użyciem pliku przeczytaj szablony w treści jego strony (zdjęcie „PD-NASA” miało też CC BY za obróbkę).
+- Pułapka: Biome odrzuca link z samą ikoną mimo `aria-label` (`useAnchorContent`) – nazwę daj w środku linku jako tekst z klasą `.ukryty` i `data-t`.
+- Pułapka: podgląd nie umie włączyć `prefers-reduced-motion` ani zepsuć danych – oglądaj chwilową kopię strony w `strona/_proba-…/` (zmieniony warunek w CSS albo brak `dane.json`) i usuń ją przed commitem.
 
 # Jak ze mną pracować
 
