@@ -45,6 +45,7 @@ Ogólne zasady są w osobistym `~/.claude/CLAUDE.md`; tu tylko dodatki projektu 
 
 - W planie przed zmianą jest też punkt „Podagenci: które kroki równolegle”.
 - Plan zmiany wyglądu albo ruchu ma wiersz „Gdzie”: telefon, komputer i każde inne miejsce z tym samym elementem (tu: wersja jasna, kosmiczna, karta projektu), z tym, co się tam zmieni. Domyślnie wszędzie to samo; wyjątek nazywasz i podajesz powód.
+- Przy trzeciej prośbie o zmianę tego samego elementu proponujesz kartą ustawienie całości naraz: wartości (tempo, gęstość, jasność, rozmiar) – strona próbna z suwakami w `_prototyp/`, z której bierzesz moje ustawienia; układ (co gdzie stoi) – `/szkic` całego elementu w 2–3 wariantach.
 - Moje „ok” na plan to wyraźna prośba o podagentów z punktu „Podagenci”. Po „ok” kroki idą jeden po drugim bez stawania. Przerwa tylko na kartę decyzji, sprawdzenie na telefonie albo błąd.
 - Pod koniec kroku usuwasz własne pliki robocze (szkice, makiety po wyborze, stare kopie i wersje) i wymieniasz je w raporcie.
 - `HANDOVER.md` jest w `.gitignore`: nie dodajesz go do commita.
