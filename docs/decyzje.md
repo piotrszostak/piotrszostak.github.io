@@ -253,3 +253,12 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - W kosmosie O MNIE otwiera kartę słońca, KONTAKT tę samą kartę z fokusem na pierwszym przycisku kontaktu, a PROJEKTY przechodzi do pierwszej planety i ją wyróżnia (plan zatwierdzony przez użytkownika).
 - Założenie: przyciski paska w kosmosie unoszą się bez tła, więc planety przewijają się pod nimi. Odrzucone: pełny ciemny pas – zasłaniałby gwiazdy i mgławicę.
 - Założenie: przy błędzie danych menu w kosmosie znika, bo nie ma czego otworzyć.
+
+## 2026-12-31 – kosmos: własna orbita każdej planety, sunące łuki na telefonie
+
+- **Do 8 projektów każda planeta ma własną orbitę**: inny kształt, przechylenie do 6°, orbity blisko siebie i miejscami przecięte (zastępuje małe planety na wewnętrznej i duże na zewnętrznej). Powód: prośba i wybór użytkownika. Odrzucone: dwie orbity jak dotąd, tylko bardziej różne.
+- **Pasy kamyków 2–3 razy szersze, każdy inny**, mogą na siebie zachodzić. Powód: prośba użytkownika („szersze orbity” rozumiane jako szersze pasy).
+- **Trzy tempa okrążenia: ok. 67, 86 i 120 s, a planety mijają się pojedynczo** (zastępuje 75 i 120 s oraz równe odstępy, przy których trzy pary mijały się prawie naraz). Miejsca startu są dobrane szukaniem; test liczy mijania w całym cyklu 600 s. Powód: prośba użytkownika. Odrzucone: inne tempo każdej planety – w próbie zbijały się w kupki, do 7 par naraz.
+- **Na telefonie łuki suną, na zmianę w obie strony, a planety stoją** (zastępuje stojące łuki). Powód: prośba użytkownika.
+- Założenie: łuki suną 15–25 px/s i stoją pod otwartą kartą oraz przy ograniczonych animacjach; dotyk i fokus ich nie zatrzymują, bo planety i tak stoją.
+- Założenie: od 9 projektów zostają trzy wspólne orbity i czasy 75, 120 i 165 s.
