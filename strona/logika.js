@@ -380,6 +380,15 @@ export const LUKI = [
 	{ coIle: 17, srednie: 0.4, duze: 0.12, rozrzut: 0.7 },
 ];
 
+/**
+ * Czas obrotu łuku na telefonie, w sekundach. Promień rośnie co łuk o tyle samo, więc czas też:
+ * kamyki suną wszędzie podobnie, 15–25 px/s, a co drugi łuk trochę szybciej.
+ * @param {number} i
+ */
+export function czasLuku(i) {
+	return 60 + (i % 2 === 0 ? 42 : 34) * i;
+}
+
 // Pas planetoid; tu rozrzut to część półosi.
 export const PAS = { ile: 130, srednie: 0.33, duze: 0.12, rozrzut: 0.08 };
 

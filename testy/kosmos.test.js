@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+	czasLuku,
 	KAMYK,
 	KOLORY,
 	kamykiOrbity,
@@ -986,6 +987,50 @@ test("wąskie okno: łuki mają pełny rozrzut i nie zachodzą na siebie", () =>
 		for (let i = 1; i < luki.length; i++)
 			assert.ok(odstepPasow(luki[i - 1], luki[i]) >= OBRYS, `${okno}, ${i}`);
 	}
+});
+
+test("wąskie okno: kamyki łuków suną 15–25 px/s, na telefonie sąsiednie łuki trochę inaczej", () => {
+	for (let okno = 320; okno < PROG; okno++) {
+		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
+		const predkosci = Array.from({ length: 12 }, (_, i) => {
+			const r = Math.hypot(
+				bok,
+				SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
+			);
+			return (2 * Math.PI * r) / czasLuku(i);
+		});
+		predkosci.forEach((v, i) => {
+			assert.ok(v >= 15 && v <= 25, `okno ${okno}, łuk ${i + 1}: ${v}`);
+			if (okno <= 430 && i > 0)
+				assert.ok(Math.abs(v - predkosci[i - 1]) >= 0.5, `okno ${okno}, ${i}`);
+		});
+	}
+	// Przy całych sekundach i 15 skokach na sekundę wszystkie łuki skaczą w tych samych
+	// chwilach, więc płótno rysuje się 15 razy na sekundę, a nie osobno dla każdego.
+	for (let i = 0; i < 12; i++) assert.ok(Number.isInteger(czasLuku(i)));
+	const js = readFileSync(new URL("kosmos.js", KOSMOS), "utf8");
+	assert.match(js, /"--skoki", String\(15 \* czasLuku\(i\)\)/);
+});
+
+test("wąskie okno: łuki suną na zmianę w obie strony, stoją pod kartą i przy ograniczonych animacjach", () => {
+	const ruch =
+		css.match(
+			/@media \(width < \d+px\) and \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
+		)?.[0] ?? "";
+	const animacja =
+		/\.luk \{\s*animation: luk calc\(var\(--czas\) \* 1s\) steps\(var\(--skoki\)\) -5ms infinite;/;
+	assert.match(ruch, animacja);
+	assert.match(
+		ruch,
+		/\.luk:nth-child\(even of \.luk\) \{\s*animation-direction: reverse;/,
+	);
+	assert.match(
+		ruch,
+		/html:has\(\.karta\[open\]\) \.luk \{\s*animation-play-state: paused;/,
+	);
+	assert.equal(css.match(/animation: luk /g)?.length, 1);
+	assert.match(css, /@keyframes luk \{\s*to \{\s*--obrot: 360deg;/);
+	assert.match(css, /@property --obrot \{\s*syntax: "<angle>";/);
 });
 
 test("głębia: warstwa drobnych gwiazd wystaje poza okno dalej, niż się przesuwa", () => {

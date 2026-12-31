@@ -20,9 +20,12 @@ const KOLORY_KAMYKOW = ["--kamyk-maly", "--kamyk-sredni", "--kamyk-duzy"];
 /** @param {string} stopnie z CSS, np. "-3deg" */
 const naRadiany = (stopnie) => (Number.parseFloat(stopnie) * Math.PI) / 180;
 
+/** @param {CSSStyleDeclaration} styl */
+const maAnimacje = (styl) => styl.animationName !== "none";
+
 /**
  * Rysuje kamyki na orbitach i sam odświeża je przy krążeniu i zmianie rozmiaru.
- * @param {HTMLElement} uklad z animacjami krążenia
+ * @param {HTMLElement} uklad z animacjami krążenia w szerokim oknie
  * @param {HTMLElement[]} linie niewidoczne elementy, z których CSS daje środek, osie, przechylenie, kolory i kąt orbit
  * @param {HTMLCanvasElement} plotno
  * @returns {() => void} przerysowanie w następnej klatce, po zmianie wyróżnienia
@@ -102,6 +105,8 @@ export function pokazKamyki(uklad, linie, plotno) {
 				Math.round(bok * gestosc),
 				Math.round(bok * gestosc),
 			);
+		const szer = plotno.width / gestosc;
+		const wys = plotno.height / gestosc;
 		for (const pas of pasy) {
 			const obrot = naRadiany(katPasa(pas));
 			const kolory = KOLORY_KAMYKOW.map((k) => pas.styl.getPropertyValue(k));
@@ -111,6 +116,9 @@ export function pokazKamyki(uklad, linie, plotno) {
 				const x = pas.x + miejsce.x;
 				const y = pas.y + miejsce.y;
 				const bok = KAMYK.boki[kamyk.wielkosc];
+				// Większość łuku na telefonie leży za ekranem.
+				const zasieg = bok + KAMYK.cien;
+				if (x > szer || y > wys || x < -zasieg || y < -zasieg) continue;
 				if (kamyk.wielkosc === KAMYK.boki.length - 1) {
 					pedzel.fillStyle = cien;
 					kwadrat(x + KAMYK.cien, y + KAMYK.cien, bok);
@@ -124,8 +132,10 @@ export function pokazKamyki(uklad, linie, plotno) {
 	function klatka() {
 		klatkaCzeka = false;
 		if (odswiez || katy() !== narysowaneKaty) rysuj();
-		// Czy planety krążą, decyduje CSS (szerokość okna, ograniczone animacje).
-		if (stylUkladu.animationName !== "none") zaplanujKlatke();
+		// Czy coś się rusza, decyduje CSS (szerokość okna, ograniczone animacje): w szerokim
+		// oknie animacje ma układ, w wąskim każdy łuk.
+		if ([stylUkladu, ...pasy.map((p) => p.styl)].some(maAnimacje))
+			zaplanujKlatke();
 	}
 
 	function zaplanujKlatke() {

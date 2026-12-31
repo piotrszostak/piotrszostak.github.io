@@ -1538,6 +1538,8 @@ html:has(.karta[open]) body {
 			kamyki-2 var(--czas-kamykow-2) steps(2550) infinite,
 			kamyki-3 var(--czas-kamykow-3) steps(3450) infinite,
 			planetoidy var(--czas-planetoid) steps(750) infinite;
+		/* Odsuwa skoki od klatek ekranu, jak przy .luk. */
+		animation-delay: -5ms;
 	}
 
 	/* Planeta raz przyspiesza, raz zwalnia; liczby z rozklad() w logika.js. */
@@ -1751,6 +1753,27 @@ html:has(.karta[open]) body {
 
 	.miejsce:nth-child(3n) .planeta-obraz {
 		animation-duration: 7s;
+	}
+
+	/* Brzegi wielkich kół za ekranem; czas i skoki z czasLuku() w logika.js. Przesunięcie
+	   odsuwa skoki od klatek ekranu: gdy wypadają równo, przez zaokrąglenia część łuków
+	   skacze klatkę później i płótno rysuje się dwa razy częściej. */
+	.luk {
+		animation: luk calc(var(--czas) * 1s) steps(var(--skoki)) -5ms infinite;
+	}
+
+	.luk:nth-child(even of .luk) {
+		animation-direction: reverse;
+	}
+
+	html:has(.karta[open]) .luk {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes luk {
+	to {
+		--obrot: 360deg;
 	}
 }
 

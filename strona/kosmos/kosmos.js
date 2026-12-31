@@ -2,6 +2,7 @@
 // karty projektów i autora oraz zmianę języka.
 
 import {
+	czasLuku,
 	inicjaly,
 	orbityUkladu,
 	projektyDoWidoku,
@@ -148,6 +149,9 @@ function zbudujUklad(d) {
 		...miejsca.map((_, i) => {
 			const linia = nowaLinia("luk");
 			linia.style.setProperty("--i", String(i));
+			linia.style.setProperty("--czas", String(czasLuku(i)));
+			// Jak na komputerze, 15 skoków na sekundę, dla wszystkich łuków w tych samych chwilach.
+			linia.style.setProperty("--skoki", String(15 * czasLuku(i)));
 			return linia;
 		}),
 	];
