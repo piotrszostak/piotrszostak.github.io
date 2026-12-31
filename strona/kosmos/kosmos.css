@@ -43,7 +43,17 @@
 	--pole-gora-duze: 76px;
 	--pole-dol-duze: 102px;
 	--obraz-duzy: 144px;
-	/* Wyróżniona planeta: obrazek z srcset ma już 2x, więc 0,5 to o jeden stopień pikseli
+	/* Klatki pełnego obrotu planety, jedna pod drugą w pliku; liczbę czyta też
+	   narzedzia/planety/piksele.mjs. */
+	--klatki: 96;
+	/* Przezroczyste wiersze między klatkami, po połowie nad i pod każdą: przy powiększeniu
+	   strony np. 110% na brzegu tarczy byłoby widać sąsiednią klatkę. */
+	--odstep-klatek: 2px;
+	/* Trzy czasy na zmianę, żeby planety nie obracały się równo. */
+	--czas-obrotu: 20s;
+	--czas-obrotu-krotszy: 18s;
+	--czas-obrotu-dluzszy: 23s;
+	/* Wyróżniona planeta: tarcza ma już 2x, więc 0,5 to o jeden stopień pikseli
 	   więcej. Tarcza rośnie wtedy o 24 px w dół i o tyle zsuwa się nazwa. */
 	--stopien: 0.5;
 	--opad-nazwy: 24px;
@@ -529,8 +539,16 @@ main {
 	align-items: center;
 }
 
-.planeta img {
-	display: block;
+/* Jedna klatka z pionowego paska, dwa razy większa niż w pliku. */
+.tarcza {
+	--bok-klatki: calc(2 * var(--bok-rysunku));
+	--skok-klatki: calc(var(--bok-klatki) + 2 * var(--odstep-klatek));
+	flex: none;
+	width: var(--bok-klatki);
+	height: var(--bok-klatki);
+	background:
+		0 calc(-1 * var(--odstep-klatek)) / 100%
+		calc(var(--klatki) * var(--skok-klatki)) no-repeat;
 	image-rendering: pixelated;
 }
 
@@ -546,7 +564,7 @@ main {
 		--pole-gora: var(--pole-gora-duze);
 		--pole-dol: var(--pole-dol-duze);
 		--obraz: var(--obraz-duzy);
-		/* Obrazek ma już 2x z srcset, razem 3x. */
+		/* Tarcza ma już 2x, razem 3x. */
 		--skala: 1.5;
 	}
 }
@@ -732,7 +750,7 @@ html:has(.karta[open]) body {
 	justify-content: center;
 }
 
-.tresc img {
+.planeta-obraz img {
 	image-rendering: pixelated;
 }
 
@@ -799,7 +817,7 @@ html:has(.karta[open]) body {
 		height: calc(var(--obraz) / 2);
 	}
 
-	.tresc img {
+	.tresc :is(.tarcza, img) {
 		transform: scale(0.5);
 	}
 }
@@ -943,7 +961,7 @@ html:has(.karta[open]) body {
 /* Szerokie okno: planeta pod myszą albo z fokusem rośnie, jej orbita świeci, a pod nazwą
    jest podpis. */
 @media (width >= 860px) {
-	.planeta img {
+	.planeta .tarcza {
 		transform: scale(calc(var(--skala) + var(--powiekszenie, 0)));
 	}
 
@@ -1045,7 +1063,7 @@ html:has(.karta[open]) body {
 }
 
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
-	.planeta img,
+	.planeta .tarcza,
 	.nazwa {
 		transition: transform var(--czas-karty) steps(2);
 	}
@@ -1116,6 +1134,32 @@ html:has(.karta[open]) body {
 @keyframes krazenie {
 	to {
 		--obrot: 360deg;
+	}
+}
+
+/* Planety obracają się w miejscu, także pod myszą; pod otwartą kartą stoją. */
+@media (prefers-reduced-motion: no-preference) {
+	.tarcza {
+		animation: obrot var(--czas-obrotu) steps(var(--klatki)) infinite;
+	}
+
+	.miejsce:nth-child(3n + 1) .tarcza {
+		animation-duration: var(--czas-obrotu-krotszy);
+	}
+
+	.miejsce:nth-child(3n) .tarcza {
+		animation-duration: var(--czas-obrotu-dluzszy);
+	}
+
+	html:has(.karta[open]) .planety .tarcza {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes obrot {
+	to {
+		background-position: 0
+			calc(-1 * var(--odstep-klatek) - var(--klatki) * var(--skok-klatki));
 	}
 }
 

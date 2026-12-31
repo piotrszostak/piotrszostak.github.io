@@ -96,6 +96,8 @@ const SKALA_MALEJ = zCss(/--skala: (1);/);
 const SKALA_DUZEJ = zCss(/--skala: (1\.\d+);/);
 const STOPIEN = zCss(/--stopien: ([\d.]+);/);
 const OPAD_NAZWY = zCss(/--opad-nazwy: (\d+)px/);
+const KLATKI = zCss(/--klatki: (\d+);/);
+const ODSTEP_KLATEK = zCss(/--odstep-klatek: (\d+)px;/);
 const SLONCE = zCss(/--slonce-male: (\d+)px/);
 const SLONCE_DUZE = zCss(/--slonce-duze: (\d+)px/);
 const SLONCE_NAJWIEKSZE = zCss(/--slonce-najwieksze: (\d+)px/);
@@ -309,7 +311,7 @@ test("grafiki są powiększane całkowitą krotnością, a tarcza mieści się w
 	assert.equal(PIKSEL, PIKSELE_SLONCA);
 	assert.equal(OBRAZ, 2 * PIKSELE_PLANETY);
 	assert.equal(OBRAZ_DUZY, 3 * PIKSELE_PLANETY);
-	// Obrazek ma już 2x (gęstość 0,5x w srcset).
+	// Tarcza ma już 2x (.tarcza w kosmos.css).
 	assert.equal(2 * SKALA_DUZEJ, 3);
 	const odstep = zCss(/--o4: (\d+)px/);
 	assert.equal(GORA, OBRAZ / 2 + odstep);
@@ -324,12 +326,37 @@ test("wyróżniona planeta: całkowita krotność, a urosła tarcza nie wchodzi 
 		[SKALA_MALEJ, OBRAZ, 3],
 		[SKALA_DUZEJ, OBRAZ_DUZY, 4],
 	]) {
-		// Obrazek ma już 2x (gęstość 0,5x w srcset).
+		// Tarcza ma już 2x (.tarcza w kosmos.css).
 		assert.equal(2 * (skala + STOPIEN), krotnosc);
 		const promien = (krotnosc * PIKSELE_PLANETY) / 2;
 		const goraNazwy = obraz / 2 + przerwa + OPAD_NAZWY;
 		assert.ok(goraNazwy - promien >= OBRYS, `${krotnosc}x`);
 	}
+});
+
+test("pasek klatek planety: bok z danych, tyle klatek z odstępem, ile podaje CSS", () => {
+	const projekt = {
+		name: "a",
+		lang: "b",
+		desc: { pl: "", en: "" },
+		tags: [],
+	};
+	const widok = projektyDoWidoku(Array(PLANETY.length).fill(projekt), "pl");
+	for (const { piksele, bok } of widok) {
+		// Szerokość i wysokość z nagłówka IHDR pliku PNG.
+		const png = readFileSync(new URL(piksele, KOSMOS));
+		assert.equal(png.toString("latin1", 12, 16), "IHDR", piksele);
+		assert.equal(png.readUInt32BE(16), bok, piksele);
+		assert.equal(png.readUInt32BE(20), (bok + ODSTEP_KLATEK) * KLATKI, piksele);
+		assert.ok(bok <= PIKSELE_PLANETY, piksele);
+	}
+});
+
+test("obrót planety przeskakuje o całe klatki, a pełny trwa około 20 s", () => {
+	assert.match(css, /animation: obrot [^;]*steps\(var\(--klatki\)\) infinite/);
+	const czasy = [...css.matchAll(/--czas-obrotu(?:-\w+)?: (\d+)s;/g)];
+	assert.ok(czasy.length > 0);
+	for (const [, s] of czasy) assert.ok(Math.abs(Number(s) - 20) <= 3, s);
 });
 
 test("krążenie ma 15 skoków na sekundę", () => {

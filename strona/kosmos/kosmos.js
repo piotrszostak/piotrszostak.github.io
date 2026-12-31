@@ -67,6 +67,15 @@ function nowaLinia(klasa) {
 	return linia;
 }
 
+/** Obracająca się planeta. @param {import("../../typy").ProjektWidok} p */
+function nowaTarcza(p) {
+	const tarcza = document.createElement("span");
+	tarcza.className = "tarcza";
+	tarcza.style.setProperty("--bok-rysunku", `${p.bok}px`);
+	tarcza.style.backgroundImage = `url("${p.piksele}")`;
+	return tarcza;
+}
+
 /** Orbita bierze kolor swojej wyróżnionej planety. @param {HTMLElement} miejsce */
 function pokolorujOrbite(miejsce) {
 	/** @type {HTMLElement | null} */
@@ -115,8 +124,7 @@ function zbudujUklad(d) {
 			miejsce.style.setProperty("--c", p.kolor);
 			miejsce.style.setProperty("--i", String(i));
 			miejsce.style.setProperty("--kat", `${miejsca[i].kat}deg`);
-			// Gęstość 0,5x: przeglądarka sama pokazuje plik dokładnie dwa razy większy.
-			/** @type {HTMLImageElement} */ (w("img")).srcset = `${p.piksele} 0.5x`;
+			w(".planeta-obraz").append(nowaTarcza(p));
 			w(".nazwa").textContent = p.name;
 			w(".numer").textContent = p.lang;
 			if (p.tags) w(".tagi").textContent = p.tags;
@@ -144,7 +152,7 @@ function zbudujUklad(d) {
 
 /**
  * @typedef {object} Tresc
- * @property {string} obraz wartość srcset
+ * @property {HTMLElement} obraz
  * @property {string} [numer]
  * @property {string} tytul
  * @property {string} [rola]
@@ -168,7 +176,7 @@ function zbudujTresc(j, klucz, tresc) {
 	artykul.id = `tresc-${j}-${klucz}`;
 	artykul.lang = j;
 	artykul.hidden = true;
-	/** @type {HTMLImageElement} */ (w("img")).srcset = tresc.obraz;
+	w(".planeta-obraz").append(tresc.obraz);
 	w("h2").id = `tytul-${j}-${klucz}`;
 	w("h2").textContent = tresc.tytul;
 	for (const pole of /** @type {const} */ (["numer", "rola", "opis", "tagi"])) {
@@ -216,7 +224,7 @@ function zbudujKarty(d) {
 				});
 			srodekKarty.append(
 				zbudujTresc(j, i, {
-					obraz: `${p.piksele} 0.5x`,
+					obraz: nowaTarcza(p),
 					numer: `${t.planeta} ${p.num} · ${p.lang}`,
 					tytul: p.name,
 					opis: p.desc,
@@ -225,9 +233,12 @@ function zbudujKarty(d) {
 				}),
 			);
 		});
+		const obraz = document.createElement("img");
+		obraz.alt = "";
+		obraz.src = "grafiki/slonce.png";
 		srodekKarty.append(
 			zbudujTresc(j, "slonce", {
-				obraz: "grafiki/slonce.png",
+				obraz,
 				tytul: d.imie,
 				rola: d.rola[j],
 				opis: d.oMnie[j],

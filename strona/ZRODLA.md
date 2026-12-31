@@ -62,7 +62,7 @@ Wszystkie z Wikimedia Commons, pobrane 2026-12-21 jako miniatury do 500 px i prz
 
 ## Grafiki wersji kosmicznej (`kosmos/grafiki/`)
 
-- **24 planety**: te same oryginały i licencje co w tabeli „Planety przy projektach”, zmniejszone do 38–48 px, z nałożonym cieniem i paletą sześciu kolorów (`narzedzia/planety/piksele.mjs`).
+- **24 planety**: te same oryginały i licencje co w tabeli „Planety przy projektach”, zmniejszone do 38–48 px i rozpisane na 96 klatek obrotu wokół osi (druga półkula to lustrzane odbicie pierwszej), z nałożonym cieniem i paletą sześciu kolorów (`narzedzia/planety/piksele.mjs`).
 - **`mglawica-blekitna.png`**: [Orion Nebula - Hubble 2006 mosaic 18000.jpg](https://commons.wikimedia.org/wiki/File:Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg) (Wikimedia Commons), autor: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team, szablon PD-Hubble; miniatura 500 px pobrana 2026-12-31, zmniejszona do 200 × 170 px z nową paletą (`narzedzia/planety/mglawice.mjs`).
 - **`mglawica-rozowa.png`**: [Asteroid Zips By Orion Nebula.jpg](https://commons.wikimedia.org/wiki/File:Asteroid_Zips_By_Orion_Nebula.jpg) (Wikimedia Commons), autor: NASA/JPL-Caltech, szablon PD-USGov-NASA; miniatura 500 px pobrana 2026-12-31, przerobiona tak samo.
 - **`slonce.png`**: [The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg](https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg) (Wikimedia Commons), autor: NASA/SDO (AIA), szablon PD-USGov-NASA; miniatura 500 px pobrana 2026-12-31, zmniejszona do 72 px tym samym skryptem.

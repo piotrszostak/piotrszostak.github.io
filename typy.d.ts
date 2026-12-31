@@ -43,6 +43,8 @@ export interface ProjektWidok {
 	planeta: string;
 	/** Pikselowa grafika planety, adres względem `/kosmos/`. */
 	piksele: string;
+	/** Bok jednej klatki tej grafiki w pikselach rysunku. */
+	bok: number;
 	/** Kolor planety i jej karty w wersji kosmicznej. */
 	kolor: string;
 }

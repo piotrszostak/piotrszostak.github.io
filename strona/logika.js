@@ -142,6 +142,9 @@ export const KOLORY = [
 	"#cdd5f2",
 ];
 
+// Boki pikselowych planet, po kolei; używa ich też narzedzia/planety/piksele.mjs.
+export const BOKI = [48, 44, 48, 38, 44, 42];
+
 /**
  * @param {readonly import("../typy").Projekt[]} projekty
  * @param {Jezyk} jezyk
@@ -158,6 +161,7 @@ export function projektyDoWidoku(projekty, jezyk) {
 		app: p.app ?? null,
 		planeta: `grafiki/planety/${PLANETY[i % PLANETY.length]}.png`,
 		piksele: `grafiki/${PLANETY[i % PLANETY.length]}.png`,
+		bok: BOKI[i % BOKI.length],
 		kolor: KOLORY[i % KOLORY.length],
 	}));
 }
