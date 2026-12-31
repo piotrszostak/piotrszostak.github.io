@@ -13,7 +13,7 @@ Komendy:
 - sprawdź wszystko: `npm run sprawdz` (Biome, typy TypeScriptem, testy)
 - zbuduj: nie trzeba – `strona/` to gotowa strona do wysłania na hosting
 
-Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów; `strona/kosmos/` – wersja kosmiczna); `testy/` – testy logiki (`node:test`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `narzedzia/planety/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
+Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów; `strona/kosmos/` – wersja kosmiczna); `testy/` – testy logiki (`node:test`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `skrypty-planet/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
 
 Zasady tej aplikacji:
 - Strona bez bibliotek i bez połączeń z obcymi serwerami: czcionki, grafiki i komponenty leżą w `strona/`, a nie z CDN ani z Google Fonts.
@@ -34,7 +34,7 @@ Zasady tej aplikacji:
 - Pułapka: `min-height` na elemencie z `container: … / size` zeruje w Chrome `cqb` (orbity kosmosu spłaszczały się w niskim oknie) – najmniejszą wysokość daj rodzicowi, a układ oglądaj też w niskim oknie (1280×640).
 - Pułapka: skrót licencji z API Wikimedia Commons pokazuje tylko jedną licencję – przed użyciem pliku przeczytaj szablony w treści jego strony (zdjęcie „PD-NASA” miało też CC BY za obróbkę).
 - Pułapka: Biome odrzuca link z samą ikoną mimo `aria-label` (`useAnchorContent`) – nazwę daj w środku linku jako tekst z klasą `.ukryty` i `data-t`.
-- Planeta z wyraźnym wzorem nie może mieć tyłu z lustrzanego odbicia, bo w obrocie widać oś symetrii: przed dodaniem projektu uruchom `node narzedzia/planety/piksele.mjs <planeta> --sprawdz`, a przy ostrzeżeniu ustaw jej kąt `tyl` w `narzedzia/planety/lista.mjs` i obejrzyj klatki 24 i 72.
+- Planeta z wyraźnym wzorem nie może mieć tyłu z lustrzanego odbicia, bo w obrocie widać oś symetrii: przed dodaniem projektu uruchom `node skrypty-planet/piksele.mjs <planeta> --sprawdz`, a przy ostrzeżeniu ustaw jej kąt `tyl` w `skrypty-planet/lista.mjs` i obejrzyj klatki 24 i 72.
 - Pułapka: obrazów z `/tmp` nie da się obejrzeć (odczyt poza projektem jest zablokowany) – robocze zrzuty i klatki zapisuj w `_prototyp/` i kasuj po obejrzeniu.
 - Pułapka: gdy mysz stoi, a element pod nią sam odjeżdża (animacja `transform`), Chrome nie odświeża `:hover` – co jest pod myszą, sprawdzaj w JS przez `elementFromPoint` (klasa `.pod-mysza` w `strona/kosmos/kosmos.js`).
 - Pułapka: podgląd nie umie włączyć `prefers-reduced-motion` ani zepsuć danych – oglądaj chwilową kopię strony w `strona/_proba-…/` (zmieniony warunek w CSS albo brak `dane.json`) i usuń ją przed commitem.

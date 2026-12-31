@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PLANETY } from "../narzedzia/planety/lista.mjs";
+import { PLANETY } from "../skrypty-planet/lista.mjs";
 import {
 	bezLustra,
 	miejsce,
@@ -8,7 +8,7 @@ import {
 	obroc,
 	symetria,
 	zLustrem,
-} from "../narzedzia/planety/obrot.mjs";
+} from "../skrypty-planet/obrot.mjs";
 import { PLANETY as KOLEJNOSC } from "../strona/logika.js";
 
 const N = 24;

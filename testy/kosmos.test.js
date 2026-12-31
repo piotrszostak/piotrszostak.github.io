@@ -1254,7 +1254,7 @@ test("wąskie okno: planeta obraca się w tę stronę, w którą suną kamyki je
 	assert.match(ruch, /\n\t\.tarcza \{\s*animation-name: obrot-w-lewo;/);
 	assert.match(css, /@keyframes obrot-w-lewo \{/);
 	// Osie sąsiednich planet są przechylone na zmianę.
-	const { PLANETY: grafiki } = await import("../narzedzia/planety/lista.mjs");
+	const { PLANETY: grafiki } = await import("../skrypty-planet/lista.mjs");
 	PLANETY.forEach((nazwa, i) => {
 		const os = grafiki.find((g) => g.nazwa === nazwa)?.os ?? 0;
 		assert.equal(Math.sign(os), i % 2 === 0 ? 1 : -1, nazwa);

@@ -44,7 +44,7 @@
 	--pole-dol-duze: 102px;
 	--obraz-duzy: 144px;
 	/* Klatki pełnego obrotu planety, jedna pod drugą w pliku; liczbę czyta też
-	   narzedzia/planety/piksele.mjs. */
+	   skrypty-planet/piksele.mjs. */
 	--klatki: 96;
 	/* Przezroczyste wiersze między klatkami, po połowie nad i pod każdą: przy powiększeniu
 	   strony np. 110% na brzegu tarczy byłoby widać sąsiednią klatkę. */
@@ -70,7 +70,7 @@
 	--slonce-duze: 180px;
 	--slonce-najwieksze: 240px;
 	/* Jak daleko poza tarczę sięgają warstwy blasku, w pikselach słońca; te same liczby zna
-	   narzedzia/planety/piksele.mjs. */
+	   skrypty-planet/piksele.mjs. */
 	--zasieg-bliski: 12;
 	--zasieg-daleki: 28;
 	/* Galaktyka i pas planetoid leżą w jednej płaszczyźnie. */

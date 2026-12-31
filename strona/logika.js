@@ -132,7 +132,7 @@ export const PLANETY = [
 	"enceladus",
 ];
 
-// Kolory planet i kart wersji kosmicznej, po kolei; używa ich też narzedzia/planety/piksele.mjs.
+// Kolory planet i kart wersji kosmicznej, po kolei; używa ich też skrypty-planet/piksele.mjs.
 export const KOLORY = [
 	"#46b4f7",
 	"#b07cff",
@@ -142,7 +142,7 @@ export const KOLORY = [
 	"#cdd5f2",
 ];
 
-// Boki pikselowych planet, po kolei; używa ich też narzedzia/planety/piksele.mjs.
+// Boki pikselowych planet, po kolei; używa ich też skrypty-planet/piksele.mjs.
 export const BOKI = [48, 44, 48, 38, 44, 42];
 
 /**

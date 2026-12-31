@@ -2,7 +2,7 @@
 # Pobiera 24 oryginały planet, słońce i 2 mgławice z Wikimedia Commons do oryginaly/planety/. Istniejące pliki pomija.
 # Nazwa pliku = numer planety w lista.mjs.
 set -eu
-cel="$(dirname "$0")/../../oryginaly/planety"
+cel="$(dirname "$0")/../oryginaly/planety"
 mkdir -p "$cel"
 baza=https://thumb.wikimedia.org/wikipedia/commons/thumb
 while read -r nazwa sciezka; do

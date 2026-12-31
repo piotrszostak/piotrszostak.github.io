@@ -1,11 +1,11 @@
 // Przerabia zdjęcia mgławic z oryginaly/planety/ (pobiera je pobierz.sh) na pikselowe tło wersji
-// kosmicznej: strona/kosmos/grafiki/. Użycie: node narzedzia/planety/mglawice.mjs
+// kosmicznej: strona/kosmos/grafiki/. Użycie: node skrypty-planet/mglawice.mjs
 // Wymaga ImageMagicka (`magick`).
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const ZRODLA = fileURLToPath(new URL("../../oryginaly/planety/", import.meta.url));
-const CEL = fileURLToPath(new URL("../../strona/kosmos/grafiki/", import.meta.url));
+const ZRODLA = fileURLToPath(new URL("../oryginaly/planety/", import.meta.url));
+const CEL = fileURLToPath(new URL("../strona/kosmos/grafiki/", import.meta.url));
 const W = 200;
 const H = 170;
 

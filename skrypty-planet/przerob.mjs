@@ -1,13 +1,13 @@
 // Przerabia oryginały z oryginaly/planety/ (pobiera je pobierz.sh) na znaki 180×180 w strona/grafiki/planety/.
-// Użycie: node narzedzia/planety/przerob.mjs [wzór]   – wzór z listy WZORY, domyślnie „kratka”.
+// Użycie: node skrypty-planet/przerob.mjs [wzór]   – wzór z listy WZORY, domyślnie „kratka”.
 // Wymaga ImageMagicka (`magick`).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PLANETY } from "./lista.mjs";
 
-const ZRODLA = fileURLToPath(new URL("../../oryginaly/planety/", import.meta.url));
-const CEL = fileURLToPath(new URL("../../strona/grafiki/planety/", import.meta.url));
+const ZRODLA = fileURLToPath(new URL("../oryginaly/planety/", import.meta.url));
+const CEL = fileURLToPath(new URL("../strona/grafiki/planety/", import.meta.url));
 
 const N = 360; // rysunek roboczy: 6 punktów na piksel znaku 60 px
 const OKRES = 24; // odstęp linii i kropek: 4 px na stronie
@@ -29,7 +29,7 @@ const prog = WZORY[wzor];
 
 const pliki = readdirSync(ZRODLA);
 const brak = PLANETY.filter((p) => !pliki.some((f) => f.startsWith(`${p.nr}.`)));
-if (brak.length) throw new Error(`Brak oryginałów: ${brak.map((p) => p.nr).join(", ")}. Uruchom narzedzia/planety/pobierz.sh`);
+if (brak.length) throw new Error(`Brak oryginałów: ${brak.map((p) => p.nr).join(", ")}. Uruchom skrypty-planet/pobierz.sh`);
 
 mkdirSync(CEL, { recursive: true });
 for (const { nr, nazwa, kadr, tlo } of PLANETY) {

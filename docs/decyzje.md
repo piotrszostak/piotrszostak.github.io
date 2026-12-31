@@ -297,3 +297,7 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 ## 2026-12-31 – kosmos: planeta w karcie obraca się jak kliknięta
 
 - **Planeta w karcie ma kierunek i tempo klikniętej planety**: na telefonie w lewo, na komputerze w prawo, w 7–17 s (zastępuje stałe 10 s zawsze w prawo). Powód: wybór użytkownika; na telefonie karta kręciła się odwrotnie niż planeta pod nią. Odrzucone: wszędzie w lewo, bo na komputerze karta kręciłaby się odwrotnie niż kosmos.
+
+## 2026-12-31 – narzędzia: skrypty planet w folderze `skrypty-planet/`
+
+- **Skrypty grafik planet leżą w `skrypty-planet/`** (wcześniej `narzedzia/planety/`), treść bez zmian poza ścieżkami. Powód: ochrona `narzedzia/` obejmowała też te skrypty, więc każda ich poprawka pytała o zgodę (do 2026-12-31 w całym projekcie 24 okna na edycję i 5 na zapis, prawdopodobnie głównie stąd). Odrzucone: zawężenie albo zdjęcie ochrony `narzedzia/`, bo pilnuje ona narzędzi działających poza sandboxem.

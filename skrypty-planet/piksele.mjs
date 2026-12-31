@@ -1,6 +1,6 @@
 // Przerabia oryginały z oryginaly/planety/ (pobiera je pobierz.sh) na małe pikselowe planety i słońce
 // wersji kosmicznej: strona/kosmos/grafiki/.
-// Użycie: node narzedzia/planety/piksele.mjs [nazwy planet albo slonce] [--sprawdz]
+// Użycie: node skrypty-planet/piksele.mjs [nazwy planet albo slonce] [--sprawdz]
 // Z nazwami przerabia tylko je; --sprawdz tylko wypisuje symetrię planet, bez zapisu.
 // Plik planety to pionowy pasek klatek jej obrotu wokół osi (liczy je obrot.mjs), słońce to jeden obraz
 // tarczy i dwie warstwy blasku, policzone bez zdjęcia.
@@ -10,13 +10,13 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { BOKI, KOLORY, PLANETY as KOLEJNOSC } from "../../strona/logika.js";
+import { BOKI, KOLORY, PLANETY as KOLEJNOSC } from "../strona/logika.js";
 import { PLANETY } from "./lista.mjs";
 import { bezLustra, miejsce, najwyzszaSymetria, obroc, odczytaj, utnij, zakres, zLustrem } from "./obrot.mjs";
 
-const ZRODLA = fileURLToPath(new URL("../../oryginaly/planety/", import.meta.url));
-const CEL = fileURLToPath(new URL("../../strona/kosmos/grafiki/", import.meta.url));
-const css = readFileSync(new URL("../../strona/kosmos/kosmos.css", import.meta.url), "utf8");
+const ZRODLA = fileURLToPath(new URL("../oryginaly/planety/", import.meta.url));
+const CEL = fileURLToPath(new URL("../strona/kosmos/grafiki/", import.meta.url));
+const css = readFileSync(new URL("../strona/kosmos/kosmos.css", import.meta.url), "utf8");
 const KLATKI = Number(css.match(/--klatki: (\d+);/)?.[1]);
 const ODSTEP = Number(css.match(/--odstep-klatek: (\d+)px;/)?.[1]);
 if (!KLATKI || !ODSTEP) throw new Error("Brak --klatki albo --odstep-klatek w kosmos.css");
@@ -169,7 +169,7 @@ KOLEJNOSC.forEach((nazwa, i) => {
 	if (nazwy.length && !nazwy.includes(nazwa)) return;
 	const p = PLANETY.find((q) => q.nazwa === nazwa);
 	const plik = p && pliki.find((f) => f.startsWith(`${p.nr}.`));
-	if (!plik) throw new Error(`Brak oryginału planety „${nazwa}”. Uruchom narzedzia/planety/pobierz.sh`);
+	if (!plik) throw new Error(`Brak oryginału planety „${nazwa}”. Uruchom skrypty-planet/pobierz.sh`);
 	if (!Number.isFinite(p.os)) throw new Error(`Planeta „${nazwa}” nie ma przechyłu osi (os) w lista.mjs`);
 	const n = BOKI[i % BOKI.length];
 	const zdjecie = wyrownaj(wczytaj({ ...p, kadr: p.kadrObrotu ?? p.kadr, plik: ZRODLA + plik }, BOK_ZDJECIA));

@@ -15,7 +15,7 @@ Z jednej przechodzi się do drugiej, a obie pokazują tę samą listę projektó
 - `strona/dane.json` – imię, opis, kontakt i lista projektów; jedna lista dla obu wersji.
 - `strona/kosmos/` – wersja kosmiczna.
 - `testy/` – testy logiki (`node:test`).
-- `oryginaly/planety/` i `narzedzia/planety/` – oryginały grafik planet i skrypty, które przerabiają je na znaki przy projektach.
+- `oryginaly/planety/` i `skrypty-planet/` – oryginały grafik planet i skrypty, które przerabiają je na znaki przy projektach.
 - `docs/decyzje.md` – dziennik decyzji: co wybrano i dlaczego.
 
 ## Uruchomienie u siebie
