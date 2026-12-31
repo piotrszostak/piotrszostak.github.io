@@ -74,9 +74,12 @@
 	--od-srodka: 23cqi;
 	--od-srodka-maks: 200px;
 	/* Czasy planet i rytmu zna też logika.js (TEMPO), bo dobiera do nich wahania. */
-	--czas-planet-1: 75s;
-	--czas-planet-2: 120s;
-	--czas-planet-3: 165s;
+	/* 9 i 7 okrążeń na cykl zamiast ułamka sekundy, żeby każdy skok trwał równo 1/15 s. */
+	--czas-planet-1: 600s;
+	--czas-planet-2: 75s;
+	--czas-planet-3: 600s;
+	--czas-planet-4: 120s;
+	--czas-planet-5: 165s;
 	--czas-rytmu: 60s;
 	--czas-kamykow-1: 100s;
 	--czas-kamykow-2: 170s;
@@ -103,6 +106,18 @@
 }
 
 @property --planety-3 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --planety-4 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --planety-5 {
 	syntax: "<angle>";
 	inherits: true;
 	initial-value: 0deg;
@@ -607,7 +622,7 @@ main {
 		min-height: var(--uklad-min);
 	}
 
-	.scena:has(.uklad[data-orbity="3"]) {
+	.scena:has(.uklad[data-orbity="wspolne"]) {
 		min-height: var(--uklad-min-trzy);
 	}
 }
@@ -625,6 +640,7 @@ main {
 		var(--orbita-y) *
 		(50cqb - (var(--maks-gora) + var(--maks-dol)) / 2)
 	);
+	--przechyl: 0deg;
 	position: absolute;
 	left: 50%;
 	top: calc(50% - (var(--maks-dol) - var(--maks-gora)) / 2);
@@ -674,30 +690,55 @@ main {
 	--odcien: var(--pomarancz);
 }
 
-.elipsa[data-orbita="1"] {
+.elipsa:nth-child(3n + 1 of .elipsa) {
 	--obrot: var(--kamyki-1);
 }
 
-.elipsa[data-orbita="2"] {
+.elipsa:nth-child(3n + 2 of .elipsa) {
 	--obrot: var(--kamyki-2);
+}
+
+.elipsa:nth-child(3n of .elipsa) {
+	--obrot: var(--kamyki-3);
+}
+
+.elipsa[data-orbita="2"] {
 	--odcien: var(--blekit);
 }
 
 .elipsa[data-orbita="3"] {
-	--obrot: var(--kamyki-3);
 	--odcien: var(--roz);
+}
+
+.elipsa[data-orbita="4"] {
+	--odcien: color-mix(in srgb, var(--fiolet) 50%, var(--blekit));
+}
+
+.elipsa[data-orbita="5"] {
+	--odcien: color-mix(in srgb, var(--roz) 50%, var(--pomarancz));
+}
+
+.elipsa[data-orbita="6"] {
+	--odcien: color-mix(in srgb, var(--blekit) 50%, var(--zielony));
+}
+
+.elipsa[data-orbita="7"] {
+	--odcien: color-mix(in srgb, var(--fiolet) 50%, var(--roz));
+}
+
+.elipsa[data-orbita="8"] {
+	--odcien: color-mix(in srgb, var(--blekit) 50%, var(--linia));
 }
 
 .luk {
 	display: none;
 }
 
-/* Pierwszy w #orbity jest pas, a za nim elipsy, więc który łuk zaczyna, zależy od ich liczby. */
-.luk:nth-child(3n + 1) {
+.luk:nth-child(3n + 1 of .luk) {
 	--odcien: var(--blekit);
 }
 
-.luk:nth-child(3n + 2) {
+.luk:nth-child(3n + 2 of .luk) {
 	--odcien: var(--roz);
 }
 
@@ -757,13 +798,13 @@ main {
 
 /* Przy trzech orbitach (od 9 projektów) na większe słońce i planety nie ma miejsca. */
 @container uklad (min-width: 1000px) and (min-height: 630px) {
-	.uklad:not([data-orbity="3"]) .slonce {
+	.uklad:not([data-orbity="wspolne"]) .slonce {
 		--slonce: var(--slonce-duze);
 	}
 }
 
 @container uklad (min-width: 1200px) and (min-height: 860px) {
-	.uklad:not([data-orbity="3"]) .slonce {
+	.uklad:not([data-orbity="wspolne"]) .slonce {
 		--slonce: var(--slonce-najwieksze);
 	}
 }
@@ -776,26 +817,50 @@ main {
 
 .miejsce {
 	--alfa: calc(var(--obieg) + var(--kat) + var(--wahanie, 0deg));
-	--tx: round(cos(var(--alfa)) * var(--rx), 1px);
+	/* Miejsce na elipsie przed przechyleniem. */
+	--ex: calc(cos(var(--alfa)) * var(--rx));
+	--ey: calc(sin(var(--alfa)) * var(--ry));
+	/* Całe piksele, bo między nimi pikselowa grafika by się zniekształcała. */
+	--tx: round(
+		var(--ex) *
+		cos(var(--przechyl)) -
+		var(--ey) *
+		sin(var(--przechyl)),
+		1px
+	);
+	--ty: round(
+		var(--ex) *
+		sin(var(--przechyl)) +
+		var(--ey) *
+		cos(var(--przechyl)),
+		1px
+	);
 	--skala: 1;
 	width: var(--pole-szer);
 	height: calc(var(--pole-gora) + var(--pole-dol));
 	margin-inline-start: calc(var(--pole-szer) / -2);
 	margin-block-start: calc(var(--pole-gora) * -1);
-	/* Całe piksele, bo między nimi pikselowa grafika by się zniekształcała. */
-	transform: translate(var(--tx), round(sin(var(--alfa)) * var(--ry), 1px));
+	transform: translate(var(--tx), var(--ty));
 }
 
-.miejsce[data-orbita="1"] {
+.miejsce[data-tempo="1"] {
 	--obieg: var(--planety-1);
 }
 
-.miejsce[data-orbita="2"] {
+.miejsce[data-tempo="2"] {
 	--obieg: var(--planety-2);
 }
 
-.miejsce[data-orbita="3"] {
+.miejsce[data-tempo="3"] {
 	--obieg: var(--planety-3);
+}
+
+.miejsce[data-tempo="4"] {
+	--obieg: var(--planety-4);
+}
+
+.miejsce[data-tempo="5"] {
+	--obieg: var(--planety-5);
 }
 
 .planeta {
@@ -831,13 +896,13 @@ main {
 }
 
 @container uklad (min-width: 1200px) and (min-height: 730px) {
-	.uklad:not([data-orbity="3"]) :is(.orbita, .slonce, .miejsce) {
+	.uklad:not([data-orbity="wspolne"]) :is(.orbita, .slonce, .miejsce) {
 		--maks-szer: var(--pole-szer-duze);
 		--maks-gora: var(--pole-gora-duze);
 		--maks-dol: var(--pole-dol-duze);
 	}
 
-	.uklad:not([data-orbity="3"]) .miejsce:nth-child(odd) {
+	.uklad:not([data-orbity="wspolne"]) .miejsce:nth-child(odd) {
 		--pole-szer: var(--pole-szer-duze);
 		--pole-gora: var(--pole-gora-duze);
 		--pole-dol: var(--pole-dol-duze);
@@ -1244,9 +1309,10 @@ html:has(.karta[open]) body {
 		isolation: isolate;
 	}
 
-	/* Im niżej na ekranie, tym bliżej, więc na wierzchu. */
+	/* Im niżej na ekranie, tym bliżej, więc na wierzchu. tan(atan2()) dzieli długości,
+	   bo dzielenia px przez px w calc() nie ma w każdej przeglądarce. */
 	.miejsce {
-		z-index: round(500 + 400 * sin(var(--alfa)) * var(--orbita-y), 1);
+		z-index: round(500 + 400 * tan(atan2(var(--ty), 50cqb)), 1);
 	}
 
 	.planeta .tarcza {
@@ -1314,7 +1380,17 @@ html:has(.karta[open]) body {
 	.uklad:has([data-orbita="2"] .planeta:is(:focus-visible, .wskazane))
 		.elipsa[data-orbita="2"],
 	.uklad:has([data-orbita="3"] .planeta:is(:focus-visible, .wskazane))
-		.elipsa[data-orbita="3"] {
+		.elipsa[data-orbita="3"],
+	.uklad:has([data-orbita="4"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="4"],
+	.uklad:has([data-orbita="5"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="5"],
+	.uklad:has([data-orbita="6"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="6"],
+	.uklad:has([data-orbita="7"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="7"],
+	.uklad:has([data-orbita="8"] .planeta:is(:focus-visible, .wskazane))
+		.elipsa[data-orbita="8"] {
 		--blask: 100%;
 	}
 
@@ -1348,7 +1424,12 @@ html:has(.karta[open]) body {
 
 	.uklad:has([data-orbita="1"] .planeta:hover) .elipsa[data-orbita="1"],
 	.uklad:has([data-orbita="2"] .planeta:hover) .elipsa[data-orbita="2"],
-	.uklad:has([data-orbita="3"] .planeta:hover) .elipsa[data-orbita="3"] {
+	.uklad:has([data-orbita="3"] .planeta:hover) .elipsa[data-orbita="3"],
+	.uklad:has([data-orbita="4"] .planeta:hover) .elipsa[data-orbita="4"],
+	.uklad:has([data-orbita="5"] .planeta:hover) .elipsa[data-orbita="5"],
+	.uklad:has([data-orbita="6"] .planeta:hover) .elipsa[data-orbita="6"],
+	.uklad:has([data-orbita="7"] .planeta:hover) .elipsa[data-orbita="7"],
+	.uklad:has([data-orbita="8"] .planeta:hover) .elipsa[data-orbita="8"] {
 		--blask: 100%;
 	}
 
@@ -1447,9 +1528,11 @@ html:has(.karta[open]) body {
 	/* Wszędzie 15 skoków na sekundę: sekundy razy 15. */
 	.uklad {
 		animation:
-			planety-1 var(--czas-planet-1) steps(1125) infinite,
-			planety-2 var(--czas-planet-2) steps(1800) infinite,
-			planety-3 var(--czas-planet-3) steps(2475) infinite,
+			planety-1 var(--czas-planet-1) steps(9000) infinite,
+			planety-2 var(--czas-planet-2) steps(1125) infinite,
+			planety-3 var(--czas-planet-3) steps(9000) infinite,
+			planety-4 var(--czas-planet-4) steps(1800) infinite,
+			planety-5 var(--czas-planet-5) steps(2475) infinite,
 			rytm var(--czas-rytmu) steps(900) infinite,
 			kamyki-1 var(--czas-kamykow-1) steps(1500) infinite,
 			kamyki-2 var(--czas-kamykow-2) steps(2550) infinite,
@@ -1479,7 +1562,7 @@ html:has(.karta[open]) body {
 
 @keyframes planety-1 {
 	to {
-		--planety-1: 360deg;
+		--planety-1: 9turn;
 	}
 }
 
@@ -1491,7 +1574,19 @@ html:has(.karta[open]) body {
 
 @keyframes planety-3 {
 	to {
-		--planety-3: 360deg;
+		--planety-3: 7turn;
+	}
+}
+
+@keyframes planety-4 {
+	to {
+		--planety-4: 360deg;
+	}
+}
+
+@keyframes planety-5 {
+	to {
+		--planety-5: 360deg;
 	}
 }
 

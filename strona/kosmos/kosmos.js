@@ -3,9 +3,10 @@
 
 import {
 	inicjaly,
-	ORBITY,
+	orbityUkladu,
 	projektyDoWidoku,
 	rozklad,
+	WSPOLNE_ORBITY,
 	wybierzJezyk,
 } from "../logika.js";
 import { TEKSTY } from "../teksty.js";
@@ -67,11 +68,12 @@ function wskaz(el, opcje) {
 
 /**
  * @param {HTMLElement} el
- * @param {{ x: number, y: number }} orbita
+ * @param {import("../logika.js").Orbita} orbita
  */
 function ustawOrbite(el, orbita) {
 	el.style.setProperty("--orbita-x", String(orbita.x));
 	el.style.setProperty("--orbita-y", String(orbita.y));
+	el.style.setProperty("--przechyl", `${orbita.przechyl}deg`);
 }
 
 /** Bez ramki i tła: CSS liczy z niej tylko miejsce orbity. @param {string} klasa */
@@ -131,17 +133,16 @@ function ukryjZaslonieteNazwy() {
 function zbudujUklad(d) {
 	slonce.disabled = d.imie.trim() === "";
 	const miejsca = rozklad(d.projekty.length);
-	const ile = Math.max(0, ...miejsca.map((m) => m.orbita));
-	uklad.dataset.orbity = String(ile);
-	const promienie = ile > 0 ? ORBITY[ile - 1] : [];
+	const orbityPlanet = orbityUkladu(d.projekty.length);
+	uklad.dataset.orbity = orbityPlanet === WSPOLNE_ORBITY ? "wspolne" : "wlasne";
 	uklad.style.setProperty("--ile", String(d.projekty.length));
 	// Dwa zestawy orbit, CSS pokazuje jeden: elipsy w szerokim oknie, łuk każdej planety w wąskim.
 	const linie = [
 		nowaLinia("pas"),
-		...promienie.map((promien, i) => {
+		...orbityPlanet.map((orbita, i) => {
 			const linia = nowaLinia("elipsa");
 			linia.dataset.orbita = String(i + 1);
-			ustawOrbite(linia, promien);
+			ustawOrbite(linia, orbita);
 			return linia;
 		}),
 		...miejsca.map((_, i) => {
@@ -161,8 +162,9 @@ function zbudujUklad(d) {
 			const w = (/** @type {string} */ s) =>
 				/** @type {HTMLElement} */ (kopia.querySelector(s));
 			const miejsce = w(".miejsce");
-			ustawOrbite(miejsce, promienie[miejsca[i].orbita - 1]);
+			ustawOrbite(miejsce, orbityPlanet[miejsca[i].orbita - 1]);
 			miejsce.dataset.orbita = String(miejsca[i].orbita);
+			miejsce.dataset.tempo = String(miejsca[i].tempo);
 			miejsce.style.setProperty("--c", p.kolor);
 			miejsce.style.setProperty("--i", String(i));
 			const { kat, k, faza, amplituda } = miejsca[i];

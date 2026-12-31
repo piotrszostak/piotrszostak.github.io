@@ -8,17 +8,22 @@ import {
 	miejsceKamyka,
 	obwodElipsy,
 	PAS,
+	ROZRZUT_WLASNYCH,
 	rozrzutKamykow,
-	WYGLAD_ORBIT,
+	WYGLAD_WLASNYCH,
+	WYGLAD_WSPOLNYCH,
 } from "../logika.js";
 
 // W kolejności KAMYK.boki.
 const KOLORY_KAMYKOW = ["--kamyk-maly", "--kamyk-sredni", "--kamyk-duzy"];
 
+/** @param {string} stopnie z CSS, np. "-3deg" */
+const naRadiany = (stopnie) => (Number.parseFloat(stopnie) * Math.PI) / 180;
+
 /**
  * Rysuje kamyki na orbitach i sam odświeża je przy krążeniu i zmianie rozmiaru.
  * @param {HTMLElement} uklad z animacjami krążenia
- * @param {HTMLElement[]} linie niewidoczne elementy, z których CSS daje środek, osie, kolory i kąt orbit
+ * @param {HTMLElement[]} linie niewidoczne elementy, z których CSS daje środek, osie, przechylenie, kolory i kąt orbit
  * @param {HTMLCanvasElement} plotno
  * @returns {() => void} przerysowanie w następnej klatce, po zmianie wyróżnienia
  */
@@ -38,8 +43,10 @@ export function pokazKamyki(uklad, linie, plotno) {
 		// CSS ukrywa orbity z drugiego układu (szerokiego albo wąskiego).
 		const widoczne = linie
 			.filter((el) => el.offsetWidth > 0)
-			.map((el) => ({
-				styl: getComputedStyle(el),
+			.map((el) => ({ el, styl: getComputedStyle(el) }))
+			.map(({ el, styl }) => ({
+				styl,
+				przechyl: naRadiany(styl.getPropertyValue("--przechyl")),
 				planetoidy: el.classList.contains("pas"),
 				luk: el.classList.contains("luk"),
 				x: el.offsetLeft,
@@ -48,7 +55,7 @@ export function pokazKamyki(uklad, linie, plotno) {
 				ry: el.offsetHeight / 2,
 			}));
 		const orbity = widoczne.filter((o) => !o.planetoidy);
-		const rozrzut = rozrzutKamykow(orbity);
+		const wlasne = uklad.dataset.orbity === "wlasne";
 		return widoczne.map((o, i) => {
 			if (o.planetoidy)
 				return {
@@ -57,8 +64,14 @@ export function pokazKamyki(uklad, linie, plotno) {
 					dy: PAS.rozrzut * o.ry,
 					kamyki: kamykiOrbity(PAS.ile, 0, PAS),
 				};
-			const wyglady = o.luk ? LUKI : WYGLAD_ORBIT;
+			const wyglady = o.luk
+				? LUKI
+				: wlasne
+					? WYGLAD_WLASNYCH
+					: WYGLAD_WSPOLNYCH;
 			const wyglad = wyglady[orbity.indexOf(o) % wyglady.length];
+			const rozrzut =
+				wlasne && !o.luk ? ROZRZUT_WLASNYCH : rozrzutKamykow(orbity);
 			const ile = Math.round(obwodElipsy(o.rx, o.ry) / wyglad.coIle);
 			return {
 				...o,
@@ -90,7 +103,7 @@ export function pokazKamyki(uklad, linie, plotno) {
 				Math.round(bok * gestosc),
 			);
 		for (const pas of pasy) {
-			const obrot = (Number.parseFloat(katPasa(pas)) * Math.PI) / 180;
+			const obrot = naRadiany(katPasa(pas));
 			const kolory = KOLORY_KAMYKOW.map((k) => pas.styl.getPropertyValue(k));
 			const cien = pas.styl.getPropertyValue("--kamyk-cien");
 			for (const kamyk of pas.kamyki) {

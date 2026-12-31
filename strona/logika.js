@@ -166,37 +166,130 @@ export function projektyDoWidoku(projekty, jezyk) {
 	}));
 }
 
-// Promienie orbit od wewnętrznej, jako część największych, jakie mieszczą się w układzie;
-// pierwsza lista dla jednej orbity, druga dla dwóch, trzecia dla trzech.
-export const ORBITY = [
-	[{ x: 0.85, y: 0.95 }],
+/**
+ * Promienie jako część największych, jakie mieszczą się w układzie, i przechylenie w stopniach
+ * zgodnie z zegarem.
+ * @typedef {{ x: number, y: number, przechyl: number }} Orbita
+ */
+
+/** Do 8 projektów każda planeta ma swoją, w kolejności projektów. @type {Orbita[]} */
+export const WLASNE_ORBITY = [
+	{ x: 1, y: 0.93, przechyl: -3 },
+	{ x: 0.72, y: 0.95, przechyl: 5 },
+	{ x: 0.88, y: 0.96, przechyl: 4 },
+	{ x: 0.8, y: 0.93, przechyl: -6 },
+	{ x: 0.95, y: 0.91, przechyl: 3.5 },
+	{ x: 0.69, y: 0.95, przechyl: -2 },
+	{ x: 0.98, y: 0.97, przechyl: 1.5 },
+	{ x: 0.76, y: 0.92, przechyl: 2.5 },
+];
+
+/** Od 9 projektów trzy dla wszystkich planet, od wewnętrznej. @type {Orbita[]} */
+export const WSPOLNE_ORBITY = [
+	{ x: 0.7, y: 0.71, przechyl: 0 },
+	{ x: 0.94, y: 0.96, przechyl: 0 },
+	{ x: 1, y: 1, przechyl: 0 },
+];
+
+/** @param {number} n */
+export function orbityUkladu(n) {
+	return n <= WLASNE_ORBITY.length ? WLASNE_ORBITY.slice(0, n) : WSPOLNE_ORBITY;
+}
+
+// Czasy w sekundach, te same co w kosmos.css: okrążenie w kolejnych tempach i rytm wahań.
+export const TEMPO = { planety: [600 / 9, 75, 600 / 7, 120, 165], rytm: 60 };
+
+// Tempo planet na kolejnych wspólnych orbitach.
+const TEMPO_WSPOLNYCH = [2, 4, 5];
+
+/**
+ * Tempo i kąt startu planet na własnych orbitach, osobno dla 1–8 projektów. Znalezione
+ * losowym szukaniem tak, żeby planety mijały się pojedynczo; po zmianie orbit albo wahań
+ * trzeba szukać od nowa (pilnuje tego test mijania).
+ * @type {[tempo: number, kat: number][][]}
+ */
+const STARTY = [
+	[[4, -90]],
 	[
-		{ x: 0.78, y: 0.9 },
-		{ x: 1, y: 1 },
+		[4, -90],
+		[3, 85],
 	],
 	[
-		{ x: 0.7, y: 0.71 },
-		{ x: 0.94, y: 0.96 },
-		{ x: 1, y: 1 },
+		[4, -90],
+		[1, 2],
+		[3, 164],
+	],
+	[
+		[4, -93],
+		[1, 139],
+		[3, -127],
+		[3, -44],
+	],
+	[
+		[4, -85],
+		[1, -126],
+		[3, 24],
+		[3, 107],
+		[4, 71],
+	],
+	[
+		[4, -115],
+		[1, -174],
+		[3, -96],
+		[3, 0],
+		[4, 40],
+		[1, 55],
+	],
+	[
+		[4, -108],
+		[3, 128],
+		[3, 2],
+		[3, -77],
+		[4, 45],
+		[1, -166],
+		[4, 150],
+	],
+	[
+		[4, -51],
+		[3, -148],
+		[3, 64],
+		[1, 92],
+		[3, -13],
+		[3, 141],
+		[4, 151],
+		[3, -75],
 	],
 ];
 
-// Czasy krążenia w sekundach, te same co w kosmos.css: obieg na kolejnych orbitach i rytm wahań.
-export const TEMPO = { planety: [75, 120, 165], rytm: 60 };
-
-const WAHANIE_MAKS = 12;
+const WAHANIE_MAKS = { wlasne: 6, wspolne: 12 };
 // Największa zmiana prędkości planety jako część średniej jej orbity.
 const ZMIANA_PREDKOSCI = 0.44;
 
 /**
- * Numer orbity każdego projektu.
- * @param {number} n
+ * Własny rytm wahań planety.
+ * @param {number} i
+ * @param {number} k
+ * @param {number} tempo
+ * @param {number} maks
+ */
+function wahanie(i, k, tempo, maks) {
+	// Pochodna sinusa: szybszy rytm musi mieć mniejszą amplitudę.
+	const dozwolone =
+		(ZMIANA_PREDKOSCI * 360 * TEMPO.rytm) /
+		(2 * Math.PI * k * TEMPO.planety[tempo - 1]);
+	return {
+		k,
+		faza: (137.5 * i) % 360,
+		amplituda: Math.min(maks, dozwolone),
+	};
+}
+
+/**
+ * Numer wspólnej orbity każdego projektu.
+ * @param {number} n co najmniej 9
  * @returns {number[]}
  */
 function orbityProjektow(n) {
-	if (n <= 3) return Array(n).fill(1);
-	// Co druga planeta jest duża (CSS), więc duże trafiają na zewnątrz.
-	if (n <= 8) return Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 2 : 1));
 	const srodkowa = Math.floor(n / 3);
 	const orbity = Array(n).fill(0);
 	let wolne = orbity.map((_, i) => i);
@@ -209,30 +302,31 @@ function orbityProjektow(n) {
 }
 
 /**
- * Miejsca planet: na każdej orbicie kąty równo dookoła, w kolejności projektów; zewnętrzna
- * od góry, pozostałe przesunięte. Do tego własny rytm wahań każdej planety.
+ * Miejsca planet. Na wspólnych orbitach kąty równo dookoła, w kolejności projektów;
+ * zewnętrzna od góry, pozostałe przesunięte o pół kroku.
  * @param {number} n
  * @returns {import("../typy").Miejsce[]}
  */
 export function rozklad(n) {
+	if (n === 0) return [];
+	if (n <= WLASNE_ORBITY.length)
+		return STARTY[n - 1].map(([tempo, kat], i) => ({
+			orbita: i + 1,
+			tempo,
+			kat,
+			...wahanie(i, 1 + (i % 3), tempo, WAHANIE_MAKS.wlasne),
+		}));
 	const orbity = orbityProjektow(n);
-	const ostatnia = Math.max(0, ...orbity);
-	// Część kroku. Przy 7 projektach połowa stawiałaby stojące planety dwóch orbit na sobie.
-	const przesuniecie = n === 7 ? 1 / 3 : 0.5;
 	return orbity.map((orbita, i) => {
 		const krok = 360 / orbity.filter((o) => o === orbita).length;
 		const j = orbity.slice(0, i).filter((o) => o === orbita).length;
-		const k = j + 1;
-		// Pochodna sinusa: szybszy rytm musi mieć mniejszą amplitudę.
-		const dozwolone =
-			(ZMIANA_PREDKOSCI * 360 * TEMPO.rytm) /
-			(2 * Math.PI * k * TEMPO.planety[orbita - 1]);
+		const przesuniecie = orbita === WSPOLNE_ORBITY.length ? 0 : 0.5;
+		const tempo = TEMPO_WSPOLNYCH[orbita - 1];
 		return {
 			orbita,
-			kat: -90 + (j + (orbita === ostatnia ? 0 : przesuniecie)) * krok,
-			k,
-			faza: (137.5 * i) % 360,
-			amplituda: Math.min(WAHANIE_MAKS, dozwolone),
+			tempo,
+			kat: -90 + (j + przesuniecie) * krok,
+			...wahanie(i, j + 1, tempo, WAHANIE_MAKS.wspolne),
 		};
 	});
 }
@@ -257,8 +351,23 @@ export function rozklad(n) {
 // Boki kwadratów w px, od najmniejszego; cień ma tylko największy.
 export const KAMYK = { boki: [3, 4, 6], cien: 2 };
 
-/** Orbity od wewnętrznej; kolory są w kosmos.css. @type {Wyglad[]} */
-export const WYGLAD_ORBIT = [
+/** Własne orbity; kolory są w kosmos.css. @type {Wyglad[]} */
+export const WYGLAD_WLASNYCH = [
+	{ coIle: 18, srednie: 0.35, duze: 0.2, rozrzut: 1 },
+	{ coIle: 14, srednie: 0.2, duze: 0.04, rozrzut: 0.7 },
+	{ coIle: 22, srednie: 0.45, duze: 0.12, rozrzut: 0.85 },
+	{ coIle: 16, srednie: 0.28, duze: 0.08, rozrzut: 0.95 },
+	{ coIle: 25, srednie: 0.4, duze: 0.26, rozrzut: 0.75 },
+	{ coIle: 15, srednie: 0.33, duze: 0.02, rozrzut: 0.9 },
+	{ coIle: 27, srednie: 0.5, duze: 0.16, rozrzut: 0.8 },
+	{ coIle: 20, srednie: 0.24, duze: 0.14, rozrzut: 0.67 },
+];
+
+// Własne orbity i tak się przecinają, więc ich pasy nie muszą się omijać.
+export const ROZRZUT_WLASNYCH = 21;
+
+/** Wspólne orbity od wewnętrznej. @type {Wyglad[]} */
+export const WYGLAD_WSPOLNYCH = [
 	{ coIle: 9, srednie: 0.2, duze: 0.03, rozrzut: 0.7 },
 	{ coIle: 17, srednie: 0.4, duze: 0.28, rozrzut: 1 },
 	{ coIle: 30, srednie: 0.45, duze: 0.15, rozrzut: 0.5 },
@@ -296,13 +405,20 @@ export function kamykiOrbity(ile, ziarno, { srednie, duze }) {
 /**
  * Miejsce względem środka orbity, w całych px.
  * @param {Kamyk} kamyk
- * @param {Osie & { dx: number, dy: number }} orbita `dx`, `dy` – największy odchył w px
+ * @param {Osie & { dx: number, dy: number, przechyl: number }} orbita `dx`, `dy` – największy
+ *   odchył w px, `przechyl` w radianach
  * @param {number} obrot w radianach
  */
-export function miejsceKamyka({ kat, odchyl }, { rx, ry, dx, dy }, obrot) {
+export function miejsceKamyka(
+	{ kat, odchyl },
+	{ rx, ry, dx, dy, przechyl },
+	obrot,
+) {
+	const x = Math.cos(kat + obrot) * (rx + odchyl * dx);
+	const y = Math.sin(kat + obrot) * (ry + odchyl * dy);
 	return {
-		x: Math.round(Math.cos(kat + obrot) * (rx + odchyl * dx)),
-		y: Math.round(Math.sin(kat + obrot) * (ry + odchyl * dy)),
+		x: Math.round(x * Math.cos(przechyl) - y * Math.sin(przechyl)),
+		y: Math.round(x * Math.sin(przechyl) + y * Math.cos(przechyl)),
 	};
 }
 
