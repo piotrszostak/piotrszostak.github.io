@@ -21,6 +21,10 @@ const uklad = element("#uklad", HTMLElement);
 const orbity = element("#orbity", HTMLElement);
 const slonce = element("#slonce", HTMLButtonElement);
 const planety = element("#planety", HTMLElement);
+const warstwyTla = [
+	element("#tlo", HTMLElement),
+	element("#gwiazdy", HTMLElement),
+];
 const podpowiedz = element("#podpowiedz", HTMLElement);
 const szablon = element("#szablon-planety", HTMLTemplateElement);
 const karta = element("#karta", HTMLDialogElement);
@@ -334,6 +338,29 @@ karta.addEventListener("click", (e) => {
 	if (e.target === karta && wcisnieteNaTle && puszczoneNaTle) karta.close();
 });
 karta.addEventListener("close", () => powrot?.focus());
+
+// Położenie myszy od -1 do 1 od środka okna; przesunięcie warstw tła liczy CSS.
+let myszX = 0;
+let myszY = 0;
+let klatkaCzeka = false;
+window.addEventListener(
+	"pointermove",
+	(e) => {
+		if (e.pointerType !== "mouse" || karta.open) return;
+		myszX = (2 * e.clientX) / window.innerWidth - 1;
+		myszY = (2 * e.clientY) / window.innerHeight - 1;
+		if (klatkaCzeka) return;
+		klatkaCzeka = true;
+		requestAnimationFrame(() => {
+			klatkaCzeka = false;
+			for (const warstwa of warstwyTla) {
+				warstwa.style.setProperty("--mysz-x", myszX.toFixed(3));
+				warstwa.style.setProperty("--mysz-y", myszY.toFixed(3));
+			}
+		});
+	},
+	{ passive: true },
+);
 
 pokaz();
 

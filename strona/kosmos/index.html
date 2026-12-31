@@ -14,9 +14,11 @@
 		<script type="module" src="kosmos.js"></script>
 	</head>
 	<body>
-		<div class="tlo" aria-hidden="true">
+		<div class="tlo" id="tlo" aria-hidden="true">
+			<div class="drobne"></div>
 			<div class="mglawica blekitna"></div>
 			<div class="mglawica rozowa"></div>
+			<div class="kometa"></div>
 		</div>
 		<header class="pasek">
 			<button
@@ -43,7 +45,7 @@
 			<h1 class="ukryty" id="naglowek">Portfolio</h1>
 			<div class="scena">
 				<!-- Tylko w rogach, poza największą orbitą, żeby nie wchodziły na planety. -->
-				<div class="gwiazdy" aria-hidden="true">
+				<div class="gwiazdy" id="gwiazdy" aria-hidden="true">
 					<span
 						class="tw s-big a-soft"
 						style="--s: var(--fiolet); left: 3%; top: 6%; --czas: 8s;"
@@ -62,7 +64,7 @@
 					></span>
 					<span
 						class="tw s-x a-pulse tylko-szeroko"
-						style="--s: var(--pomarancz); left: 84%; top: 4%; --start: -1s;"
+						style="--s: var(--pomarancz); left: 84%; top: 6%; --start: -1s;"
 					></span>
 					<span
 						class="tw s-8 a-soft tylko-szeroko"
@@ -86,7 +88,7 @@
 					></span>
 					<span
 						class="tw s-plus a-pulse tylko-szeroko"
-						style="--s: var(--roz); left: 17%; top: 95%; --start: -3s;"
+						style="--s: var(--roz); left: 17%; top: 94%; --start: -3s;"
 					></span>
 					<span
 						class="tw s-big a-soft"

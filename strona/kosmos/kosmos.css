@@ -59,6 +59,9 @@
 	--od-srodka: 23cqi;
 	--od-srodka-maks: 200px;
 	--czas-obiegu: 90s;
+	--czas-komety: 20s;
+	--czas-poswiaty: 4s;
+	--czas-glebi: 0.4s;
 }
 
 @property --obrot {
@@ -71,20 +74,28 @@
 	box-sizing: border-box;
 }
 
-/* Gwiazdy tła: każda warstwa to jeden kwadratowy piksel w rogu kafla. Boki kafli są różne,
-   więc powtórzeń nie widać. */
 body {
+	margin: 0;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--niebo);
+	color: var(--tekst);
+	font-family: var(--f-tekst);
+	font-size: 18px;
+	line-height: 1.5;
+}
+
+/* Gwiazdy tła: każda warstwa to jeden kwadratowy piksel w rogu kafla. Boki kafli są różne,
+   więc powtórzeń nie widać. W szerokim oknie są osobną warstwą, która rusza się za myszą. */
+body,
+.drobne {
 	--g1: conic-gradient(at 2px 2px, transparent 270deg, var(--tekst) 0);
 	--g2: conic-gradient(at 2px 2px, transparent 270deg, var(--przygaszony) 0);
 	--g3: conic-gradient(at 2px 2px, transparent 270deg, var(--linia) 0);
 	--g4: conic-gradient(at 3px 3px, transparent 270deg, var(--blekit) 0);
 	--g5: conic-gradient(at 4px 4px, transparent 270deg, var(--linia) 0);
 	--g6: conic-gradient(at 3px 3px, transparent 270deg, var(--roz) 0);
-	margin: 0;
-	min-height: 100dvh;
-	display: flex;
-	flex-direction: column;
-	background-color: var(--niebo);
 	background-image:
 		var(--g1), var(--g1), var(--g2), var(--g2), var(--g3), var(--g3), var(--g4),
 		var(--g5), var(--g6);
@@ -108,10 +119,12 @@ body {
 		330px 95px,
 		180px 250px,
 		610px 420px;
-	color: var(--tekst);
-	font-family: var(--f-tekst);
-	font-size: 18px;
-	line-height: 1.5;
+}
+
+@media (width >= 860px) {
+	body {
+		background-image: none;
+	}
 }
 
 button {
@@ -203,7 +216,7 @@ button:not(:disabled) {
 	outline-offset: 8px;
 }
 
-/* Mgławice za wszystkim, tylko w szerokim oknie. */
+/* Drobne gwiazdy, mgławice i kometa za wszystkim, tylko w szerokim oknie. */
 .tlo {
 	display: none;
 }
@@ -219,7 +232,15 @@ button:not(:disabled) {
 	}
 }
 
+/* Wystaje poza okno dalej, niż przesuwa ją mysz. */
+.drobne {
+	--glebia: 6px;
+	position: absolute;
+	inset: calc(-1 * var(--o8));
+}
+
 .mglawica {
+	--glebia: 14px;
 	--piksel: round(clamp(3px, 0.28vw, 5px), 1px);
 	position: absolute;
 	width: calc(200 * var(--piksel));
@@ -240,6 +261,56 @@ button:not(:disabled) {
 	bottom: 0;
 	translate: 14% 16%;
 	background-image: url("grafiki/mglawica-rozowa.png");
+}
+
+/* Rysowana jak gwiazdki .tw: siatka 4 px, kwadraty z cienia. Ogon schodzi 2 w bok na 1 w dół
+   i pod tym samym kątem kometa leci. Stoi poza oknem, z lewej. */
+.kometa {
+	--w1: color-mix(in srgb, var(--blekit) 85%, transparent);
+	--w2: color-mix(in srgb, var(--blekit) 60%, transparent);
+	--w3: color-mix(in srgb, var(--blekit) 40%, transparent);
+	--w4: color-mix(in srgb, var(--blekit) 25%, transparent);
+	--w5: color-mix(in srgb, var(--blekit) 14%, transparent);
+	position: absolute;
+	left: 0;
+	top: 50%;
+	display: none;
+	width: 4px;
+	height: 4px;
+	background: var(--bialy);
+	box-shadow:
+		-4px 0 0 var(--bialy),
+		0 -4px 0 var(--bialy),
+		-4px -4px 0 var(--bialy),
+		-8px 0 0 var(--w1),
+		-8px -4px 0 var(--w1),
+		-12px -4px 0 var(--w1),
+		-4px -8px 0 var(--w1),
+		-8px -8px 0 var(--w1),
+		-12px -8px 0 var(--w1),
+		-16px -8px 0 var(--w2),
+		-20px -8px 0 var(--w2),
+		-16px -12px 0 var(--w2),
+		-20px -12px 0 var(--w2),
+		-24px -12px 0 var(--w3),
+		-28px -12px 0 var(--w3),
+		-32px -16px 0 var(--w3),
+		-36px -16px 0 var(--w3),
+		-40px -20px 0 var(--w4),
+		-44px -20px 0 var(--w4),
+		-52px -24px 0 var(--w4),
+		-60px -28px 0 var(--w4),
+		-68px -32px 0 var(--w5),
+		-80px -40px 0 var(--w5),
+		-96px -48px 0 var(--w5);
+	transform: translate(-120px, calc(-25vw - 60px));
+}
+
+@keyframes kometa {
+	12.5%,
+	100% {
+		transform: translate(calc(100vw + 120px), calc(25vw + 60px));
+	}
 }
 
 /* Układ planet */
@@ -701,7 +772,9 @@ html:has(.karta[open]) body {
 	pointer-events: none;
 }
 
+/* Przesuwa się każda gwiazdka, a nie .gwiazdy: ta warstwa ucina je przed paskiem i brzegiem okna. */
 .tw {
+	--glebia: 24px;
 	--h: color-mix(in srgb, var(--s) 55%, transparent);
 	--g: color-mix(in srgb, var(--s) 25%, transparent);
 	position: absolute;
@@ -914,6 +987,49 @@ html:has(.karta[open]) body {
 	.planeta img,
 	.nazwa {
 		transition: transform var(--czas-karty) steps(2);
+	}
+}
+
+/* Szerokie okno: tło rusza się za myszą (położenie od -1 do 1 ustawia kosmos.js), poświata
+   słońca pulsuje, a co 20 s przez 2,5 s leci kometa. */
+@media (width >= 860px) and (prefers-reduced-motion: no-preference) {
+	.drobne,
+	.mglawica {
+		transform: translate(var(--glebia-x), var(--glebia-y));
+		transition: transform var(--czas-glebi) ease-out;
+	}
+
+	/* Osobna właściwość, bo transform zajmuje mruganie. */
+	.tw {
+		translate: var(--glebia-x) var(--glebia-y);
+		transition: translate var(--czas-glebi) ease-out;
+	}
+
+	.drobne,
+	.mglawica,
+	.tw {
+		--glebia-x: round(-1 * var(--mysz-x, 0) * var(--glebia), 1px);
+		--glebia-y: round(-1 * var(--mysz-y, 0) * var(--glebia), 1px);
+	}
+
+	.slonce::before {
+		animation: poswiata var(--czas-poswiaty) steps(4) infinite;
+	}
+
+	.kometa {
+		display: block;
+		animation: kometa var(--czas-komety) linear 4s infinite;
+	}
+
+	html:has(.karta[open]) .kometa,
+	html:has(.karta[open]) .slonce::before {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes poswiata {
+	50% {
+		opacity: 0.4;
 	}
 }
 

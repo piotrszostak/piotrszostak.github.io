@@ -472,3 +472,49 @@ test("pas planetoid leży między poświatą słońca a orbitami", () => {
 			assert.ok(maks * x < pierwsza.x && maks * y < pierwsza.y, opis);
 		}
 });
+
+test("głębia: warstwa drobnych gwiazd wystaje poza okno dalej, niż się przesuwa", () => {
+	const [, glebia, zapas] =
+		css.match(
+			/\.drobne \{\s*--glebia: (\d+)px;[^}]*inset: calc\(-1 \* var\(--o(\d+)\)\)/,
+		) ?? [];
+	assert.ok(Number(zapas) >= Number(glebia), `${zapas}, ${glebia}`);
+});
+
+test("głębia: przesunięte gwiazdki nie są ucinane pod paskiem ani na dole", () => {
+	const glebia = zCss(/\.tw \{\s*--glebia: (\d+)px/);
+	const html = readFileSync(new URL("index.html", KOSMOS), "utf8");
+	const gwiazdki = [
+		...html.matchAll(
+			/class="tw (s-[a-z0-9]+)[^"]*"\s*style="[^"]*top: (\d+)%/g,
+		),
+	];
+	assert.equal(gwiazdki.length, html.split('class="tw ').length - 1);
+	for (const [, ksztalt, top] of gwiazdki) {
+		const regula =
+			css.match(new RegExp(`\\.${ksztalt} \\{[^}]*\\}`))?.[0] ?? "";
+		const bok = Number(regula.match(/height: (\d+)px/)?.[1] ?? 4);
+		const ramie = Math.max(
+			0,
+			...[...regula.matchAll(/(\d+)px/g)].map((m) => Number(m[1])),
+		);
+		const y = (MIN * Number(top)) / 100;
+		const zasieg = regula.includes("box-shadow") ? ramie : 0;
+		assert.ok(y - glebia - zasieg >= 0, `${ksztalt} ${top}%`);
+		assert.ok(y + glebia + bok + zasieg <= MIN, `${ksztalt} ${top}%`);
+	}
+});
+
+test("kometa: ogon mieści się poza oknem, a tor ma ten sam kąt co schodki ogona", () => {
+	const tor = css.match(
+		/translate\(-(\d+)px, calc\(-(\d+)vw - (\d+)px\)\)[\s\S]*?translate\(calc\(100vw \+ (\d+)px\), calc\((\d+)vw \+ (\d+)px\)\)/,
+	);
+	assert.ok(tor);
+	const [x0, vw0, y0, x1, vw1, y1] = tor.slice(1).map(Number);
+	const ogon = css.match(/(\d+)px -(\d+)px 0 var\(--w5\);/);
+	assert.ok(ogon);
+	const kat = Number(ogon[1]) / Number(ogon[2]);
+	assert.equal(100 / (vw0 + vw1), kat);
+	assert.equal((x0 + x1) / (y0 + y1), kat);
+	assert.ok(Math.min(x0, x1) > Number(ogon[1]) + 4);
+});
