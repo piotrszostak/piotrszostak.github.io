@@ -1425,26 +1425,28 @@ html:has(.karta[open]) body {
 	}
 }
 
+/* Klasa z kosmos.js zamiast :hover, bo gdy mysz stoi, a planeta spod niej odlatuje, przeglądarka
+   nie odświeża :hover. */
 @media (width >= 860px) and (hover: hover) {
-	.miejsce:has(.planeta:hover) {
+	.miejsce:has(.planeta.pod-mysza) {
 		--powiekszenie: var(--stopien);
 		--przesuniecie: var(--opad-nazwy);
 		--podpis: flex;
 		z-index: 1000;
 	}
 
-	.uklad:has([data-orbita="1"] .planeta:hover) .elipsa[data-orbita="1"],
-	.uklad:has([data-orbita="2"] .planeta:hover) .elipsa[data-orbita="2"],
-	.uklad:has([data-orbita="3"] .planeta:hover) .elipsa[data-orbita="3"],
-	.uklad:has([data-orbita="4"] .planeta:hover) .elipsa[data-orbita="4"],
-	.uklad:has([data-orbita="5"] .planeta:hover) .elipsa[data-orbita="5"],
-	.uklad:has([data-orbita="6"] .planeta:hover) .elipsa[data-orbita="6"],
-	.uklad:has([data-orbita="7"] .planeta:hover) .elipsa[data-orbita="7"],
-	.uklad:has([data-orbita="8"] .planeta:hover) .elipsa[data-orbita="8"] {
+	.uklad:has([data-orbita="1"] .planeta.pod-mysza) .elipsa[data-orbita="1"],
+	.uklad:has([data-orbita="2"] .planeta.pod-mysza) .elipsa[data-orbita="2"],
+	.uklad:has([data-orbita="3"] .planeta.pod-mysza) .elipsa[data-orbita="3"],
+	.uklad:has([data-orbita="4"] .planeta.pod-mysza) .elipsa[data-orbita="4"],
+	.uklad:has([data-orbita="5"] .planeta.pod-mysza) .elipsa[data-orbita="5"],
+	.uklad:has([data-orbita="6"] .planeta.pod-mysza) .elipsa[data-orbita="6"],
+	.uklad:has([data-orbita="7"] .planeta.pod-mysza) .elipsa[data-orbita="7"],
+	.uklad:has([data-orbita="8"] .planeta.pod-mysza) .elipsa[data-orbita="8"] {
 		--blask: 100%;
 	}
 
-	.scena:has(.planeta:hover) + .podpowiedz {
+	.scena:has(.planeta.pod-mysza) + .podpowiedz {
 		visibility: hidden;
 	}
 }
@@ -1572,12 +1574,6 @@ html:has(.karta[open]) body {
 	}
 }
 
-@media (hover: hover) {
-	.uklad:has(.planeta:hover, .slonce:hover) {
-		animation-play-state: paused;
-	}
-}
-
 @keyframes planety-1 {
 	to {
 		--planety-1: 9turn;
@@ -1677,6 +1673,19 @@ html:has(.karta[open]) body {
 	to {
 		background-position: 0
 			calc(-1 * var(--odstep-klatek) - var(--klatki) * var(--skok-klatki));
+	}
+}
+
+/* Od ostatniej klatki do pierwszej. Nie animation-direction: reverse, bo zaczynałby
+   od pustego miejsca za ostatnią klatką. */
+@keyframes obrot-w-lewo {
+	from {
+		background-position: 0
+			calc(-1 * var(--odstep-klatek) - (var(--klatki) - 1) * var(--skok-klatki));
+	}
+
+	to {
+		background-position: 0 calc(var(--skok-klatki) - var(--odstep-klatek));
 	}
 }
 
@@ -1780,6 +1789,11 @@ html:has(.karta[open]) body {
 
 	.luk:nth-child(even of .luk) {
 		animation-direction: reverse;
+	}
+
+	/* Planeta obraca się w tę stronę, w którą suną kamyki jej łuku: przy nieparzystych w lewo. */
+	.miejsce:nth-child(odd) .tarcza {
+		animation-name: obrot-w-lewo;
 	}
 
 	html:has(.karta[open]) .luk {

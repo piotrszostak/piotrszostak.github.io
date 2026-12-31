@@ -271,3 +271,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Blask żarzy się w dwóch warstwach: bliska co 3 s, daleka co 7 s.** Na telefonie, przy otwartej karcie i ograniczonych animacjach stoi.
 - Założenie: planety trzymają odstęp od bliskiego blasku, tak jak dotąd od pierścieni, a na daleki, prawie przezroczysty, mogą wchodzić. Blask nie łapie kliknięć.
 - Założenie: w karcie „O mnie” słońce też jest mniejsze (60 zamiast 72 px).
+
+## 2026-12-31 – kosmos: planety lecą pod myszą, telefon tłoczny jak komputer
+
+- **Planety nie zatrzymują się pod myszą** (zastępuje postój przy najechaniu na planetę albo słońce). Dalej rosną, mają podpis i świecącą orbitę. Powód: prośba użytkownika. Stają tylko przy fokusie z klawiatury i pod otwartą kartą, żeby dało się je wybrać bez gonienia.
+- Założenie: co jest pod myszą, sprawdza skrypt co 0,1 s (klasa `.pod-mysza` zamiast `:hover`), bo gdy mysz stoi, a planeta odlatuje, przeglądarka zostawiała ją wyróżnioną.
+- **Na telefonie pasy kamyków tak szerokie jak na komputerze i 2–3 razy gęstsze niż dotąd** (zastępuje wąskie sznurki). Powód: prośba użytkownika.
+- **Na telefonie planeta obraca się w tę stronę, w którą suną kamyki jej łuku**: nieparzyste w lewo, parzyste w prawo; przechył osi z grubsza pasuje do łuku. Powód: prośba użytkownika. Na komputerze bez zmian.

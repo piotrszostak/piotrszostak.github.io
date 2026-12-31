@@ -102,7 +102,45 @@ function pokolorujOrbite(miejsce) {
 	linia?.style.setProperty("--c", miejsce.style.getPropertyValue("--c"));
 }
 
-/** Nazwa planety schowanej pod wyróżnioną wystawałaby i wyglądała jak jej podpis. */
+/** Ostatnie miejsce myszy nad planetami. @type {{ x: number, y: number } | null} */
+let mysz = null;
+
+/** Przenosi klasę .pod-mysza na planetę, która jest teraz pod myszą. */
+function oznaczPodMysza() {
+	const pod = mysz
+		? (document.elementFromPoint(mysz.x, mysz.y)?.closest(".planeta") ?? null)
+		: null;
+	const dawna = planety.querySelector(".pod-mysza");
+	if (pod === dawna) return;
+	dawna?.classList.remove("pod-mysza");
+	pod?.classList.add("pod-mysza");
+	// Na tej samej orbicie może stać planeta z fokusem – orbita wraca do jej koloru.
+	const miejsce = planety.querySelector(
+		pod
+			? ".miejsce:has(.pod-mysza)"
+			: ".miejsce:has(.planeta:is(:focus-visible, .wskazane))",
+	);
+	if (miejsce instanceof HTMLElement) pokolorujOrbite(miejsce);
+}
+
+let pilnuje = false;
+
+/** Planety lecą także pod myszą, więc sprawdza co chwilę, dopóki któraś jest wyróżniona. */
+function pilnujWyroznienia() {
+	if (pilnuje) return;
+	oznaczPodMysza();
+	pilnuje = ukryjZaslonieteNazwy();
+	if (!pilnuje) return;
+	setTimeout(() => {
+		pilnuje = false;
+		pilnujWyroznienia();
+	}, 100);
+}
+
+/**
+ * Nazwa planety schowanej pod wyróżnioną wystawałaby i wyglądała jak jej podpis.
+ * @returns {boolean} czy jakaś planeta jest wyróżniona
+ */
 function ukryjZaslonieteNazwy() {
 	// Tyle urosła tarcza wystaje poza pole planety i o tyle zsuwa się nazwa.
 	const zapas = 24;
@@ -128,6 +166,7 @@ function ukryjZaslonieteNazwy() {
 				),
 		);
 	}
+	return wyroznione.length > 0;
 }
 
 /** @param {import("../../typy").Dane} d */
@@ -184,24 +223,30 @@ function zbudujUklad(d) {
 			w(".podpis").id = `podpis-${i}`;
 			const planeta = w(".planeta");
 			planeta.setAttribute("aria-describedby", `podpis-${i}`);
-			planeta.addEventListener("pointerenter", () => pokolorujOrbite(miejsce));
 			planeta.addEventListener("focus", () => pokolorujOrbite(miejsce));
-			// Na tej samej orbicie może stać planeta z fokusem – orbita wraca do jej koloru.
-			planeta.addEventListener("pointerleave", () => {
-				const zFokusem = planety.querySelector(
-					".miejsce:has(.planeta:is(:focus-visible, .wskazane))",
-				);
-				if (zFokusem instanceof HTMLElement) pokolorujOrbite(zFokusem);
-			});
 			planeta.addEventListener("click", () => otworzProjekt(i, planeta));
 			return kopia;
 		}),
 	);
 	const przerysuj = pokazKamyki(uklad, linie, plotno);
-	for (const zdarzenie of ["pointerover", "pointerout", "focusin", "focusout"])
-		planety.addEventListener(zdarzenie, () => {
-			przerysuj();
-			requestAnimationFrame(ukryjZaslonieteNazwy);
+	const odswiez = () => {
+		przerysuj();
+		requestAnimationFrame(pilnujWyroznienia);
+	};
+	for (const zdarzenie of ["focusin", "focusout"])
+		planety.addEventListener(zdarzenie, odswiez);
+	planety.addEventListener("pointermove", (e) => {
+		mysz = { x: e.clientX, y: e.clientY };
+	});
+	for (const zdarzenie of /** @type {const} */ (["pointerover", "pointerout"]))
+		planety.addEventListener(zdarzenie, (e) => {
+			// Bez relatedTarget wskaźnik wyszedł poza okno.
+			mysz =
+				zdarzenie === "pointerout" && !e.relatedTarget
+					? null
+					: { x: e.clientX, y: e.clientY };
+			oznaczPodMysza();
+			odswiez();
 		});
 }
 

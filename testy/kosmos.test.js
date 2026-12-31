@@ -586,11 +586,11 @@ test("krążenie: czasy w CSS te same co w logice, od 9 projektów dalsza orbita
 
 test("wyróżniona planeta podświetla swoją orbitę, osobno pod myszą i z fokusem", () => {
 	for (let o = 1; o <= WLASNE_ORBITY.length; o++)
-		for (const stan of ["is\\(:focus-visible, \\.wskazane\\)", "hover"])
+		for (const stan of [":is\\(:focus-visible, \\.wskazane\\)", "\\.pod-mysza"])
 			assert.match(
 				css,
 				new RegExp(
-					`\\.uklad:has\\(\\[data-orbita="${o}"\\] \\.planeta:${stan}\\)\\s*\\.elipsa\\[data-orbita="${o}"\\]`,
+					`\\.uklad:has\\(\\[data-orbita="${o}"\\] \\.planeta${stan}\\)\\s*\\.elipsa\\[data-orbita="${o}"\\]`,
 				),
 			);
 });
@@ -982,22 +982,126 @@ test("od 9 projektów: pasy kamyków sąsiednich orbit nie zachodzą na siebie",
 	}
 });
 
-test("wąskie okno: łuki mają pełny rozrzut i nie zachodzą na siebie", () => {
+test("wąskie okno: łuki mają pasy tak szerokie jak na komputerze i nie zachodzą na siebie", () => {
 	for (const okno of [320, 375, 430, 768, PROG - 1]) {
 		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
-		const luki = zRozrzutem(
-			Array.from({ length: 12 }, (_, i) => {
-				const r = Math.hypot(
-					bok,
-					SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
-				);
-				return { rx: r, ry: r };
-			}),
-		);
-		assert.equal(luki[0].dx, 7);
+		const luki = Array.from({ length: 12 }, (_, i) => {
+			const r = Math.hypot(
+				bok,
+				SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
+			);
+			const odchyl = LUKI[i % LUKI.length].rozrzut * ROZRZUT_WLASNYCH;
+			assert.ok(odchyl >= 14 && odchyl <= 21, String(odchyl));
+			return { rx: r, ry: r, dx: odchyl, dy: odchyl, przechyl: 0 };
+		});
 		for (let i = 1; i < luki.length; i++)
 			assert.ok(odstepPasow(luki[i - 1], luki[i]) >= OBRYS, `${okno}, ${i}`);
 	}
+});
+
+test("wąskie okno: na telefonie kamyki co najmniej tak gęsto jak na komputerze", () => {
+	// Ile kamyków wypada na 100 × 100 px pola widocznego w oknie.
+	const gestosc = (
+		/** @type {import("../strona/logika.js").Kamyk[][]} */ kamyki,
+		/** @type {Parameters<typeof miejsceKamyka>[1][]} */ pasy,
+		/** @type {{ szer: number, wys: number, srodek: number }} */ pole,
+	) =>
+		pasy
+			.flatMap((pas, i) => kamyki[i].map((k) => miejsceKamyka(k, pas, 0)))
+			.filter(
+				({ x, y }) =>
+					Math.abs(x) <= pole.szer / 2 &&
+					y >= -pole.srodek &&
+					y <= pole.wys - pole.srodek,
+			).length /
+		((pole.szer * pole.wys) / 10000);
+	const pasKamykow = (
+		/** @type {{ rx: number, ry: number }} */ osie,
+		/** @type {import("../strona/logika.js").Wyglad} */ wyglad,
+		/** @type {number} */ i,
+	) => ({
+		pas: {
+			...osie,
+			dx: wyglad.rozrzut * ROZRZUT_WLASNYCH,
+			dy: wyglad.rozrzut * ROZRZUT_WLASNYCH,
+			przechyl: 0,
+		},
+		kamyki: kamykiOrbity(
+			Math.round(obwodElipsy(osie.rx, osie.ry) / wyglad.coIle),
+			i + 1,
+			wyglad,
+		),
+	});
+	for (const n of [4, 6, 8]) {
+		const [szer, wys] = [1392, 733];
+		const { duze } = rozmiary(n, szer, wys);
+		const komputer = orbityUkladu(n).map(({ x, y }, i) =>
+			pasKamykow(
+				{
+					rx: (x * (szer - duze.szer)) / 2,
+					ry: (y * (wys - duze.gora - duze.dol)) / 2,
+				},
+				WYGLAD_WLASNYCH[i],
+				i,
+			),
+		);
+		const okno = 375;
+		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
+		const telefon = Array.from({ length: n }, (_, i) => {
+			const r = Math.hypot(
+				bok,
+				SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
+			);
+			return pasKamykow({ rx: r, ry: r }, LUKI[i % LUKI.length], i);
+		});
+		const [naKomputerze, naTelefonie] = [
+			gestosc(
+				komputer.map((p) => p.kamyki),
+				komputer.map((p) => p.pas),
+				{ szer, wys, srodek: wys / 2 },
+			),
+			gestosc(
+				telefon.map((p) => p.kamyki),
+				telefon.map((p) => p.pas),
+				{
+					szer: okno,
+					wys: SLONCE + POD_SLONCEM + n * KROK_W_DOL,
+					srodek: SLONCE / 2,
+				},
+			),
+		];
+		assert.ok(
+			naTelefonie >= naKomputerze && naTelefonie <= 3 * naKomputerze,
+			`n=${n}: ${naKomputerze} i ${naTelefonie}`,
+		);
+	}
+});
+
+test("planety lecą dalej pod myszą, a stają przy fokusie z klawiatury i pod kartą", () => {
+	const zatrzymania = [
+		...css.matchAll(/([^{}]*)\{\s*animation-play-state: paused;/g),
+	].map(([, selektor]) => selektor);
+	assert.ok(zatrzymania.some((s) => s.includes(".uklad:has(:focus-visible")));
+	for (const selektor of zatrzymania) assert.doesNotMatch(selektor, /:hover/);
+});
+
+test("wąskie okno: planeta obraca się w tę stronę, w którą suną kamyki jej łuku", async () => {
+	const ruch =
+		css.match(
+			/@media \(width < \d+px\) and \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
+		)?.[0] ?? "";
+	// Pod słońcem kąt rosnący zgodnie z zegarem to ruch w lewo: tak suną nieparzyste łuki.
+	assert.match(
+		ruch,
+		/\.miejsce:nth-child\(odd\) \.tarcza \{\s*animation-name: obrot-w-lewo;/,
+	);
+	assert.match(css, /@keyframes obrot-w-lewo \{/);
+	// Nieparzyste planety stoją po lewej, więc łuk przy nich opada w prawo, a przy parzystych w lewo.
+	const { PLANETY: grafiki } = await import("../narzedzia/planety/lista.mjs");
+	PLANETY.forEach((nazwa, i) => {
+		const os = grafiki.find((g) => g.nazwa === nazwa)?.os ?? 0;
+		assert.equal(Math.sign(os), i % 2 === 0 ? 1 : -1, nazwa);
+	});
 });
 
 test("wąskie okno: kamyki łuków suną 15–25 px/s, na telefonie sąsiednie łuki trochę inaczej", () => {

@@ -74,7 +74,7 @@ export function pokazKamyki(uklad, linie, plotno) {
 					: WYGLAD_WSPOLNYCH;
 			const wyglad = wyglady[orbity.indexOf(o) % wyglady.length];
 			const rozrzut =
-				wlasne && !o.luk ? ROZRZUT_WLASNYCH : rozrzutKamykow(orbity);
+				wlasne || o.luk ? ROZRZUT_WLASNYCH : rozrzutKamykow(orbity);
 			const ile = Math.round(obwodElipsy(o.rx, o.ry) / wyglad.coIle);
 			return {
 				...o,

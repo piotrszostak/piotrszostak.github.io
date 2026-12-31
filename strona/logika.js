@@ -363,7 +363,8 @@ export const WYGLAD_WLASNYCH = [
 	{ coIle: 20, srednie: 0.24, duze: 0.14, rozrzut: 0.67 },
 ];
 
-// Własne orbity i tak się przecinają, więc ich pasy nie muszą się omijać.
+// Własne orbity i tak się przecinają, więc ich pasy nie muszą się omijać, a łuki na telefonie
+// są od siebie dość daleko.
 export const ROZRZUT_WLASNYCH = 21;
 
 /** Wspólne orbity od wewnętrznej. @type {Wyglad[]} */
@@ -373,11 +374,15 @@ export const WYGLAD_WSPOLNYCH = [
 	{ coIle: 30, srednie: 0.45, duze: 0.15, rozrzut: 0.5 },
 ];
 
-/** Łuki na telefonie, na zmianę. @type {Wyglad[]} */
+/**
+ * Łuki na telefonie, na zmianę. Gęstsze niż orbity na komputerze, bo tam pasy leżą na sobie,
+ * a tu osobno: na ekranie wychodzi podobny tłok.
+ * @type {Wyglad[]}
+ */
 export const LUKI = [
-	{ coIle: 11, srednie: 0.28, duze: 0.07, rozrzut: 0.8 },
-	{ coIle: 14, srednie: 0.36, duze: 0.18, rozrzut: 1 },
-	{ coIle: 17, srednie: 0.4, duze: 0.12, rozrzut: 0.7 },
+	{ coIle: 4, srednie: 0.28, duze: 0.07, rozrzut: 0.85 },
+	{ coIle: 5, srednie: 0.36, duze: 0.18, rozrzut: 1 },
+	{ coIle: 6, srednie: 0.4, duze: 0.12, rozrzut: 0.75 },
 ];
 
 /**
