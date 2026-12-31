@@ -521,15 +521,35 @@ main {
 	}
 }
 
-/* Tło przerywa linię orbity pod nazwą. */
-.nazwa {
-	max-width: 100%;
+.nazwa,
+.slonce-napis {
 	padding: var(--o2) var(--o4);
 	background: var(--niebo);
 	font-family: var(--f-piksel);
 	font-size: 11px;
 	line-height: 1.5;
+}
+
+/* Tło przerywa linię orbity pod nazwą. */
+.nazwa {
+	max-width: 100%;
 	overflow-wrap: anywhere;
+}
+
+/* Na środku tarczy, nad jej warstwą (.slonce::after). */
+.slonce-napis {
+	position: absolute;
+	z-index: 1;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	white-space: nowrap;
+	pointer-events: none;
+	visibility: hidden;
+}
+
+.slonce:focus-visible .slonce-napis {
+	visibility: visible;
 }
 
 /* Razem 8 px: tyle miejsca między planetami gwarantuje test. */
@@ -551,6 +571,10 @@ main {
 
 	.x:hover {
 		color: var(--roz);
+	}
+
+	.slonce:not(:disabled):hover .slonce-napis {
+		visibility: visible;
 	}
 }
 
@@ -1085,8 +1109,7 @@ html:has(.karta[open]) body {
 		text-align: center;
 	}
 
-	/* Na telefonie te dwa napisy łamią się na dwa wiersze. */
-	.pasek .autor,
+	/* Na telefonie napis wersji jasnej łamie się na dwa wiersze. */
 	.pasek .pasek-prawa,
 	.pasek .jasna {
 		min-width: min-content;

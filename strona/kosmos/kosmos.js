@@ -1,7 +1,13 @@
 // Wersja kosmiczna: wczytuje dane, ustawia słońce i planety na orbitach, obsługuje karty
 // projektów i autora oraz zmianę języka.
 
-import { ORBITY, projektyDoWidoku, rozklad, wybierzJezyk } from "../logika.js";
+import {
+	inicjaly,
+	ORBITY,
+	projektyDoWidoku,
+	rozklad,
+	wybierzJezyk,
+} from "../logika.js";
 import { TEKSTY } from "../teksty.js";
 import {
 	element,
@@ -295,7 +301,7 @@ function pokaz() {
 	przyciskJezyka.lang = inny;
 	slonce.setAttribute("aria-label", `${t.slonce} – ${t.oAutorze}`);
 	if (dane) {
-		przyciskAutora.textContent = dane.imie.trim().toUpperCase();
+		przyciskAutora.textContent = inicjaly(dane.imie);
 		document.title = `${dane.logo} – ${t.tytulKosmosu}`;
 		naglowek.textContent = `${dane.imie} – ${t.tytulKosmosu}`;
 	} else {

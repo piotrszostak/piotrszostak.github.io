@@ -26,6 +26,7 @@ export const TEKSTY = {
 			"Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
 		planeta: "PLANETA",
 		oAutorze: "o autorze",
+		oMnie: "O MNIE",
 		zamknij: "Zamknij",
 	},
 	en: {
@@ -52,6 +53,7 @@ export const TEKSTY = {
 			"Pick a planet to see a project, or the sun to meet the author.",
 		planeta: "PLANET",
 		oAutorze: "about the author",
+		oMnie: "ABOUT ME",
 		zamknij: "Close",
 	},
 };
