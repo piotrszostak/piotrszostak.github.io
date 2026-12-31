@@ -387,6 +387,12 @@ function otworzProjekt(i, planeta) {
 		"--c",
 		projektyDoWidoku(dane.projekty, jezyk)[i].kolor,
 	);
+	// Planeta w karcie obraca się w tempie klikniętej.
+	const tarcza = /** @type {HTMLElement} */ (planeta.querySelector(".tarcza"));
+	karta.style.setProperty(
+		"--czas-obrotu",
+		getComputedStyle(tarcza).animationDuration,
+	);
 	pokazTresc(i);
 	otworzKarte();
 }

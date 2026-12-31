@@ -293,3 +293,7 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Telefon: wszystkie łuki suną i wszystkie planety obracają się w jedną stronę** (zastępuje ruch na zmianę). Powód: zgoda użytkownika na zmianę wcześniejszej decyzji; ruch na zmianę potęgował chaos.
 - **Telefon: galaktyka ma 5000 gwiazd, dwa ramiona, 35% jasności i pochylenie orbit** (zastępuje 12 000 gwiazd i cztery ramiona). Powód: zasłaniała orbity.
 - Założenia: rozmiar tarczy zmienia się co 2 px, więc piksele grafiki nie są po drodze idealnie równe; odrzucone skoki co całą krotność, bo planeta zmieniałaby rozmiar o jedną trzecią naraz. Kamyki łuków są losowe i gęstsze w środku pasa, bo równomierne układały się w sznurki.
+
+## 2026-12-31 – kosmos: planeta w karcie obraca się jak kliknięta
+
+- **Planeta w karcie ma kierunek i tempo klikniętej planety**: na telefonie w lewo, na komputerze w prawo, w 7–17 s (zastępuje stałe 10 s zawsze w prawo). Powód: wybór użytkownika; na telefonie karta kręciła się odwrotnie niż planeta pod nią. Odrzucone: wszędzie w lewo, bo na komputerze karta kręciłaby się odwrotnie niż kosmos.

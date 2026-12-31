@@ -1251,7 +1251,7 @@ test("wąskie okno: planeta obraca się w tę stronę, w którą suną kamyki je
 			/@media \(width < \d+px\) and \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
 		)?.[0] ?? "";
 	// Pod słońcem kąt rosnący zgodnie z zegarem to ruch w lewo.
-	assert.match(ruch, /\.miejsce \.tarcza \{\s*animation-name: obrot-w-lewo;/);
+	assert.match(ruch, /\n\t\.tarcza \{\s*animation-name: obrot-w-lewo;/);
 	assert.match(css, /@keyframes obrot-w-lewo \{/);
 	// Osie sąsiednich planet są przechylone na zmianę.
 	const { PLANETY: grafiki } = await import("../narzedzia/planety/lista.mjs");

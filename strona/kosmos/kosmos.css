@@ -50,7 +50,8 @@
 	   strony np. 110% na brzegu tarczy byłoby widać sąsiednią klatkę. */
 	--odstep-klatek: 2px;
 	/* Duże planety (nieparzyste) obracają się wolniej od małych; po trzy czasy, żeby żadne
-	   sąsiednie nie szły równo. Pierwszy czas jest dla planety w karcie. */
+	   sąsiednie nie szły równo. Pierwszy czas
+	   kosmos.js podmienia w karcie na czas klikniętej planety. */
 	--czas-obrotu: 10s;
 	--czas-obrotu-1: 13s;
 	--czas-obrotu-2: 7s;
@@ -1939,8 +1940,9 @@ html:has(.karta[open]) body {
 		animation: luk calc(var(--czas) * 1s) steps(var(--skoki)) -5ms infinite;
 	}
 
-	/* Planety obracają się w tę stronę, w którą suną kamyki ich łuków: pod słońcem w lewo. */
-	.miejsce .tarcza {
+	/* Planety obracają się w tę stronę, w którą suną kamyki ich łuków: pod słońcem w lewo.
+	   Planeta w karcie tak samo. */
+	.tarcza {
 		animation-name: obrot-w-lewo;
 	}
 
