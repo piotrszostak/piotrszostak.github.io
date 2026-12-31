@@ -213,3 +213,4 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **W tle: kometa co około 20 s, gwiazdy i mgławica przesuwają się lekko za myszą, poświata słońca pulsuje.** Przy ograniczonych animacjach wszystko stoi.
 - Założenia: obrys fokusu na komputerze jest wokół nazwy planety (urosła tarcza przecinałaby dawny); podpis ma ramkę jak karta, bo planeta u góry kładzie go na słońcu; podpowiedź na dole znika, gdy widać podpis; duże planety dopiero od okna około 1440 × 900, bo na mniejszym się nie mieszczą.
 - Założenia: dwie mgławice – błękitna u góry z lewej, różowa u dołu z prawej; pas planetoid krąży dwa razy szybciej niż planety i staje razem z nimi.
+- **Naprawione: w oknie niższym niż około 770 px orbity spłaszczały się w linię** (także przy 9 i więcej projektach). Najmniejsza wysokość układu jest teraz na jego rodzicu; w niskim oknie strona się przewija.

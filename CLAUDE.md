@@ -31,6 +31,7 @@ Zasady tej aplikacji:
 - Pułapka: bramka odrzuca commit, gdy w `strona/` albo `testy/` są niezapisane zmiany spoza commita (nawet grafiki); przywrócenie (`git restore`) blokuje blokada gita – robi je użytkownik.
 - Pułapka: podgląd z serwerem Pythona trzyma w przeglądarce stare CSS i JS – po zmianie przeładuj pliki przez `fetch(url, {cache: "reload"})` przed oglądaniem, inaczej widzisz starą wersję.
 - Pułapka: gdy panel podglądu jest schowany, animacje CSS i zdarzenie `close` okna `<dialog>` prawie stoją – przed zrzutem dokończ animacje (`document.getAnimations()`, `finish()` albo `currentTime`), a przed wnioskiem „nie działa” zrób zrzut (budzi stronę) i sprawdź drugi raz.
+- Pułapka: `min-height` na elemencie z `container: … / size` zeruje w Chrome `cqb` (orbity kosmosu spłaszczały się w niskim oknie) – najmniejszą wysokość daj rodzicowi, a układ oglądaj też w niskim oknie (1280×640).
 - Pułapka: skrót licencji z API Wikimedia Commons pokazuje tylko jedną licencję – przed użyciem pliku przeczytaj szablony w treści jego strony (zdjęcie „PD-NASA” miało też CC BY za obróbkę).
 
 # Jak ze mną pracować

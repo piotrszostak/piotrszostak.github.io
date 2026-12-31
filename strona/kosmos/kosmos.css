@@ -332,12 +332,19 @@ main {
 	position: relative;
 	width: 100%;
 	max-width: var(--uklad-szer);
-	min-height: var(--uklad-min);
 	container: uklad / size;
 }
 
-.uklad[data-orbity="3"] {
-	min-height: var(--uklad-min-trzy);
+/* Najmniejsza wysokość na rodzicu, bo ustawiona na samym kontenerze zeruje w Chrome cqb
+   i spłaszcza orbity, gdy okno jest niższe. */
+@media (width >= 860px) {
+	.scena {
+		min-height: var(--uklad-min);
+	}
+
+	.scena:has(.uklad[data-orbity="3"]) {
+		min-height: var(--uklad-min-trzy);
+	}
 }
 
 /* Środek słońca i orbit jest nieco nad środkiem układu, bo nazwy są pod planetami. */
@@ -1090,8 +1097,7 @@ html:has(.karta[open]) body {
 		flex: none;
 	}
 
-	.uklad,
-	.uklad[data-orbity="3"] {
+	.uklad {
 		min-height: calc(
 			var(--slonce-male) +
 			var(--pod-sloncem) +

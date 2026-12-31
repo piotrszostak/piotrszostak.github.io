@@ -518,3 +518,10 @@ test("kometa: ogon mieści się poza oknem, a tor ma ten sam kąt co schodki ogo
 	assert.equal((x0 + x1) / (y0 + y1), kat);
 	assert.ok(Math.min(x0, x1) > Number(ogon[1]) + 4);
 });
+
+test("najmniejsza wysokość jest na rodzicu układu, bo na kontenerze spłaszcza orbity", () => {
+	const uklad = css.match(/^\.uklad \{[^}]*\}/m)?.[0] ?? "";
+	assert.match(uklad, /container: uklad \/ size/);
+	assert.doesNotMatch(uklad, /min-height/);
+	assert.match(css, /\.scena \{\s*min-height: var\(--uklad-min\)/);
+});
