@@ -49,6 +49,26 @@ function ustawOrbite(el, orbita) {
 	el.style.setProperty("--orbita-y", String(orbita.y));
 }
 
+const KAMYKI = 130;
+
+/** Pas planetoid: rozrzut z ułamków złotego podziału, więc zawsze ten sam i bez skupisk. */
+function zbudujPas() {
+	return Array.from({ length: KAMYKI }, (_, i) => {
+		const los = (/** @type {number} */ k) => ((i + 1) * k) % 1;
+		const kamyk = document.createElement("div");
+		const wielkosc = los(0.56984);
+		kamyk.className = "kamyk";
+		if (wielkosc < 0.12) kamyk.classList.add("duzy");
+		else if (wielkosc < 0.45) kamyk.classList.add("sredni");
+		kamyk.style.setProperty("--kat", `${(los(0.618034) * 360).toFixed(1)}deg`);
+		kamyk.style.setProperty(
+			"--odchyl",
+			(0.92 + 0.16 * los(0.754878)).toFixed(3),
+		);
+		return kamyk;
+	});
+}
+
 /** Linia orbity bierze kolor swojej wyróżnionej planety. @param {HTMLElement} miejsce */
 function pokolorujOrbite(miejsce) {
 	/** @type {HTMLElement | null} */
@@ -68,6 +88,7 @@ function zbudujUklad(d) {
 	uklad.style.setProperty("--ile", String(d.projekty.length));
 	// Dwa zestawy linii, CSS pokazuje jeden: elipsy w szerokim oknie, łuk każdej planety w wąskim.
 	orbity.replaceChildren(
+		...zbudujPas(),
 		...promienie.map((promien, i) => {
 			const linia = document.createElement("div");
 			linia.className = "orbita elipsa";

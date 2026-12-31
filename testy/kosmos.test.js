@@ -122,7 +122,7 @@ const PROG_NAJWIEKSZEGO = progUkladu(
 	`${BEZ_TRZECH}\\.slonce \\{\\s*--slonce: var\\(--slonce-najwieksze\\)`,
 );
 const PROG_PLANET = progUkladu(
-	`${BEZ_TRZECH}:is\\(\\.orbita, \\.slonce, \\.miejsce\\)`,
+	`${BEZ_TRZECH}:is\\(\\.orbita, \\.kamyk, \\.slonce, \\.miejsce\\)`,
 );
 const PROG_DUZEGO = zCss(/@container uklad \(min-height: (\d+)px\)/);
 const MIN = zCss(/--uklad-min: (\d+)px/);
@@ -250,7 +250,7 @@ test("do 8 projektów: planety nie dotykają siebie ani słońca, z miejscem na 
 	);
 });
 
-// Układ jest węższy od okna o marginesy, a niższy o pasek i podpowiedź, razem około 155 px.
+// Układ jest węższy od okna o marginesy, a niższy o pasek i podpowiedź, razem około 167 px.
 /** @type {[number, number][]} */
 const OKNA = [
 	[860, 800],
@@ -262,7 +262,7 @@ const UKLAD_SZER = zCss(/--uklad-szer: (\d+)px/);
 /** @type {[number, number][]} */
 const UKLADY = OKNA.map(([szer, wys]) => [
 	Math.min(szer - 2 * MARGINES, UKLAD_SZER),
-	wys - 155,
+	wys - 167,
 ]);
 
 test("typowe okna: do 8 projektów z miejscem na obrys fokusu i poświatę", () => {
@@ -448,5 +448,27 @@ test("wąskie okno: planety nie dotykają siebie ani słońca i mieszczą się n
 					assert.ok(luz >= OBRYS, `${opis}: ${luz}`);
 				}
 			});
+		}
+});
+
+test("pas planetoid leży między poświatą słońca a orbitami", () => {
+	const x = zCss(/--orbita-x: calc\(([\d.]+) \* var\(--odchyl\)\)/);
+	const y = zCss(/--orbita-y: calc\(([\d.]+) \* var\(--odchyl\)\)/);
+	const js = readFileSync(new URL("kosmos.js", KOSMOS), "utf8");
+	const odchyl = js.match(/\((0\.\d+) \+ (0\.\d+) \* los\(/);
+	assert.ok(odchyl);
+	const min = Number(odchyl[1]);
+	const maks = min + Number(odchyl[2]);
+	for (const [szer, wys] of [...UKLADY, [PROG - 2 * MARGINES - 17, MIN]])
+		for (const ileOrbit of [1, 2, 3]) {
+			if (ileOrbit === 3 && wys < MIN_TRZY) continue;
+			const { duze, promien, poswiata } = rozmiary(ileOrbit, szer, wys);
+			const rx = szer / 2 - duze.szer / 2;
+			const ry = (wys - duze.gora - duze.dol) / 2;
+			const opis = `${szer}×${wys}, orbit ${ileOrbit}`;
+			// Największy kamyk ma z cieniem 8 px, licząc od jego miejsca w prawo i w dół.
+			assert.ok(min * Math.min(x * rx, y * ry) - 8 >= promien + poswiata, opis);
+			const pierwsza = ORBITY[ileOrbit - 1][0];
+			assert.ok(maks * x < pierwsza.x && maks * y < pierwsza.y, opis);
 		}
 });

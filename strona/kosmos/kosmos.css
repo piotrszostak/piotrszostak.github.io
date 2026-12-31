@@ -203,6 +203,45 @@ button:not(:disabled) {
 	outline-offset: 8px;
 }
 
+/* Mgławice za wszystkim, tylko w szerokim oknie. */
+.tlo {
+	display: none;
+}
+
+@media (width >= 860px) {
+	.tlo {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		display: block;
+		overflow: hidden;
+		pointer-events: none;
+	}
+}
+
+.mglawica {
+	--piksel: round(clamp(3px, 0.28vw, 5px), 1px);
+	position: absolute;
+	width: calc(200 * var(--piksel));
+	height: calc(170 * var(--piksel));
+	background: center / 100% 100% no-repeat;
+	image-rendering: pixelated;
+}
+
+.blekitna {
+	left: 0;
+	top: 0;
+	translate: -22% -24%;
+	background-image: url("grafiki/mglawica-blekitna.png");
+}
+
+.rozowa {
+	right: 0;
+	bottom: 0;
+	translate: 14% 16%;
+	background-image: url("grafiki/mglawica-rozowa.png");
+}
+
 /* Układ planet */
 main {
 	flex: 1;
@@ -232,6 +271,7 @@ main {
 
 /* Środek słońca i orbit jest nieco nad środkiem układu, bo nazwy są pod planetami. */
 .orbita,
+.kamyk,
 .slonce,
 .miejsce {
 	/* Pole największej planety w układzie: orbity są wspólne dla dużych i małych. */
@@ -258,6 +298,33 @@ main {
 
 .luk {
 	display: none;
+}
+
+/* Pas planetoid między słońcem a orbitami; krąży dwa razy szybciej niż planety. */
+.kamyk {
+	--orbita-x: calc(0.47 * var(--odchyl));
+	--orbita-y: calc(0.65 * var(--odchyl));
+	--alfa: calc(2 * var(--obrot) + var(--kat));
+	--bok: 3px;
+	width: var(--bok);
+	height: var(--bok);
+	background: var(--linia);
+	pointer-events: none;
+	transform: translate(
+		round(cos(var(--alfa)) * var(--rx), 1px),
+		round(sin(var(--alfa)) * var(--ry), 1px)
+	);
+}
+
+.kamyk.sredni {
+	--bok: 4px;
+	background: var(--przygaszony);
+}
+
+.kamyk.duzy {
+	--bok: 6px;
+	background: color-mix(in srgb, var(--pomarancz) 60%, var(--niebo));
+	box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--pomarancz) 30%, var(--niebo));
 }
 
 .slonce {
@@ -360,7 +427,7 @@ main {
 }
 
 @container uklad (min-width: 1200px) and (min-height: 730px) {
-	.uklad:not([data-orbity="3"]) :is(.orbita, .slonce, .miejsce) {
+	.uklad:not([data-orbity="3"]) :is(.orbita, .kamyk, .slonce, .miejsce) {
 		--maks-szer: var(--pole-szer-duze);
 		--maks-gora: var(--pole-gora-duze);
 		--maks-dol: var(--pole-dol-duze);
@@ -928,7 +995,8 @@ html:has(.karta[open]) body {
 		mask: linear-gradient(transparent, black 64px);
 	}
 
-	.elipsa {
+	.elipsa,
+	.kamyk {
 		display: none;
 	}
 
