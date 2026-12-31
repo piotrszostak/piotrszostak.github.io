@@ -24,6 +24,7 @@ Zasady tej aplikacji:
 - Pułapka: w `files.includes` Biome tylko konkretne pliki i foldery, bez wzorów typu `*.json` w katalogu głównym – w sandboksie łapią zaślepki (`.mcp.json`) i kończą się „Permission denied”.
 - Pułapka: makiety to kanwa Claude Design – `read_artifact` nie pokazuje treści; czytaj `list_files` + `read_file` (`project/Main.dc.html` – kosmiczna, `project/Receipt.dc.html` – jasna). Google Fonts z makiet zamieniasz na czcionki w `strona/`.
 - Pułapka: bramka commitu odrzuca w CSS odstępy w px (`gap`, `padding`, `margin`, `inset`) i kolory spoza zmiennych w `:root` – używaj skali `--oN` i kolorów z `strona/style.css`, nową wartość dopisz do skali.
+- Pułapka: gdy `list_files`/`read_file` nie są podłączone, poproś o eksport makiety (zip) do `_prototyp/`; jej strony nie działają otwarte z pliku (`file://`), a `.claude/launch.json` jest w sandboksie tylko do odczytu – szablon rozwiń skryptem do zwykłego HTML.
 - Pułapka: `typy.d.ts` zostaje w `include` `jsconfig.json` – bez żadnego pliku TypeScript kończy się błędem TS18003 („No inputs were found”).
 - Pułapka: sandbox odrzuca pobieranie z internetu (`CONNECT tunnel failed, response 403`), dopóki nie podasz serwera w `allowed_domains` komendy (z `thumb.wikimedia.org` działa); podgląd pliku (`file://`) nie wczytuje obrazków z sieci, trzeba serwera z `launch.json`.
 - Pułapka: archiwum (`zip`, `shutil.make_archive`) zapisuj poza pakowanym folderem – w środku pakuje samo siebie i rośnie w gigabajty.

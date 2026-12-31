@@ -5,8 +5,8 @@ Kierunek i stan kroków. Powody i szczegóły: `docs/decyzje.md`.
 ## Etapy
 
 1. Wersja jasna (z ciemnymi kolorami, PL i EN) – zrobiona
-2. Publikacja na <https://piotrszostak.github.io> – **teraz**, zostały drobiazgi
-3. Wersja kosmiczna – później, zaczyna się od `/wypytaj`
+2. Publikacja na <https://piotrszostak.github.io> – zostały drobiazgi
+3. Wersja kosmiczna – ustalona w `/wypytaj`, w budowie
 4. Przeprowadzka na Codeberg – kiedyś
 
 ## Etap 2 – publikacja
@@ -21,5 +21,14 @@ Kierunek i stan kroków. Powody i szczegóły: `docs/decyzje.md`.
 
 ## Etap 3 – wersja kosmiczna
 
-- [ ] `/wypytaj` o zakres: karta projektu, zapamiętywanie wersji, grafiki – czeka na użytkownika
-- [ ] Pierwszy plaster – zależy od wypytania
+Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta: `project/Main.dc.html`.
+
+- [x] `/wypytaj` o zakres (2026-12-31)
+- [ ] 1. Czcionki, słońce i 24 pikselowe planety ze źródłami w `strona/ZRODLA.md` – (ja: wybór wyglądu)
+- [ ] 2. Strona `/kosmos/`: niebo, pasek, słońce i planety z `dane.json` na orbitach, na razie nieruchome; testy rozkładu na orbity – (Opus, niski)
+- [ ] 3. Karta projektu i karta słońca: strzałki, Escape, klik obok, klawiatura – (Opus, niski)
+- [ ] 4. Krążenie i zatrzymywanie, ograniczone animacje – (Opus, niski)
+- [ ] 5. Telefon: łuki w dół – (Opus, niski)
+- [ ] 6. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)
+
+Kroki 2–6 po kolei, bo zmieniają te same pliki. Do kroku 6 strona `/kosmos/` nie ma linku z wersji jasnej.

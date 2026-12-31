@@ -171,3 +171,17 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Przełącznik pokazuje stan, nie cel**: obie ikony widoczne, pełny kwadrat pod włączoną wersją, kliknięcie w dowolne miejsce przełącza. Plan zatwierdzony przez użytkownika.
 - **„WERSJA KOSMICZNA” usunięta z menu**, bo zastępuje ją gwiazdka; do czasu powstania tej wersji klik pokazuje pod nią ten sam dymek „już wkrótce”.
 - Założenie: dymek stoi pod dolną linią paska, z odstępem, i zawija się na bardzo wąskim ekranie.
+
+## 2026-12-31 – wersja kosmiczna (`/wypytaj`)
+
+- **Układ: planety na orbitach wokół słońca, jeden ekran** (zastępuje rozrzucone planety z makiety; reszta stylu – niebo, piksele, kolory, czcionki – z makiety). Powód: wybór użytkownika. Odrzucone: układ z makiety, równa siatka.
+- **Słońce ma napis „PIOTR SZOSTAK”, a klik otwiera kartę „O mnie”** (rola, tekst, GITHUB, e-mail, gdy jest alias). Nie ma osobnych sekcji „O mnie” i kontaktu. Powód: wybór użytkownika. Odrzucone: te sekcje pod układem, duże imię na początku strony.
+- **Planety krążą powoli (okrążenie 2–4 min) i stają** pod myszą, przy klawiaturze i przy otwartej karcie; przy ograniczonych animacjach stoją od początku. Odrzucone: nieruchome na orbitach.
+- **Telefon: słońce u góry, planety na łukach orbit w dół**, raz z lewej, raz z prawej; stoją i lekko się unoszą. Powód: łatwo trafić palcem, nazwy się mieszczą. Odrzucone: cały układ pomniejszony.
+- **Karta projektu na środku, cały ekran ciemnieje, strzałki do poprzedniej i następnej planety**; zamyka ją ×, Escape i klik obok. Treść: numer, język, nazwa, opis, tagi, OTWÓRZ (gdy jest `app`), GITHUB. Odrzucone: panel z boku, karta bez strzałek.
+- **Pasek: PS, język pełnym słowem (ENGLISH / POLSKI), WERSJA JASNA.** Powód: kosmos jest jednym ekranem i zawsze ciemny, więc menu i przełącznik dzień/noc nic by tu nie robiły. Odrzucone: pasek jak w jasnej.
+- **Własny adres `/kosmos/`**, gwiazdka w wersji jasnej będzie linkiem. Powód: da się wysłać link, a jasna nie wczytuje grafik kosmosu. Odrzucone: podmiana widoku pod tym samym adresem.
+- **Główny adres zawsze otwiera wersję jasną**; język pamiętany wspólnie. Odrzucone: zapamiętywanie kosmosu.
+- **Planety: nasze 24 zdjęcia i ryciny w grubych pikselach i kolorach z makiety**, ta sama przy projekcie w obu wersjach. Odrzucone: szukanie gotowych pikselowych planet na CC0.
+- **Założenia pokazane w streszczeniu i przyjęte:** PS otwiera kartę słońca; podpowiedź „Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.”; strzałki po ostatnim projekcie wracają do pierwszego; słońce ze zdjęcia z domeny publicznej, gwiazdy w CSS; na razie bez planety z pierścieniem; więcej projektów = kolejna orbita; pusta lista = słońce i „Projekty wkrótce”; błąd danych = komunikat jak w jasnej.
+- **Nie robimy:** dźwięków, linku do pojedynczej karty, dziennej wersji kosmosu, zmian w wersji jasnej poza gwiazdką.
