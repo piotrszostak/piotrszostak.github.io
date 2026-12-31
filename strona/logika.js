@@ -104,8 +104,8 @@ export function sprawdzDane(w) {
 	return /** @type {import("../typy").Dane} */ (w);
 }
 
-// Planety przy numerach, w kolejności projektów; pliki w `grafiki/planety/`.
-const PLANETY = [
+// Planety przy numerach, w kolejności projektów; pliki w `grafiki/planety/` i `kosmos/grafiki/`.
+export const PLANETY = [
 	"mars-kanaly-1",
 	"mars-kanaly-2",
 	"wnetrze-ziemi",
@@ -130,6 +130,16 @@ const PLANETY = [
 	"ksiezyc-1647",
 	"ksiezyc-1645",
 	"enceladus",
+];
+
+// Kolory planet i kart wersji kosmicznej, po kolei; używa ich też narzedzia/planety/piksele.mjs.
+export const KOLORY = [
+	"#46b4f7",
+	"#b07cff",
+	"#ffa44f",
+	"#5fe0a0",
+	"#ff7aa2",
+	"#cdd5f2",
 ];
 
 /**

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Pobiera 24 oryginały planet z Wikimedia Commons do oryginaly/planety/. Istniejące pliki pomija.
-# Nazwa pliku = numer planety w przerob.mjs.
+# Pobiera 24 oryginały planet i słońce z Wikimedia Commons do oryginaly/planety/. Istniejące pliki pomija.
+# Nazwa pliku = numer planety w lista.mjs.
 set -eu
 cel="$(dirname "$0")/../../oryginaly/planety"
 mkdir -p "$cel"
@@ -36,5 +36,6 @@ done <<'LISTA'
 52.jpg c/c9/Iapetus_as_seen_by_the_Cassini_probe_-_20071008.jpg/500px-Iapetus_as_seen_by_the_Cassini_probe_-_20071008.jpg
 53.jpg 2/25/Titan_globe.jpg/500px-Titan_globe.jpg
 54.jpg a/a6/Triton_moon_mosaic_Voyager_2_(large).jpg/500px-Triton_moon_mosaic_Voyager_2_(large).jpg
+slonce.jpg b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg/500px-The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg
 LISTA
-echo "Gotowe: $(ls "$cel" | wc -l) z 24"
+echo "Gotowe: $(ls "$cel" | wc -l) z 25"

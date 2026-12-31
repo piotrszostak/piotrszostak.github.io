@@ -45,3 +45,19 @@
 	font-display: swap;
 	src: url("czcionki/SpaceMono-Bold.ttf") format("truetype");
 }
+
+@font-face {
+	font-family: "Press Start 2P";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("czcionki/PressStart2P-Regular.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Pixelify Sans";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("czcionki/PixelifySans-Variable.ttf") format("truetype");
+}

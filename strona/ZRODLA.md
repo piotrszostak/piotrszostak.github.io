@@ -10,6 +10,13 @@ Pobrane 2026-12-20 z repozytorium [google/fonts](https://github.com/google/fonts
 | `AtkinsonHyperlegible-Regular.ttf`, `-Bold.ttf`, `-Italic.ttf` | `ofl/atkinsonhyperlegible/` | OFL 1.1, © 2020 Braille Institute of America, Inc. – `OFL-AtkinsonHyperlegible.txt` |
 | `SpaceMono-Regular.ttf`, `SpaceMono-Bold.ttf`                  | `ofl/spacemono/`            | OFL 1.1, © 2016 The Space Mono Project Authors – `OFL-SpaceMono.txt`                |
 
+Czcionki wersji kosmicznej, pobrane 2026-12-31 z tego samego repozytorium (czubek gałęzi `main` w chwili pobrania: `d50d12f162efc7bde4ce60f64b03949c56c9f317`), licencja OFL 1.1:
+
+| Plik                        | Źródło                                                                | Licencja                                                                    |
+| --------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `PressStart2P-Regular.ttf`  | `ofl/pressstart2p/`                                                   | OFL 1.1, © 2012 The Press Start 2P Project Authors – `OFL-PressStart2P.txt` |
+| `PixelifySans-Variable.ttf` | `ofl/pixelifysans/` (`PixelifySans[wght].ttf`, zmieniona nazwa pliku) | OFL 1.1, © 2021 The Pixelify Sans Project Authors – `OFL-PixelifySans.txt`  |
+
 ## Grafiki (`grafiki/`)
 
 | Plik          | Źródło                                                                                                                                                                                                                                                                                   | Licencja                   |
@@ -52,3 +59,8 @@ Wszystkie z Wikimedia Commons, pobrane 2026-12-21 jako miniatury do 500 px i prz
 | `ksiezyc-1647.png`        | [Hevelius Map of the Moon 1647.jpg](https://commons.wikimedia.org/wiki/File:Hevelius_Map_of_the_Moon_1647.jpg)                                                   | Jan Heweliusz                                        | PD-old-100                  |
 | `ksiezyc-1645.png`        | [Moon by Johannes hevelius 1645.PNG](https://commons.wikimedia.org/wiki/File:Moon_by_Johannes_hevelius_1645.PNG)                                                 | Jan Heweliusz                                        | PD-Art, PD-old-auto-expired |
 | `enceladus.png`           | [Enceladusstripes cassini-edit1.jpg](https://commons.wikimedia.org/wiki/File:Enceladusstripes_cassini-edit1.jpg)                                                 | NASA/JPL/Space Science Institute                     | PD-USGov-NASA               |
+
+## Grafiki wersji kosmicznej (`kosmos/grafiki/`)
+
+- **24 planety**: te same oryginały i licencje co w tabeli „Planety przy projektach”, zmniejszone do 38–48 px, z nałożonym cieniem i paletą sześciu kolorów (`narzedzia/planety/piksele.mjs`).
+- **`slonce.png`**: [The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg](https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg) (Wikimedia Commons), autor: NASA/SDO (AIA), szablon PD-USGov-NASA; miniatura 500 px pobrana 2026-12-31, zmniejszona do 72 px tym samym skryptem.
