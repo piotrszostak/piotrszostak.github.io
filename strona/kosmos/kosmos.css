@@ -70,6 +70,31 @@
 	initial-value: 0deg;
 }
 
+/* Kolory kamyków czyta kamyki.js; dzięki typowi dostaje gotowy kolor, a nie wzór. */
+@property --kamyk-maly {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: transparent;
+}
+
+@property --kamyk-sredni {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: transparent;
+}
+
+@property --kamyk-duzy {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: transparent;
+}
+
+@property --kamyk-cien {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: transparent;
+}
+
 * {
 	box-sizing: border-box;
 }
@@ -349,7 +374,6 @@ main {
 
 /* Środek słońca i orbit jest nieco nad środkiem układu, bo nazwy są pod planetami. */
 .orbita,
-.kamyk,
 .slonce,
 .miejsce {
 	/* Pole największej planety w układzie: orbity są wspólne dla dużych i małych. */
@@ -366,43 +390,49 @@ main {
 	top: calc(50% - (var(--maks-dol) - var(--maks-gora)) / 2);
 }
 
+/* Niewidoczna: daje tylko miejsce i kolory kamykom, które rysuje kamyki.js.
+   --blask 100% barwi je kolorem wyróżnionej planety. */
 .orbita {
+	--c: var(--linia);
+	--blask: 0%;
+	--kamyk-maly: color-mix(
+		in srgb,
+		color-mix(in srgb, var(--c) 70%, var(--niebo)) var(--blask),
+		var(--linia)
+	);
+	--kamyk-sredni: color-mix(in srgb, var(--c) var(--blask), var(--przygaszony));
+	--kamyk-duzy: color-mix(
+		in srgb,
+		var(--c) var(--blask),
+		color-mix(in srgb, var(--pomarancz) 60%, var(--niebo))
+	);
+	--kamyk-cien: color-mix(
+		in srgb,
+		color-mix(in srgb, var(--c) 50%, var(--niebo)) var(--blask),
+		color-mix(in srgb, var(--pomarancz) 30%, var(--niebo))
+	);
 	width: calc(2 * var(--rx));
 	height: calc(2 * var(--ry));
-	border: 2px dashed var(--linia);
-	border-radius: 50%;
 	transform: translate(-50%, -50%);
+}
+
+/* Pas planetoid między słońcem a orbitami. */
+.pas {
+	--orbita-x: 0.47;
+	--orbita-y: 0.65;
 }
 
 .luk {
 	display: none;
 }
 
-/* Pas planetoid między słońcem a orbitami; krąży dwa razy szybciej niż planety. */
-.kamyk {
-	--orbita-x: calc(0.47 * var(--odchyl));
-	--orbita-y: calc(0.65 * var(--odchyl));
-	--alfa: calc(2 * var(--obrot) + var(--kat));
-	--bok: 3px;
-	width: var(--bok);
-	height: var(--bok);
-	background: var(--linia);
+#orbity canvas {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
 	pointer-events: none;
-	transform: translate(
-		round(cos(var(--alfa)) * var(--rx), 1px),
-		round(sin(var(--alfa)) * var(--ry), 1px)
-	);
-}
-
-.kamyk.sredni {
-	--bok: 4px;
-	background: var(--przygaszony);
-}
-
-.kamyk.duzy {
-	--bok: 6px;
-	background: color-mix(in srgb, var(--pomarancz) 60%, var(--niebo));
-	box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--pomarancz) 30%, var(--niebo));
 }
 
 .slonce {
@@ -505,7 +535,7 @@ main {
 }
 
 @container uklad (min-width: 1200px) and (min-height: 730px) {
-	.uklad:not([data-orbity="3"]) :is(.orbita, .kamyk, .slonce, .miejsce) {
+	.uklad:not([data-orbity="3"]) :is(.orbita, .slonce, .miejsce) {
 		--maks-szer: var(--pole-szer-duze);
 		--maks-gora: var(--pole-gora-duze);
 		--maks-dol: var(--pole-dol-duze);
@@ -530,7 +560,7 @@ main {
 	line-height: 1.5;
 }
 
-/* Tło przerywa linię orbity pod nazwą. */
+/* Tło zasłania kamyki orbity pod nazwą. */
 .nazwa {
 	max-width: 100%;
 	overflow-wrap: anywhere;
@@ -972,7 +1002,7 @@ html:has(.karta[open]) body {
 	.uklad:has([data-orbita="2"] .planeta:focus-visible) .elipsa[data-orbita="2"],
 	.uklad:has([data-orbita="3"] .planeta:focus-visible)
 		.elipsa[data-orbita="3"] {
-		border-color: var(--c);
+		--blask: 100%;
 	}
 
 	/* Obrys wokół samej nazwy: urosła tarcza wystaje poza pole planety. */
@@ -1006,7 +1036,7 @@ html:has(.karta[open]) body {
 	.uklad:has([data-orbita="1"] .planeta:hover) .elipsa[data-orbita="1"],
 	.uklad:has([data-orbita="2"] .planeta:hover) .elipsa[data-orbita="2"],
 	.uklad:has([data-orbita="3"] .planeta:hover) .elipsa[data-orbita="3"] {
-		border-color: var(--c);
+		--blask: 100%;
 	}
 
 	.scena:has(.planeta:hover) + .podpowiedz {
@@ -1141,7 +1171,7 @@ html:has(.karta[open]) body {
 	}
 
 	.elipsa,
-	.kamyk {
+	.pas {
 		display: none;
 	}
 

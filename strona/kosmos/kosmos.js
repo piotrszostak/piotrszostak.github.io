@@ -17,6 +17,7 @@ import {
 	zapamietaj,
 	zapamietane,
 } from "../wspolne.js";
+import { pokazKamyki } from "./kamyki.js";
 
 /** @typedef {import("../../typy").Jezyk} Jezyk */
 
@@ -59,27 +60,14 @@ function ustawOrbite(el, orbita) {
 	el.style.setProperty("--orbita-y", String(orbita.y));
 }
 
-const KAMYKI = 130;
-
-/** Pas planetoid: rozrzut z ułamków złotego podziału, więc zawsze ten sam i bez skupisk. */
-function zbudujPas() {
-	return Array.from({ length: KAMYKI }, (_, i) => {
-		const los = (/** @type {number} */ k) => ((i + 1) * k) % 1;
-		const kamyk = document.createElement("div");
-		const wielkosc = los(0.56984);
-		kamyk.className = "kamyk";
-		if (wielkosc < 0.12) kamyk.classList.add("duzy");
-		else if (wielkosc < 0.45) kamyk.classList.add("sredni");
-		kamyk.style.setProperty("--kat", `${(los(0.618034) * 360).toFixed(1)}deg`);
-		kamyk.style.setProperty(
-			"--odchyl",
-			(0.92 + 0.16 * los(0.754878)).toFixed(3),
-		);
-		return kamyk;
-	});
+/** Bez ramki i tła: CSS liczy z niej tylko miejsce orbity. @param {string} klasa */
+function nowaLinia(klasa) {
+	const linia = document.createElement("div");
+	linia.className = `orbita ${klasa}`;
+	return linia;
 }
 
-/** Linia orbity bierze kolor swojej wyróżnionej planety. @param {HTMLElement} miejsce */
+/** Orbita bierze kolor swojej wyróżnionej planety. @param {HTMLElement} miejsce */
 function pokolorujOrbite(miejsce) {
 	/** @type {HTMLElement | null} */
 	const linia = orbity.querySelector(
@@ -96,23 +84,23 @@ function zbudujUklad(d) {
 	uklad.dataset.orbity = String(ile);
 	const promienie = ile > 0 ? ORBITY[ile - 1] : [];
 	uklad.style.setProperty("--ile", String(d.projekty.length));
-	// Dwa zestawy linii, CSS pokazuje jeden: elipsy w szerokim oknie, łuk każdej planety w wąskim.
-	orbity.replaceChildren(
-		...zbudujPas(),
+	// Dwa zestawy orbit, CSS pokazuje jeden: elipsy w szerokim oknie, łuk każdej planety w wąskim.
+	const linie = [
+		nowaLinia("pas"),
 		...promienie.map((promien, i) => {
-			const linia = document.createElement("div");
-			linia.className = "orbita elipsa";
+			const linia = nowaLinia("elipsa");
 			linia.dataset.orbita = String(i + 1);
 			ustawOrbite(linia, promien);
 			return linia;
 		}),
 		...miejsca.map((_, i) => {
-			const linia = document.createElement("div");
-			linia.className = "orbita luk";
+			const linia = nowaLinia("luk");
 			linia.style.setProperty("--i", String(i));
 			return linia;
 		}),
-	);
+	];
+	const plotno = document.createElement("canvas");
+	orbity.replaceChildren(...linie, plotno);
 	// Nazwy, grafiki i podpisy planet nie zależą od języka, więc układ powstaje raz.
 	planety.replaceChildren(
 		...projektyDoWidoku(d.projekty, jezyk).map((p, i) => {
@@ -138,7 +126,7 @@ function zbudujUklad(d) {
 			planeta.setAttribute("aria-describedby", `podpis-${i}`);
 			planeta.addEventListener("pointerenter", () => pokolorujOrbite(miejsce));
 			planeta.addEventListener("focus", () => pokolorujOrbite(miejsce));
-			// Na tej samej orbicie może stać planeta z fokusem – linia wraca do jej koloru.
+			// Na tej samej orbicie może stać planeta z fokusem – orbita wraca do jej koloru.
 			planeta.addEventListener("pointerleave", () => {
 				const zFokusem = planety.querySelector(
 					".miejsce:has(.planeta:focus-visible)",
@@ -149,6 +137,9 @@ function zbudujUklad(d) {
 			return kopia;
 		}),
 	);
+	const przerysuj = pokazKamyki(uklad, linie, plotno);
+	for (const zdarzenie of ["pointerover", "pointerout", "focusin", "focusout"])
+		planety.addEventListener(zdarzenie, przerysuj);
 }
 
 /**

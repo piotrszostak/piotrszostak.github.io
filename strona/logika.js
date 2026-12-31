@@ -211,3 +211,76 @@ export function rozklad(n) {
 	});
 	return miejsca;
 }
+
+/**
+ * @typedef {object} Kamyk
+ * @property {number} kat w radianach
+ * @property {number} odchyl od orbity, -1 do 1 rozrzutu
+ * @property {number} wielkosc indeks w `KAMYK.boki`
+ */
+
+/** @typedef {{ rx: number, ry: number }} Osie półosie orbity w px */
+
+// Boki kwadratów w px, od najmniejszego; cień ma tylko największy.
+export const KAMYK = { boki: [3, 4, 6], cien: 2, coIle: 12 };
+
+// Pas planetoid: rozrzut jako część półosi, prędkość względem planet.
+export const PAS = { ile: 130, rozrzut: 0.08, predkosc: 2 };
+
+/**
+ * Rozrzut z ułamków złotego podziału, więc zawsze ten sam i bez skupisk.
+ * @param {number} ile
+ * @param {number} ziarno inne dla każdej orbity
+ * @returns {Kamyk[]}
+ */
+export function kamykiOrbity(ile, ziarno) {
+	return Array.from({ length: ile }, (_, i) => {
+		const los = (/** @type {number} */ k) => ((i + 1 + 1000 * ziarno) * k) % 1;
+		const wielkosc = los(0.56984);
+		return {
+			kat: los(0.618034) * 2 * Math.PI,
+			odchyl: 2 * los(0.754878) - 1,
+			wielkosc: wielkosc < 0.12 ? 2 : wielkosc < 0.45 ? 1 : 0,
+		};
+	});
+}
+
+/**
+ * Miejsce względem środka orbity, w całych px.
+ * @param {Kamyk} kamyk
+ * @param {Osie & { dx: number, dy: number }} orbita `dx`, `dy` – największy odchył w px
+ * @param {number} obrot w radianach
+ */
+export function miejsceKamyka({ kat, odchyl }, { rx, ry, dx, dy }, obrot) {
+	return {
+		x: Math.round(Math.cos(kat + obrot) * (rx + odchyl * dx)),
+		y: Math.round(Math.sin(kat + obrot) * (ry + odchyl * dy)),
+	};
+}
+
+/**
+ * Obwód elipsy, przybliżenie Ramanujana.
+ * @param {number} rx
+ * @param {number} ry
+ */
+export function obwodElipsy(rx, ry) {
+	return Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+}
+
+const ROZRZUT_MAKS = 7;
+const ODSTEP_PASOW = 8;
+
+/**
+ * Największy odchył kamyków w px, przy którym pasy sąsiednich orbit się nie stykają.
+ * @param {readonly Osie[]} orbity od wewnętrznej
+ */
+export function rozrzutKamykow(orbity) {
+	const przerwa = Math.min(
+		...orbity
+			.slice(1)
+			.map((o, i) => Math.min(o.rx - orbity[i].rx, o.ry - orbity[i].ry)),
+	);
+	// Piksel zapasu na zaokrąglenie miejsc kamyków.
+	const zajete = Math.max(...KAMYK.boki) + KAMYK.cien + ODSTEP_PASOW + 1;
+	return Math.min(ROZRZUT_MAKS, Math.max(0, (przerwa - zajete) / 2));
+}

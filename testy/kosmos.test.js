@@ -2,11 +2,17 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+	KAMYK,
 	KOLORY,
+	kamykiOrbity,
+	miejsceKamyka,
 	ORBITY,
+	obwodElipsy,
+	PAS,
 	PLANETY,
 	projektyDoWidoku,
 	rozklad,
+	rozrzutKamykow,
 } from "../strona/logika.js";
 
 const KOSMOS = new URL("../strona/kosmos/", import.meta.url);
@@ -122,7 +128,7 @@ const PROG_NAJWIEKSZEGO = progUkladu(
 	`${BEZ_TRZECH}\\.slonce \\{\\s*--slonce: var\\(--slonce-najwieksze\\)`,
 );
 const PROG_PLANET = progUkladu(
-	`${BEZ_TRZECH}:is\\(\\.orbita, \\.kamyk, \\.slonce, \\.miejsce\\)`,
+	`${BEZ_TRZECH}:is\\(\\.orbita, \\.slonce, \\.miejsce\\)`,
 );
 const PROG_DUZEGO = zCss(/@container uklad \(min-height: (\d+)px\)/);
 const MIN = zCss(/--uklad-min: (\d+)px/);
@@ -451,14 +457,72 @@ test("wąskie okno: planety nie dotykają siebie ani słońca i mieszczą się n
 		}
 });
 
+test("kamyki: zawsze te same, inne na każdej orbicie, trzy wielkości, w granicach", () => {
+	assert.deepEqual(kamykiOrbity(300, 1), kamykiOrbity(300, 1));
+	assert.deepEqual(kamykiOrbity(300, 1).slice(0, 100), kamykiOrbity(100, 1));
+	assert.notDeepEqual(kamykiOrbity(100, 1), kamykiOrbity(100, 2));
+	for (const ziarno of [0, 1, 2, 3, 12]) {
+		const kamyki = kamykiOrbity(300, ziarno);
+		for (const { kat, odchyl } of kamyki) {
+			assert.ok(kat >= 0 && kat < 2 * Math.PI);
+			assert.ok(odchyl >= -1 && odchyl <= 1);
+		}
+		const ile = KAMYK.boki.map(
+			(_, w) => kamyki.filter(({ wielkosc }) => wielkosc === w).length / 300,
+		);
+		[0.55, 0.33, 0.12].forEach((udzial, w) => {
+			assert.ok(Math.abs(ile[w] - udzial) < 0.03, `ziarno ${ziarno}: ${ile}`);
+		});
+		// Równo dookoła: nigdzie nie ma dziury na kilka kamyków.
+		const katy = kamyki.map(({ kat }) => kat).sort((a, b) => a - b);
+		const przerwy = katy.map(
+			(k, i) => (katy[i + 1] ?? katy[0] + 2 * Math.PI) - k,
+		);
+		assert.ok(Math.max(...przerwy) < (3 * 2 * Math.PI) / 300);
+	}
+});
+
+test("obwód: koło dokładnie, spłaszczona elipsa prawie jak dwie średnice", () => {
+	assert.ok(Math.abs(obwodElipsy(100, 100) - 200 * Math.PI) < 1e-9);
+	assert.ok(Math.abs(obwodElipsy(100, 0) / 400 - 1) < 0.01);
+	assert.equal(obwodElipsy(0, 0), 0);
+});
+
+test("miejsce kamyka: obrót przesuwa zgodnie z zegarem, odchył w obu osiach, całe piksele", () => {
+	const kamyk = { kat: 0, odchyl: 1, wielkosc: 0 };
+	const orbita = { rx: 200, ry: 100, dx: 7, dy: 5 };
+	assert.deepEqual(miejsceKamyka(kamyk, orbita, 0), { x: 207, y: 0 });
+	assert.deepEqual(miejsceKamyka(kamyk, orbita, Math.PI / 2), { x: 0, y: 105 });
+	const { x, y } = miejsceKamyka({ ...kamyk, odchyl: -0.3 }, orbita, 1);
+	assert.ok(Number.isInteger(x) && Number.isInteger(y));
+});
+
+test("rozrzut: najwyżej 7 px, maleje z najmniejszą przerwą, nigdy poniżej zera", () => {
+	const kola = (/** @type {number[]} */ ...r) =>
+		r.map((promien) => ({ rx: promien, ry: promien }));
+	assert.equal(rozrzutKamykow([]), 7);
+	assert.equal(rozrzutKamykow(kola(100)), 7);
+	assert.equal(rozrzutKamykow(kola(100, 200)), 7);
+	assert.equal(rozrzutKamykow(kola(100, 125)), 4);
+	assert.equal(rozrzutKamykow(kola(100, 200, 225)), 4);
+	assert.equal(
+		rozrzutKamykow([
+			{ rx: 100, ry: 100 },
+			{ rx: 200, ry: 125 },
+		]),
+		4,
+	);
+	assert.equal(rozrzutKamykow(kola(100, 110)), 0);
+});
+
+/** Największy kamyk razem z cieniem, od jego miejsca w prawo i w dół. */
+const DUZY_KAMYK = Math.max(...KAMYK.boki) + KAMYK.cien;
+const PAS_X = zCss(/\.pas \{\s*--orbita-x: ([\d.]+);/);
+const PAS_Y = zCss(/\.pas \{[^}]*--orbita-y: ([\d.]+);/);
+
 test("pas planetoid leży między poświatą słońca a orbitami", () => {
-	const x = zCss(/--orbita-x: calc\(([\d.]+) \* var\(--odchyl\)\)/);
-	const y = zCss(/--orbita-y: calc\(([\d.]+) \* var\(--odchyl\)\)/);
-	const js = readFileSync(new URL("kosmos.js", KOSMOS), "utf8");
-	const odchyl = js.match(/\((0\.\d+) \+ (0\.\d+) \* los\(/);
-	assert.ok(odchyl);
-	const min = Number(odchyl[1]);
-	const maks = min + Number(odchyl[2]);
+	const min = 1 - PAS.rozrzut;
+	const maks = 1 + PAS.rozrzut;
 	for (const [szer, wys] of [...UKLADY, [PROG - 2 * MARGINES - 17, MIN]])
 		for (const ileOrbit of [1, 2, 3]) {
 			if (ileOrbit === 3 && wys < MIN_TRZY) continue;
@@ -466,11 +530,100 @@ test("pas planetoid leży między poświatą słońca a orbitami", () => {
 			const rx = szer / 2 - duze.szer / 2;
 			const ry = (wys - duze.gora - duze.dol) / 2;
 			const opis = `${szer}×${wys}, orbit ${ileOrbit}`;
-			// Największy kamyk ma z cieniem 8 px, licząc od jego miejsca w prawo i w dół.
-			assert.ok(min * Math.min(x * rx, y * ry) - 8 >= promien + poswiata, opis);
+			assert.ok(
+				min * Math.min(PAS_X * rx, PAS_Y * ry) - DUZY_KAMYK >=
+					promien + poswiata,
+				opis,
+			);
 			const pierwsza = ORBITY[ileOrbit - 1][0];
-			assert.ok(maks * x < pierwsza.x && maks * y < pierwsza.y, opis);
+			assert.ok(maks * PAS_X < pierwsza.x && maks * PAS_Y < pierwsza.y, opis);
 		}
+});
+
+/**
+ * Najmniejszy odstęp między kwadratami największych kamyków na brzegach dwóch pasów,
+ * w dowolnych miejscach obu orbit.
+ * @param {{ rx: number, ry: number, dx: number, dy: number }} wewn
+ * @param {{ rx: number, ry: number, dx: number, dy: number }} zewn
+ */
+function odstepPasow(wewn, zewn) {
+	const brzeg = (
+		/** @type {typeof wewn} */ orbita,
+		/** @type {number} */ odchyl,
+	) =>
+		Array.from({ length: 721 }, (_, i) =>
+			miejsceKamyka(
+				{ kat: (i * Math.PI) / 1440, odchyl, wielkosc: 2 },
+				orbita,
+				0,
+			),
+		);
+	const daleko = brzeg(zewn, -1);
+	let odstep = Number.POSITIVE_INFINITY;
+	for (const a of brzeg(wewn, 1))
+		for (const b of daleko)
+			odstep = Math.min(
+				odstep,
+				Math.hypot(
+					Math.max(Math.abs(a.x - b.x) - DUZY_KAMYK, 0),
+					Math.max(Math.abs(a.y - b.y) - DUZY_KAMYK, 0),
+				),
+			);
+	return odstep;
+}
+
+/** @param {{ rx: number, ry: number }[]} osie */
+const zRozrzutem = (osie) => {
+	const rozrzut = rozrzutKamykow(osie);
+	return osie.map((o) => ({ ...o, dx: rozrzut, dy: rozrzut }));
+};
+
+test("szerokie okno: pasy kamyków sąsiednich orbit nie zachodzą na siebie", () => {
+	for (const [szer, wys] of [...UKLADY, [PROG - 2 * MARGINES - 17, MIN]])
+		for (const ileOrbit of [1, 2, 3]) {
+			if (ileOrbit === 3 && wys < MIN_TRZY) continue;
+			const { duze } = rozmiary(ileOrbit, szer, wys);
+			const osie = (/** @type {number} */ x, /** @type {number} */ y) => ({
+				rx: (x * (szer - duze.szer)) / 2,
+				ry: (y * (wys - duze.gora - duze.dol)) / 2,
+			});
+			const pasy = zRozrzutem(
+				ORBITY[ileOrbit - 1].map(({ x, y }) => osie(x, y)),
+			);
+			const pas = osie(PAS_X, PAS_Y);
+			// Przy trzech orbitach pas planetoid sięga prawie pierwszej z nich (test wyżej).
+			if (ileOrbit < 3)
+				pasy.unshift({
+					...pas,
+					dx: PAS.rozrzut * pas.rx,
+					dy: PAS.rozrzut * pas.ry,
+				});
+			for (let o = 1; o < pasy.length; o++) {
+				const odstep = odstepPasow(pasy[o - 1], pasy[o]);
+				const opis = `${szer}×${wys}, orbit ${ileOrbit}, ${o}: ${odstep}`;
+				// Trzy orbity są tak blisko, że nawet bez rozrzutu nie ma tam 8 px.
+				if (ileOrbit < 3) assert.ok(odstep >= OBRYS, opis);
+				else assert.ok(odstep > 0, opis);
+			}
+		}
+});
+
+test("wąskie okno: łuki mają pełny rozrzut i nie zachodzą na siebie", () => {
+	for (const okno of [320, 375, 430, 768, PROG - 1]) {
+		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
+		const luki = zRozrzutem(
+			Array.from({ length: 12 }, (_, i) => {
+				const r = Math.hypot(
+					bok,
+					SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
+				);
+				return { rx: r, ry: r };
+			}),
+		);
+		assert.equal(luki[0].dx, 7);
+		for (let i = 1; i < luki.length; i++)
+			assert.ok(odstepPasow(luki[i - 1], luki[i]) >= OBRYS, `${okno}, ${i}`);
+	}
 });
 
 test("głębia: warstwa drobnych gwiazd wystaje poza okno dalej, niż się przesuwa", () => {
