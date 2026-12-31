@@ -86,6 +86,10 @@ const GORA_DUZE = zCss(/--pole-gora-duze: (\d+)px/);
 const DOL_DUZE = zCss(/--pole-dol-duze: (\d+)px/);
 const OBRAZ = zCss(/--obraz: (\d+)px/);
 const OBRAZ_DUZY = zCss(/--obraz-duzy: (\d+)px/);
+const SKALA_MALEJ = zCss(/--skala: (1);/);
+const SKALA_DUZEJ = zCss(/--skala: (1\.\d+);/);
+const STOPIEN = zCss(/--stopien: ([\d.]+);/);
+const OPAD_NAZWY = zCss(/--opad-nazwy: (\d+)px/);
 const SLONCE = zCss(/--slonce-male: (\d+)px/);
 const SLONCE_DUZE = zCss(/--slonce-duze: (\d+)px/);
 const SLONCE_NAJWIEKSZE = zCss(/--slonce-najwieksze: (\d+)px/);
@@ -300,12 +304,66 @@ test("grafiki są powiększane całkowitą krotnością, a tarcza mieści się w
 	assert.equal(OBRAZ, 2 * PIKSELE_PLANETY);
 	assert.equal(OBRAZ_DUZY, 3 * PIKSELE_PLANETY);
 	// Obrazek ma już 2x (gęstość 0,5x w srcset).
-	assert.equal(2 * zCss(/transform: scale\((1[\d.]*)\)/), 3);
+	assert.equal(2 * SKALA_DUZEJ, 3);
 	const odstep = zCss(/--o4: (\d+)px/);
 	assert.equal(GORA, OBRAZ / 2 + odstep);
 	assert.equal(GORA_DUZE, OBRAZ_DUZY / 2 + odstep);
 	assert.equal(DOL_DUZE - GORA_DUZE, DOL - GORA);
 	assert.ok(SZER_DUZE >= OBRAZ_DUZY);
+});
+
+test("wyróżniona planeta: całkowita krotność, a urosła tarcza nie wchodzi na nazwę", () => {
+	const przerwa = zCss(/\.planeta \{[^}]*\bgap: var\(--o(\d+)\)/);
+	for (const [skala, obraz, krotnosc] of [
+		[SKALA_MALEJ, OBRAZ, 3],
+		[SKALA_DUZEJ, OBRAZ_DUZY, 4],
+	]) {
+		// Obrazek ma już 2x (gęstość 0,5x w srcset).
+		assert.equal(2 * (skala + STOPIEN), krotnosc);
+		const promien = (krotnosc * PIKSELE_PLANETY) / 2;
+		const goraNazwy = obraz / 2 + przerwa + OPAD_NAZWY;
+		assert.ok(goraNazwy - promien >= OBRYS, `${krotnosc}x`);
+	}
+});
+
+test("krążenie ma 15 skoków na sekundę", () => {
+	const skoki = zCss(/animation: krazenie [^;]*steps\((\d+)\)/);
+	assert.equal(skoki / zCss(/--czas-obiegu: (\d+)s/), 15);
+});
+
+test("podpis nie wychodzi poza okno z boku ani z dołu", () => {
+	const min = zCss(/--podpis-min: (\d+)px/);
+	const maks = zCss(/--podpis-maks: (\d+)px/);
+	// Pod układem jest 79 px na ukrytą wtedy podpowiedź: 20 + (4 + 27 + 4) + 24.
+	const podUkladem = 79;
+	// Najdłuższe tagi w dane.json mają 270 px, dopełnienie po bokach razem 16 px.
+	const jedenWiersz = 270 + 2 * OBRYS;
+	assert.ok(jedenWiersz <= maks);
+	for (const [szer, wys] of [...UKLADY, [PROG - 2 * MARGINES - 17, MIN]])
+		for (const ileOrbit of [1, 2]) {
+			const { duze } = rozmiary(ileOrbit, szer, wys);
+			const { x, y } = ORBITY[ileOrbit - 1][ileOrbit - 1];
+			for (let kat = 0; kat < 360; kat++) {
+				const rad = (kat * Math.PI) / 180;
+				const tx = Math.cos(rad) * x * (szer / 2 - duze.szer / 2);
+				const ty = Math.sin(rad) * y * (wys - duze.gora - duze.dol) * 0.5;
+				const doBrzegu = szer / 2 + MARGINES - OBRYS;
+				const podpis = Math.min(
+					Math.max(min, 2 * (doBrzegu - Math.abs(tx))),
+					maks,
+				);
+				const zasieg = doBrzegu - podpis / 2;
+				const srodek = Math.min(Math.max(tx, -zasieg), zasieg);
+				const opis = `${szer}×${wys}, kąt ${kat}`;
+				assert.ok(Math.abs(srodek) + podpis / 2 <= doBrzegu + 1e-9, opis);
+				// Przycisk wystaje z pola o 2,5 px, odstęp 8 px, dopełnienie i ramka 2 × 2 px
+				// i 2 px; wiersz języka 15 px, tagów 20 px.
+				const wiersze = podpis >= jedenWiersz ? 1 : 2;
+				const dol = 2.5 + OPAD_NAZWY + 8 + 6 + 15 + 20 * wiersze;
+				const zapas = (wys - duze.gora - duze.dol) / 2 - ty;
+				assert.ok(dol <= zapas + podUkladem, opis);
+			}
+		}
 });
 
 test("duże rozmiary nie włączają się w wąskim oknie", () => {

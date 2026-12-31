@@ -31,7 +31,7 @@ Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta:
 - [x] 5. Telefon: łuki w dół – (Opus, niski)
 - [x] 6. Uwagi po obejrzeniu: nazwisko tylko w pasku, karty bez strzałek – (ja)
 - [x] 7. Komputer: większe słońce, różne rozmiary planet, nowe orbity – (Opus, niski)
-- [ ] 8. Komputer: najechanie z podpisem, okrążenie 90 s – (Opus, niski)
+- [x] 8. Komputer: najechanie z podpisem, okrążenie 90 s – (Opus, niski)
 - [ ] 9. Komputer: mgławica i pas planetoid – (ja: wybór wyglądu)
 - [ ] 10. Komputer: kometa, głębia za myszą, pulsowanie słońca – (Opus, niski)
 - [ ] 11. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)

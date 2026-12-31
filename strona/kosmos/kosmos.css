@@ -43,6 +43,13 @@
 	--pole-gora-duze: 76px;
 	--pole-dol-duze: 102px;
 	--obraz-duzy: 144px;
+	/* Wyróżniona planeta: obrazek z srcset ma już 2x, więc 0,5 to o jeden stopień pikseli
+	   więcej. Tarcza rośnie wtedy o 24 px w dół i o tyle zsuwa się nazwa. */
+	--stopien: 0.5;
+	--opad-nazwy: 24px;
+	/* W 196 px tagi mieszczą się w dwóch wierszach, w 360 px w jednym. */
+	--podpis-min: 196px;
+	--podpis-maks: 360px;
 	--slonce-male: 144px;
 	--slonce-duze: 216px;
 	--slonce-najwieksze: 288px;
@@ -51,7 +58,7 @@
 	--krok-w-dol: 115px;
 	--od-srodka: 23cqi;
 	--od-srodka-maks: 200px;
-	--czas-obiegu: 180s;
+	--czas-obiegu: 90s;
 }
 
 @property --obrot {
@@ -319,15 +326,14 @@ main {
 
 .miejsce {
 	--alfa: calc(var(--obrot) + var(--kat));
+	--tx: round(cos(var(--alfa)) * var(--rx), 1px);
+	--skala: 1;
 	width: var(--pole-szer);
 	height: calc(var(--pole-gora) + var(--pole-dol));
 	margin-inline-start: calc(var(--pole-szer) / -2);
 	margin-block-start: calc(var(--pole-gora) * -1);
 	/* Całe piksele, bo między nimi pikselowa grafika by się zniekształcała. */
-	transform: translate(
-		round(cos(var(--alfa)) * var(--rx), 1px),
-		round(sin(var(--alfa)) * var(--ry), 1px)
-	);
+	transform: translate(var(--tx), round(sin(var(--alfa)) * var(--ry), 1px));
 }
 
 .planeta {
@@ -365,11 +371,8 @@ main {
 		--pole-gora: var(--pole-gora-duze);
 		--pole-dol: var(--pole-dol-duze);
 		--obraz: var(--obraz-duzy);
-	}
-
-	/* Obrazek ma już 2x z srcset, razem 3x. */
-	.uklad:not([data-orbity="3"]) .miejsce:nth-child(odd) img {
-		transform: scale(1.5);
+		/* Obrazek ma już 2x z srcset, razem 3x. */
+		--skala: 1.5;
 	}
 }
 
@@ -404,7 +407,9 @@ main {
 	.x:hover {
 		color: var(--roz);
 	}
+}
 
+@media (width < 860px) and (hover: hover) {
 	.planeta:hover .nazwa {
 		color: var(--roz);
 	}
@@ -720,11 +725,136 @@ html:has(.karta[open]) body {
 	}
 }
 
+/* Język i tagi pod nazwą wyróżnionej planety, tylko w szerokim oknie. */
+.podpis {
+	display: none;
+}
+
+.podpis p {
+	margin: 0;
+}
+
+.podpis .tagi {
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+/* Szerokie okno: planeta pod myszą albo z fokusem rośnie, jej orbita świeci, a pod nazwą
+   jest podpis. */
+@media (width >= 860px) {
+	.planeta img {
+		transform: scale(calc(var(--skala) + var(--powiekszenie, 0)));
+	}
+
+	.nazwa {
+		transform: translateY(var(--przesuniecie, 0));
+	}
+
+	/* Stoi zaraz za przyciskiem, na środku planety. Przy brzegu okna najpierw się zwęża,
+	   a od najmniejszej szerokości odsuwa się od brzegu. */
+	.podpis {
+		--do-brzegu: calc(50cqi + var(--o24) - var(--o8));
+		--szer: clamp(
+			var(--podpis-min),
+			2 *
+			(var(--do-brzegu) - max(var(--tx), -1 * var(--tx))),
+			var(--podpis-maks)
+		);
+		--zasieg: calc(var(--do-brzegu) - var(--szer) / 2);
+		position: absolute;
+		left: 50%;
+		width: max-content;
+		max-width: var(--szer);
+		/* Miejsce na obrys fokusu wokół nazwy. */
+		margin-block-start: var(--o8);
+		padding: var(--o2) var(--o8);
+		/* Ramka jak w karcie projektu, o połowę cieńsza: podpis bywa na tle słońca. */
+		background: var(--karta);
+		box-shadow:
+			0 -2px 0 0 var(--c),
+			0 2px 0 0 var(--c),
+			-2px 0 0 0 var(--c),
+			2px 0 0 0 var(--c);
+		display: var(--podpis, none);
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		pointer-events: none;
+		transform: translate(
+			calc(
+				-50% +
+				clamp(-1 * var(--zasieg), var(--tx), var(--zasieg)) -
+				var(--tx)
+			),
+			var(--opad-nazwy)
+		);
+	}
+
+	.miejsce:has(.planeta:focus-visible) {
+		--powiekszenie: var(--stopien);
+		--przesuniecie: var(--opad-nazwy);
+		--podpis: flex;
+		z-index: 1;
+	}
+
+	.uklad:has([data-orbita="1"] .planeta:focus-visible) .elipsa[data-orbita="1"],
+	.uklad:has([data-orbita="2"] .planeta:focus-visible) .elipsa[data-orbita="2"],
+	.uklad:has([data-orbita="3"] .planeta:focus-visible)
+		.elipsa[data-orbita="3"] {
+		border-color: var(--c);
+	}
+
+	/* Obrys wokół samej nazwy: urosła tarcza wystaje poza pole planety. */
+	.planeta:focus-visible {
+		outline: none;
+	}
+
+	.planeta:focus-visible .nazwa {
+		outline: 4px dashed var(--fiolet);
+		outline-offset: 2px;
+	}
+
+	/* Więcej miejsca pod układem: mieści podpis planety stojącej na samym dole. */
+	.podpowiedz {
+		margin-block: var(--o20) var(--o24);
+	}
+
+	.scena:has(.planeta:focus-visible) + .podpowiedz {
+		visibility: hidden;
+	}
+}
+
+@media (width >= 860px) and (hover: hover) {
+	.miejsce:has(.planeta:hover) {
+		--powiekszenie: var(--stopien);
+		--przesuniecie: var(--opad-nazwy);
+		--podpis: flex;
+		z-index: 1;
+	}
+
+	.uklad:has([data-orbita="1"] .planeta:hover) .elipsa[data-orbita="1"],
+	.uklad:has([data-orbita="2"] .planeta:hover) .elipsa[data-orbita="2"],
+	.uklad:has([data-orbita="3"] .planeta:hover) .elipsa[data-orbita="3"] {
+		border-color: var(--c);
+	}
+
+	.scena:has(.planeta:hover) + .podpowiedz {
+		visibility: hidden;
+	}
+}
+
+@media (width >= 860px) and (prefers-reduced-motion: no-preference) {
+	.planeta img,
+	.nazwa {
+		transition: transform var(--czas-karty) steps(2);
+	}
+}
+
 /* Szerokie okno: planety krążą. */
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
 	.uklad {
-		/* 2700 skoków w 180 s to 15 na sekundę. */
-		animation: krazenie var(--czas-obiegu) steps(2700) infinite;
+		/* 1350 skoków w 90 s to 15 na sekundę. */
+		animation: krazenie var(--czas-obiegu) steps(1350) infinite;
 	}
 
 	.uklad:has(:focus-visible),

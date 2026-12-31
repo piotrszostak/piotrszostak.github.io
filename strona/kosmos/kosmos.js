@@ -49,6 +49,15 @@ function ustawOrbite(el, orbita) {
 	el.style.setProperty("--orbita-y", String(orbita.y));
 }
 
+/** Linia orbity bierze kolor swojej wyróżnionej planety. @param {HTMLElement} miejsce */
+function pokolorujOrbite(miejsce) {
+	/** @type {HTMLElement | null} */
+	const linia = orbity.querySelector(
+		`.elipsa[data-orbita="${miejsce.dataset.orbita}"]`,
+	);
+	linia?.style.setProperty("--c", miejsce.style.getPropertyValue("--c"));
+}
+
 /** @param {import("../../typy").Dane} d */
 function zbudujUklad(d) {
 	slonce.disabled = d.imie.trim() === "";
@@ -59,9 +68,10 @@ function zbudujUklad(d) {
 	uklad.style.setProperty("--ile", String(d.projekty.length));
 	// Dwa zestawy linii, CSS pokazuje jeden: elipsy w szerokim oknie, łuk każdej planety w wąskim.
 	orbity.replaceChildren(
-		...promienie.map((promien) => {
+		...promienie.map((promien, i) => {
 			const linia = document.createElement("div");
 			linia.className = "orbita elipsa";
+			linia.dataset.orbita = String(i + 1);
 			ustawOrbite(linia, promien);
 			return linia;
 		}),
@@ -72,7 +82,7 @@ function zbudujUklad(d) {
 			return linia;
 		}),
 	);
-	// Nazwy i grafiki planet nie zależą od języka, więc układ powstaje raz.
+	// Nazwy, grafiki i podpisy planet nie zależą od języka, więc układ powstaje raz.
 	planety.replaceChildren(
 		...projektyDoWidoku(d.projekty, jezyk).map((p, i) => {
 			const kopia = /** @type {DocumentFragment} */ (
@@ -82,12 +92,28 @@ function zbudujUklad(d) {
 				/** @type {HTMLElement} */ (kopia.querySelector(s));
 			const miejsce = w(".miejsce");
 			ustawOrbite(miejsce, promienie[miejsca[i].orbita - 1]);
+			miejsce.dataset.orbita = String(miejsca[i].orbita);
+			miejsce.style.setProperty("--c", p.kolor);
 			miejsce.style.setProperty("--i", String(i));
 			miejsce.style.setProperty("--kat", `${miejsca[i].kat}deg`);
 			// Gęstość 0,5x: przeglądarka sama pokazuje plik dokładnie dwa razy większy.
 			/** @type {HTMLImageElement} */ (w("img")).srcset = `${p.piksele} 0.5x`;
 			w(".nazwa").textContent = p.name;
+			w(".numer").textContent = p.lang;
+			if (p.tags) w(".tagi").textContent = p.tags;
+			else w(".tagi").remove();
+			w(".podpis").id = `podpis-${i}`;
 			const planeta = w(".planeta");
+			planeta.setAttribute("aria-describedby", `podpis-${i}`);
+			planeta.addEventListener("pointerenter", () => pokolorujOrbite(miejsce));
+			planeta.addEventListener("focus", () => pokolorujOrbite(miejsce));
+			// Na tej samej orbicie może stać planeta z fokusem – linia wraca do jej koloru.
+			planeta.addEventListener("pointerleave", () => {
+				const zFokusem = planety.querySelector(
+					".miejsce:has(.planeta:focus-visible)",
+				);
+				if (zFokusem instanceof HTMLElement) pokolorujOrbite(zFokusem);
+			});
 			planeta.addEventListener("click", () => otworzProjekt(i, planeta));
 			return kopia;
 		}),
