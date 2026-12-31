@@ -142,12 +142,8 @@ function pokaz() {
 		el.setAttribute("aria-label", t[/** @type {string} */ (el.dataset.tLabel)]);
 	});
 	const inny = drugiJezyk();
-	przyciskJezyka.textContent = inny.toUpperCase();
+	przyciskJezyka.textContent = TEKSTY[inny].wersjaJezykowa;
 	przyciskJezyka.lang = inny;
-	przyciskJezyka.setAttribute(
-		"aria-label",
-		`${inny.toUpperCase()} – ${TEKSTY[inny].wersjaJezykowa}`,
-	);
 	pokazMotyw();
 	if (dane) {
 		poleInicjalow.textContent = inicjaly(dane.imie);

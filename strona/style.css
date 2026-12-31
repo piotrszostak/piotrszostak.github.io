@@ -178,7 +178,7 @@ button:focus-visible {
 	padding: 0;
 }
 
-/* Nagłówek przypięty na górze: PS po lewej, po prawej język, kolory i przycisk menu;
+/* Nagłówek przypięty na górze: PS po lewej, po prawej kolory i przycisk menu;
    lista rozwija się pod nagłówkiem (wzór: dymek – to samo pojawianie się).
    Zmiana wysokości = zmiana scroll-padding-top w html. */
 .naglowek {
@@ -289,9 +289,15 @@ button:focus-visible {
 	display: none;
 }
 
+/* Przyciski w menu mają szerokość najszerszego z nich. */
+.menu-przyciski {
+	display: grid;
+	gap: var(--o8);
+}
+
 .kosmos {
 	position: relative;
-	display: flex;
+	display: grid;
 }
 
 .dymek {

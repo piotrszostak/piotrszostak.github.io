@@ -163,3 +163,4 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Cztery równe pola 48 × 48 px: PS (na górę strony), język, kolory, menu.** Powód: prośba użytkownika – elementy paska miały różne rozmiary, a nazwisko było na stronie dwa razy. Odrzucone: nazwisko w pasku i rola jako duży napis.
 - **Pojedyncze przyciski języka i kolorów pokazują to, na co przełączą** (na polskiej stronie „EN”, na jasnej księżyc); zastępują „PL | EN” i suwak.
 - **Pasek przypięty na górze przy przewijaniu.** Powód: wybór użytkownika.
+- **Zmiana języka przeniesiona z paska do menu** jako przycisk z pełną nazwą („ENGLISH VERSION” / „POLSKA WERSJA”), nad „WERSJA KOSMICZNA”; w pasku zostają trzy pola: PS, kolory, menu (zastępuje „cztery pola” i napis „EN” wyżej). Powód: słowo użytkownika – „PS” obok „PL” wyglądało dziwnie. Założenia: pełna nazwa zamiast skrótu, oba przyciski równej szerokości, menu zostaje otwarte po zmianie języka.
