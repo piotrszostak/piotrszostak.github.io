@@ -31,15 +31,21 @@
 	--o32: 32px;
 	/* Geometria układu. Te wymiary czyta testy/kosmos.test.js i sprawdza, że nic na siebie
 	   nie zachodzi. Pole planety liczone od środka jej tarczy: --pole-dol mieści też nazwę. */
-	--uklad-szer: 1200px;
+	--uklad-szer: 1600px;
 	--uklad-min: 600px;
 	--uklad-min-trzy: 780px;
 	--pole-szer: 110px;
 	--pole-gora: 52px;
 	--pole-dol: 78px;
 	--obraz: 96px;
+	/* Co druga planeta, gdy układ jest dość duży. */
+	--pole-szer-duze: 150px;
+	--pole-gora-duze: 76px;
+	--pole-dol-duze: 102px;
+	--obraz-duzy: 144px;
 	--slonce-male: 144px;
 	--slonce-duze: 216px;
+	--slonce-najwieksze: 288px;
 	/* Wąskie okno: planety jedna pod drugą, na zmianę po obu stronach. */
 	--pod-sloncem: 12px;
 	--krok-w-dol: 115px;
@@ -221,14 +227,18 @@ main {
 .orbita,
 .slonce,
 .miejsce {
-	--rx: calc(var(--orbita-x) * (50cqi - var(--pole-szer) / 2));
+	/* Pole największej planety w układzie: orbity są wspólne dla dużych i małych. */
+	--maks-szer: var(--pole-szer);
+	--maks-gora: var(--pole-gora);
+	--maks-dol: var(--pole-dol);
+	--rx: calc(var(--orbita-x) * (50cqi - var(--maks-szer) / 2));
 	--ry: calc(
 		var(--orbita-y) *
-		(50cqb - (var(--pole-gora) + var(--pole-dol)) / 2)
+		(50cqb - (var(--maks-gora) + var(--maks-dol)) / 2)
 	);
 	position: absolute;
 	left: 50%;
-	top: calc(50% - (var(--pole-dol) - var(--pole-gora)) / 2);
+	top: calc(50% - (var(--maks-dol) - var(--maks-gora)) / 2);
 }
 
 .orbita {
@@ -250,13 +260,54 @@ main {
 	padding: 0;
 	border-radius: 50%;
 	transform: translate(-50%, -50%);
+	background: none;
+}
+
+/* Tarcza na osobnej warstwie, żeby poświata (::before) była pod nią. */
+.slonce::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
 	background: url("grafiki/slonce.png") center / 100% 100% no-repeat;
 	image-rendering: pixelated;
+}
+
+/* Trzy pierścienie po dwa piksele słońca. Zaczynają się piksel pod tarczą, żeby między
+   schodkami jej brzegu nie było szpar; cień nie łapie kliknięć. */
+@media (width >= 860px) {
+	.slonce::before {
+		--piksel: calc(var(--slonce) / 72);
+		content: "";
+		position: absolute;
+		inset: var(--piksel);
+		border-radius: inherit;
+		box-shadow:
+			0 0 0 calc(3 * var(--piksel))
+			color-mix(in srgb, var(--pomarancz) 45%, var(--niebo)),
+			0 0 0 calc(5 * var(--piksel))
+			color-mix(in srgb, var(--pomarancz) 25%, var(--niebo)),
+			0 0 0 calc(7 * var(--piksel))
+			color-mix(in srgb, var(--pomarancz) 12%, var(--niebo));
+	}
 }
 
 @container uklad (min-height: 760px) {
 	.slonce {
 		--slonce: var(--slonce-duze);
+	}
+}
+
+/* Przy trzech orbitach (od 9 projektów) na większe słońce i planety nie ma miejsca. */
+@container uklad (min-width: 1000px) and (min-height: 630px) {
+	.uklad:not([data-orbity="3"]) .slonce {
+		--slonce: var(--slonce-duze);
+	}
+}
+
+@container uklad (min-width: 1200px) and (min-height: 860px) {
+	.uklad:not([data-orbity="3"]) .slonce {
+		--slonce: var(--slonce-najwieksze);
 	}
 }
 
@@ -300,6 +351,26 @@ main {
 .planeta img {
 	display: block;
 	image-rendering: pixelated;
+}
+
+@container uklad (min-width: 1200px) and (min-height: 730px) {
+	.uklad:not([data-orbity="3"]) :is(.orbita, .slonce, .miejsce) {
+		--maks-szer: var(--pole-szer-duze);
+		--maks-gora: var(--pole-gora-duze);
+		--maks-dol: var(--pole-dol-duze);
+	}
+
+	.uklad:not([data-orbity="3"]) .miejsce:nth-child(odd) {
+		--pole-szer: var(--pole-szer-duze);
+		--pole-gora: var(--pole-gora-duze);
+		--pole-dol: var(--pole-dol-duze);
+		--obraz: var(--obraz-duzy);
+	}
+
+	/* Obrazek ma już 2x z srcset, razem 3x. */
+	.uklad:not([data-orbity="3"]) .miejsce:nth-child(odd) img {
+		transform: scale(1.5);
+	}
 }
 
 /* Tło przerywa linię orbity pod nazwą. */

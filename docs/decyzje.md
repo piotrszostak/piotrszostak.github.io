@@ -201,4 +201,13 @@ Wszystko w tym wpisie to założenia agenta.
 
 - **Nazwisko tylko w pasku, słońce bez napisu** (zastępuje „PS” w pasku i napis na słońcu); oba dalej otwierają kartę „O mnie”. Powód: prośba użytkownika. Na telefonie nazwisko łamie się na dwa wiersze (założenie).
 - **Karty bez strzałek i licznika**, także bez strzałek na klawiaturze (zastępuje „strzałki do poprzedniej i następnej planety”). Powód: prośba użytkownika. Karta ma teraz wysokość swojej treści, bo stała wysokość służyła tylko strzałkom (założenie).
-- **Układ na telefon zostaje**, na komputerze jest za ubogi – do ustalenia, co dodać.
+- **Układ na telefon zostaje.**
+
+## 2026-12-31 – bogatszy kosmos na komputerze (`/wypytaj`)
+
+Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wydała się uboga, a uwierało nudne tło i mało ruchu.
+
+- **Większe słońce z poświatą, planety duże i małe na zmianę, pas planetoid i pikselowa mgławica w tle.** Odrzucone: samo bogatsze niebo; język i tagi widoczne stale przy planetach.
+- **Po najechaniu (i przy fokusie z klawiatury) planeta rośnie, jej orbita świeci kolorem planety, a pod nazwą widać język i tagi.** Odrzucone: bez podpisu; tylko zmiana koloru nazwy.
+- **Okrążenie 90 s** (zastępuje 180 s). Odrzucone: 45 s, bez zmian.
+- **W tle: kometa co około 20 s, gwiazdy i mgławica przesuwają się lekko za myszą, poświata słońca pulsuje.** Przy ograniczonych animacjach wszystko stoi.

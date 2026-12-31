@@ -165,9 +165,9 @@ export function projektyDoWidoku(projekty, jezyk) {
 // Promienie orbit od wewnętrznej, jako część największych, jakie mieszczą się w układzie;
 // pierwsza lista dla jednej orbity, druga dla dwóch, trzecia dla trzech.
 export const ORBITY = [
-	[{ x: 0.75, y: 0.85 }],
+	[{ x: 0.85, y: 0.95 }],
 	[
-		{ x: 0.74, y: 0.74 },
+		{ x: 0.78, y: 0.9 },
 		{ x: 1, y: 1 },
 	],
 	[

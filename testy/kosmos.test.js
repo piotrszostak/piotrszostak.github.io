@@ -81,8 +81,45 @@ const zCss = (wzor) => {
 const SZER = zCss(/--pole-szer: (\d+)px/);
 const GORA = zCss(/--pole-gora: (\d+)px/);
 const DOL = zCss(/--pole-dol: (\d+)px/);
+const SZER_DUZE = zCss(/--pole-szer-duze: (\d+)px/);
+const GORA_DUZE = zCss(/--pole-gora-duze: (\d+)px/);
+const DOL_DUZE = zCss(/--pole-dol-duze: (\d+)px/);
+const OBRAZ = zCss(/--obraz: (\d+)px/);
+const OBRAZ_DUZY = zCss(/--obraz-duzy: (\d+)px/);
 const SLONCE = zCss(/--slonce-male: (\d+)px/);
 const SLONCE_DUZE = zCss(/--slonce-duze: (\d+)px/);
+const SLONCE_NAJWIEKSZE = zCss(/--slonce-najwieksze: (\d+)px/);
+// Wymiary grafik: słońce ma 72 px, planety najwyżej 48 px.
+const PIKSELE_SLONCA = 72;
+const PIKSELE_PLANETY = 48;
+const PIKSEL = zCss(/--piksel: calc\(var\(--slonce\) \/ (\d+)\)/);
+/** Zasięg poświaty poza tarczę, w pikselach słońca. */
+const POSWIATA =
+	Math.max(
+		...[...css.matchAll(/0 0 0 calc\((\d+) \* var\(--piksel\)\)/g)].map((m) =>
+			Number(m[1]),
+		),
+	) - 1;
+/** @param {string} regula początek selektora pierwszej reguły w zapytaniu */
+const progUkladu = (regula) => {
+	const trafienie = css.match(
+		new RegExp(
+			`@container uklad \\(min-width: (\\d+)px\\) and \\(min-height: (\\d+)px\\) \\{\\s*${regula}`,
+		),
+	);
+	assert.ok(trafienie, `brak progu układu: ${regula}`);
+	return { szer: Number(trafienie[1]), wys: Number(trafienie[2]) };
+};
+const BEZ_TRZECH = '\\.uklad:not\\(\\[data-orbity="3"\\]\\) ';
+const PROG_SLONCA = progUkladu(
+	`${BEZ_TRZECH}\\.slonce \\{\\s*--slonce: var\\(--slonce-duze\\)`,
+);
+const PROG_NAJWIEKSZEGO = progUkladu(
+	`${BEZ_TRZECH}\\.slonce \\{\\s*--slonce: var\\(--slonce-najwieksze\\)`,
+);
+const PROG_PLANET = progUkladu(
+	`${BEZ_TRZECH}:is\\(\\.orbita, \\.slonce, \\.miejsce\\)`,
+);
 const PROG_DUZEGO = zCss(/@container uklad \(min-height: (\d+)px\)/);
 const MIN = zCss(/--uklad-min: (\d+)px/);
 const MIN_TRZY = zCss(/--uklad-min-trzy: (\d+)px/);
@@ -95,32 +132,61 @@ const MARGINES = zCss(/--o24: (\d+)px/);
 const OBRYS = 8;
 
 /**
+ * Rozmiary, które CSS wybiera dla układu.
+ * @param {number} ileOrbit
+ * @param {number} szer
+ * @param {number} wys
+ */
+function rozmiary(ileOrbit, szer, wys) {
+	const od = (/** @type {{ szer: number, wys: number }} */ prog) =>
+		ileOrbit < 3 && szer >= prog.szer && wys >= prog.wys;
+	const slonce = od(PROG_NAJWIEKSZEGO)
+		? SLONCE_NAJWIEKSZE
+		: od(PROG_SLONCA) || wys >= PROG_DUZEGO
+			? SLONCE_DUZE
+			: SLONCE;
+	const male = { szer: SZER, gora: GORA, dol: DOL };
+	const duze = od(PROG_PLANET)
+		? { szer: SZER_DUZE, gora: GORA_DUZE, dol: DOL_DUZE }
+		: male;
+	return {
+		promien: slonce / 2,
+		poswiata: (POSWIATA * slonce) / PIKSEL,
+		male,
+		duze,
+	};
+}
+
+/**
  * Najmniejsze odstępy przy pełnym obrocie: między prostokątami planet i słońca (`sasiad`),
- * planet od brzegu układu (`brzeg`) i od okrągłej tarczy słońca (`tarcza`).
+ * planet od brzegu układu (`brzeg`), od okrągłej tarczy słońca (`tarcza`) i od jej poświaty (`poswiata`).
  * @param {number} n
  * @param {number} szer
  * @param {number} wys
  */
 function luz(n, szer, wys) {
 	const miejsca = rozklad(n);
-	const orbity = ORBITY[Math.max(...miejsca.map((m) => m.orbita)) - 1];
-	const promien = (wys >= PROG_DUZEGO ? SLONCE_DUZE : SLONCE) / 2;
+	const ileOrbit = Math.max(...miejsca.map((m) => m.orbita));
+	const orbity = ORBITY[ileOrbit - 1];
+	const { promien, poswiata, male, duze } = rozmiary(ileOrbit, szer, wys);
 	const sx = szer / 2;
-	const sy = wys / 2 - (DOL - GORA) / 2;
+	const sy = wys / 2 - (duze.dol - duze.gora) / 2;
 	let sasiad = Number.POSITIVE_INFINITY;
 	let brzeg = Number.POSITIVE_INFINITY;
 	let tarcza = Number.POSITIVE_INFINITY;
 	for (let obrot = 0; obrot < 360; obrot += 5) {
-		const pola = miejsca.map(({ orbita, kat }) => {
+		const pola = miejsca.map(({ orbita, kat }, i) => {
+			const pole = i % 2 === 0 ? duze : male;
 			const rad = ((obrot + kat) * Math.PI) / 180;
 			const { x, y } = orbity[orbita - 1];
-			const px = sx + Math.cos(rad) * x * (szer / 2 - SZER / 2);
-			const py = sy + Math.sin(rad) * y * (wys / 2 - (GORA + DOL) / 2);
+			const px = sx + Math.cos(rad) * x * (szer / 2 - duze.szer / 2);
+			const py =
+				sy + Math.sin(rad) * y * (wys / 2 - (duze.gora + duze.dol) / 2);
 			return {
-				l: px - SZER / 2,
-				p: px + SZER / 2,
-				g: py - GORA,
-				d: py + DOL,
+				l: px - pole.szer / 2,
+				p: px + pole.szer / 2,
+				g: py - pole.gora,
+				d: py + pole.dol,
 			};
 		});
 		for (const { l, p, g, d } of pola) {
@@ -143,7 +209,7 @@ function luz(n, szer, wys) {
 				);
 		});
 	}
-	return { sasiad, brzeg, tarcza };
+	return { sasiad, brzeg, tarcza, poswiata: tarcza - poswiata };
 }
 
 /**
@@ -155,10 +221,11 @@ function luz(n, szer, wys) {
 function sprawdzUklad(odN, doN, rozmiary, odstep) {
 	for (const [szer, wys] of rozmiary)
 		for (let n = odN; n <= doN; n++) {
-			const { sasiad, brzeg } = luz(n, szer, wys);
-			const opis = `n=${n}, ${szer}×${wys}: ${sasiad}, ${brzeg}`;
+			const { sasiad, brzeg, poswiata } = luz(n, szer, wys);
+			const opis = `n=${n}, ${szer}×${wys}: ${sasiad}, ${brzeg}, ${poswiata}`;
 			assert.ok(sasiad >= odstep, opis);
 			assert.ok(brzeg >= -1e-9, opis);
+			assert.ok(poswiata >= odstep, opis);
 		}
 }
 
@@ -177,6 +244,93 @@ test("do 8 projektów: planety nie dotykają siebie ani słońca, z miejscem na 
 		],
 		OBRYS,
 	);
+});
+
+// Układ jest węższy od okna o marginesy, a niższy o pasek i podpowiedź, razem około 155 px.
+/** @type {[number, number][]} */
+const OKNA = [
+	[860, 800],
+	[1280, 800],
+	[1440, 900],
+	[1920, 1080],
+];
+const UKLAD_SZER = zCss(/--uklad-szer: (\d+)px/);
+/** @type {[number, number][]} */
+const UKLADY = OKNA.map(([szer, wys]) => [
+	Math.min(szer - 2 * MARGINES, UKLAD_SZER),
+	wys - 155,
+]);
+
+test("typowe okna: do 8 projektów z miejscem na obrys fokusu i poświatę", () => {
+	sprawdzUklad(1, 8, UKLADY, OBRYS);
+});
+
+test("progi rozmiarów: do 8 projektów mieści się dokładnie od progu i tuż przed nim", () => {
+	for (const { szer, wys } of [PROG_SLONCA, PROG_PLANET, PROG_NAJWIEKSZEGO])
+		sprawdzUklad(
+			1,
+			8,
+			[
+				[szer, wys],
+				[szer, wys - 1],
+				[UKLAD_SZER, wys],
+				[UKLAD_SZER, wys - 1],
+			],
+			OBRYS,
+		);
+});
+
+test("rozmiary w typowych oknach: słońce 2x, 3x, 3x, 4x, duże planety od 1440×900", () => {
+	assert.deepEqual(
+		UKLADY.map(([szer, wys]) => {
+			const { promien, male, duze } = rozmiary(2, szer, wys);
+			return [(2 * promien) / PIKSELE_SLONCA, duze !== male];
+		}),
+		[
+			[2, false],
+			[3, false],
+			[3, true],
+			[4, true],
+		],
+	);
+});
+
+test("grafiki są powiększane całkowitą krotnością, a tarcza mieści się w polu", () => {
+	assert.equal(PIKSEL, PIKSELE_SLONCA);
+	assert.equal(OBRAZ, 2 * PIKSELE_PLANETY);
+	assert.equal(OBRAZ_DUZY, 3 * PIKSELE_PLANETY);
+	// Obrazek ma już 2x (gęstość 0,5x w srcset).
+	assert.equal(2 * zCss(/transform: scale\((1[\d.]*)\)/), 3);
+	const odstep = zCss(/--o4: (\d+)px/);
+	assert.equal(GORA, OBRAZ / 2 + odstep);
+	assert.equal(GORA_DUZE, OBRAZ_DUZY / 2 + odstep);
+	assert.equal(DOL_DUZE - GORA_DUZE, DOL - GORA);
+	assert.ok(SZER_DUZE >= OBRAZ_DUZY);
+});
+
+test("duże rozmiary nie włączają się w wąskim oknie", () => {
+	for (const { szer } of [PROG_SLONCA, PROG_PLANET, PROG_NAJWIEKSZEGO])
+		assert.ok(szer >= PROG);
+});
+
+test("orbity się nie stykają, a po bokach słońca jest miejsce na pas planetoid", () => {
+	for (const [szer, wys] of UKLADY)
+		ORBITY.forEach((orbity, i) => {
+			const { promien, poswiata, duze } = rozmiary(i + 1, szer, wys);
+			const osie = orbity.map(({ x, y }) => ({
+				x: (x * (szer - duze.szer)) / 2,
+				y: (y * (wys - duze.gora - duze.dol)) / 2,
+			}));
+			const opis = `${i + 1} orbity, ${szer}×${wys}`;
+			for (let o = 1; o < osie.length; o++)
+				assert.ok(
+					osie[o].x - osie[o - 1].x >= OBRYS &&
+						osie[o].y - osie[o - 1].y >= OBRYS,
+					opis,
+				);
+			const pas = osie[0].x - duze.szer / 2 - promien - poswiata;
+			assert.ok(pas >= 100, `${opis}: ${pas}`);
+		});
 });
 
 test("9–12 projektów: mieszczą się od najmniejszej wysokości układu z trzema orbitami", () => {
@@ -200,7 +354,7 @@ test("najwęższe okno z krążeniem mieści 6 projektów, także z paskiem prze
 		// Rogi pól mijają kwadrat słońca o włos, ale samo słońce jest okrągłe.
 		sprawdzUklad(1, 6, [[szer, MIN]], 0);
 		for (let n = 1; n <= 6; n++)
-			assert.ok(luz(n, szer, MIN).tarcza >= OBRYS, `n=${n}, ${szer}`);
+			assert.ok(luz(n, szer, MIN).poswiata >= OBRYS, `n=${n}, ${szer}`);
 	}
 });
 

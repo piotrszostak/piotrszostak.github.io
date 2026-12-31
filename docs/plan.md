@@ -29,6 +29,11 @@ Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta:
 - [x] 3. Karta projektu i karta słońca: strzałki, Escape, klik obok, klawiatura – (Opus, niski)
 - [x] 4. Krążenie i zatrzymywanie, ograniczone animacje – (Opus, niski)
 - [x] 5. Telefon: łuki w dół – (Opus, niski)
-- [ ] 6. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)
+- [x] 6. Uwagi po obejrzeniu: nazwisko tylko w pasku, karty bez strzałek – (ja)
+- [x] 7. Komputer: większe słońce, różne rozmiary planet, nowe orbity – (Opus, niski)
+- [ ] 8. Komputer: najechanie z podpisem, okrążenie 90 s – (Opus, niski)
+- [ ] 9. Komputer: mgławica i pas planetoid – (ja: wybór wyglądu)
+- [ ] 10. Komputer: kometa, głębia za myszą, pulsowanie słońca – (Opus, niski)
+- [ ] 11. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)
 
-Kroki 2–6 po kolei, bo zmieniają te same pliki. Do kroku 6 strona `/kosmos/` nie ma linku z wersji jasnej.
+Kroki 2–11 po kolei, bo zmieniają te same pliki. Do kroku 11 strona `/kosmos/` nie ma linku z wersji jasnej.
