@@ -1,14 +1,183 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { PLANETY } from "../strona/logika.js";
+import {
+	KOLORY,
+	ORBITY,
+	PLANETY,
+	projektyDoWidoku,
+	rozklad,
+} from "../strona/logika.js";
+
+const KOSMOS = new URL("../strona/kosmos/", import.meta.url);
 
 test("każda planeta i słońce mają pikselową grafikę wersji kosmicznej", () => {
 	for (const nazwa of [...PLANETY, "slonce"])
-		assert.ok(
-			existsSync(
-				new URL(`../strona/kosmos/grafiki/${nazwa}.png`, import.meta.url),
-			),
-			nazwa,
+		assert.ok(existsSync(new URL(`grafiki/${nazwa}.png`, KOSMOS)), nazwa);
+});
+
+test("widok projektu ma pikselową planetę tę samą co w jasnej i kolor po kolei", () => {
+	const projekt = {
+		name: "a",
+		lang: "b",
+		desc: { pl: "", en: "" },
+		tags: [],
+	};
+	const widok = projektyDoWidoku(Array(PLANETY.length + 1).fill(projekt), "pl");
+	widok.forEach((p, i) => {
+		assert.equal(p.piksele.split("/").at(-1), p.planeta.split("/").at(-1));
+		assert.ok(existsSync(new URL(p.piksele, KOSMOS)), p.piksele);
+		assert.equal(p.kolor, KOLORY[i % KOLORY.length]);
+	});
+});
+
+test("rozkład: kąty równo od góry, w kolejności projektów", () => {
+	assert.deepEqual(rozklad(0), []);
+	for (let n = 1; n <= 24; n++)
+		rozklad(n).forEach((m, i) => {
+			assert.ok(Math.abs(m.kat - (-90 + (i * 360) / n)) < 1e-9);
+		});
+});
+
+test("rozkład: liczba orbit, a im bliżej słońca, tym mniej planet", () => {
+	for (let n = 1; n <= 24; n++) {
+		const ile = n <= 3 ? 1 : n <= 8 ? 2 : 3;
+		const naOrbicie = Array(ile).fill(0);
+		for (const { orbita } of rozklad(n)) naOrbicie[orbita - 1]++;
+		assert.equal(
+			naOrbicie.reduce((a, b) => a + b),
+			n,
 		);
+		for (let o = 1; o < ile; o++)
+			assert.ok(
+				naOrbicie[o - 1] > 0 && naOrbicie[o - 1] < naOrbicie[o],
+				`n=${n}: ${naOrbicie}`,
+			);
+	}
+});
+
+test("rozkład: planety wewnętrznej orbity są rozłożone dookoła", () => {
+	for (let n = 4; n <= 24; n++) {
+		const katy = rozklad(n)
+			.filter((m) => m.orbita === 1)
+			.map((m) => m.kat);
+		const krok = 360 / n;
+		const przerwy = katy.map((k, i) => (katy[i + 1] ?? katy[0] + 360) - k);
+		assert.ok(
+			Math.max(...przerwy) - Math.min(...przerwy) <= krok + 1e-9,
+			`n=${n}: ${katy}`,
+		);
+	}
+});
+
+// Wymiary bierzemy z kosmos.css, a wzory niżej są przepisane z reguł .uklad i .miejsce.
+const css = readFileSync(new URL("kosmos.css", KOSMOS), "utf8");
+/** @param {RegExp} wzor */
+const zCss = (wzor) => {
+	const trafienie = css.match(wzor);
+	assert.ok(trafienie, `brak w kosmos.css: ${wzor}`);
+	return Number(trafienie[1]);
+};
+const SZER = zCss(/--pole-szer: (\d+)px/);
+const GORA = zCss(/--pole-gora: (\d+)px/);
+const DOL = zCss(/--pole-dol: (\d+)px/);
+const SLONCE = zCss(/--slonce-male: (\d+)px/);
+const SLONCE_DUZE = zCss(/--slonce-duze: (\d+)px/);
+const PROG_DUZEGO = zCss(/@container uklad \(min-height: (\d+)px\)/);
+const MIN = zCss(/--uklad-min: (\d+)px/);
+const MIN_TRZY = zCss(/--uklad-min-trzy: (\d+)px/);
+
+/**
+ * Najmniejszy odstęp między prostokątami planet, słońca i brzegiem układu przy pełnym obrocie.
+ * @param {number} n
+ * @param {number} szer
+ * @param {number} wys
+ */
+function luz(n, szer, wys) {
+	const miejsca = rozklad(n);
+	const orbity = ORBITY[Math.max(...miejsca.map((m) => m.orbita)) - 1];
+	const promien = (wys >= PROG_DUZEGO ? SLONCE_DUZE : SLONCE) / 2;
+	const sx = szer / 2;
+	const sy = wys / 2 - (DOL - GORA) / 2;
+	let sasiad = Number.POSITIVE_INFINITY;
+	let brzeg = Number.POSITIVE_INFINITY;
+	for (let obrot = 0; obrot < 360; obrot += 5) {
+		const pola = miejsca.map(({ orbita, kat }) => {
+			const rad = ((obrot + kat) * Math.PI) / 180;
+			const { x, y } = orbity[orbita - 1];
+			const px = sx + Math.cos(rad) * x * (szer / 2 - SZER / 2);
+			const py = sy + Math.sin(rad) * y * (wys / 2 - (GORA + DOL) / 2);
+			return {
+				l: px - SZER / 2,
+				p: px + SZER / 2,
+				g: py - GORA,
+				d: py + DOL,
+			};
+		});
+		for (const { l, p, g, d } of pola)
+			brzeg = Math.min(brzeg, l, g, szer - p, wys - d);
+		pola.push({
+			l: sx - promien,
+			p: sx + promien,
+			g: sy - promien,
+			d: sy + promien,
+		});
+		pola.forEach((a, i) => {
+			for (const b of pola.slice(i + 1))
+				sasiad = Math.min(
+					sasiad,
+					Math.max(a.l - b.p, b.l - a.p, a.g - b.d, b.g - a.d),
+				);
+		});
+	}
+	return { sasiad, brzeg };
+}
+
+/**
+ * @param {number} odN
+ * @param {number} doN
+ * @param {[number, number][]} rozmiary
+ * @param {number} odstep
+ */
+function sprawdzUklad(odN, doN, rozmiary, odstep) {
+	for (const [szer, wys] of rozmiary)
+		for (let n = odN; n <= doN; n++) {
+			const { sasiad, brzeg } = luz(n, szer, wys);
+			const opis = `n=${n}, ${szer}×${wys}: ${sasiad}, ${brzeg}`;
+			assert.ok(sasiad >= odstep, opis);
+			assert.ok(brzeg >= -1e-9, opis);
+		}
+}
+
+test("do 8 projektów: planety nie dotykają siebie ani słońca, z miejscem na obrys fokusu", () => {
+	const obrys = 8;
+	sprawdzUklad(
+		1,
+		8,
+		[
+			[1000, MIN],
+			[1000, 620],
+			[1200, 680],
+			[1000, PROG_DUZEGO],
+			[1200, PROG_DUZEGO - 1],
+			[1200, PROG_DUZEGO],
+			[1200, 1000],
+		],
+		obrys,
+	);
+});
+
+test("9–12 projektów: mieszczą się od najmniejszej wysokości układu z trzema orbitami", () => {
+	sprawdzUklad(9, 9, [[1000, 620]], 0);
+	sprawdzUklad(9, 10, [[1200, 680]], 0);
+	sprawdzUklad(
+		9,
+		12,
+		[
+			[1000, MIN_TRZY],
+			[1200, MIN_TRZY],
+			[1200, 1000],
+		],
+		0,
+	);
 });

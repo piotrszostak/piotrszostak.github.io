@@ -157,5 +157,57 @@ export function projektyDoWidoku(projekty, jezyk) {
 		url: p.url ?? null,
 		app: p.app ?? null,
 		planeta: `grafiki/planety/${PLANETY[i % PLANETY.length]}.png`,
+		piksele: `grafiki/${PLANETY[i % PLANETY.length]}.png`,
+		kolor: KOLORY[i % KOLORY.length],
 	}));
+}
+
+// Promienie orbit od wewnętrznej, jako część największych, jakie mieszczą się w układzie;
+// pierwsza lista dla jednej orbity, druga dla dwóch, trzecia dla trzech.
+export const ORBITY = [
+	[{ x: 0.75, y: 0.85 }],
+	[
+		{ x: 0.74, y: 0.74 },
+		{ x: 1, y: 1 },
+	],
+	[
+		{ x: 0.7, y: 0.71 },
+		{ x: 0.94, y: 0.96 },
+		{ x: 1, y: 1 },
+	],
+];
+
+/**
+ * Ile planet na której orbicie, od wewnętrznej – im dalej od słońca, tym więcej.
+ * @param {number} n
+ * @returns {number[]}
+ */
+function liczbyNaOrbitach(n) {
+	if (n <= 3) return [n];
+	if (n <= 8) {
+		const wewnatrz = Math.floor((n - 1) / 2);
+		return [wewnatrz, n - wewnatrz];
+	}
+	const srodkowa = Math.floor(n / 3);
+	return [srodkowa - 1, srodkowa, n - 2 * srodkowa + 1];
+}
+
+/**
+ * Miejsca planet: kąty równo dookoła, w kolejności projektów, od góry.
+ * @param {number} n
+ * @returns {import("../typy").Miejsce[]}
+ */
+export function rozklad(n) {
+	const miejsca = Array.from({ length: n }, (_, i) => ({
+		orbita: 0,
+		kat: -90 + (i * 360) / n,
+	}));
+	let wolne = miejsca;
+	liczbyNaOrbitach(n).forEach((ile, i) => {
+		const pula = wolne;
+		for (let j = 0; j < ile; j++)
+			pula[Math.floor((j * pula.length) / ile)].orbita = i + 1;
+		wolne = pula.filter((m) => m.orbita === 0);
+	});
+	return miejsca;
 }

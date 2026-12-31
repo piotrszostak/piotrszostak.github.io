@@ -19,6 +19,12 @@ export const TEKSTY = {
 		pusto: "Projekty wkrótce",
 		blad: "Nie udało się wczytać projektów.",
 		tytul: "portfolio",
+		tytulKosmosu: "kosmos",
+		nazwaJezyka: "POLSKI",
+		wersjaJasna: "WERSJA JASNA",
+		slonce: "Słońce",
+		podpowiedz:
+			"Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
 	},
 	en: {
 		skip: "Skip to projects",
@@ -37,5 +43,11 @@ export const TEKSTY = {
 		pusto: "Projects coming soon",
 		blad: "Could not load the projects.",
 		tytul: "portfolio",
+		tytulKosmosu: "space",
+		nazwaJezyka: "ENGLISH",
+		wersjaJasna: "LIGHT VERSION",
+		slonce: "Sun",
+		podpowiedz:
+			"Pick a planet to see a project, or the sun to meet the author.",
 	},
 };

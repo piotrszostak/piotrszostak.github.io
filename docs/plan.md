@@ -25,7 +25,7 @@ Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta:
 
 - [x] `/wypytaj` o zakres (2026-12-31)
 - [x] 1. Czcionki, słońce i 24 pikselowe planety ze źródłami w `strona/ZRODLA.md` – (ja: wybór wyglądu)
-- [ ] 2. Strona `/kosmos/`: niebo, pasek, słońce i planety z `dane.json` na orbitach, na razie nieruchome; testy rozkładu na orbity – (Opus, niski)
+- [x] 2. Strona `/kosmos/`: niebo, pasek, słońce i planety z `dane.json` na orbitach, na razie nieruchome; testy rozkładu na orbity – (Opus, niski)
 - [ ] 3. Karta projektu i karta słońca: strzałki, Escape, klik obok, klawiatura – (Opus, niski)
 - [ ] 4. Krążenie i zatrzymywanie, ograniczone animacje – (Opus, niski)
 - [ ] 5. Telefon: łuki w dół – (Opus, niski)

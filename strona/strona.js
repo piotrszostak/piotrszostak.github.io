@@ -4,53 +4,23 @@
 import {
 	inicjaly,
 	projektyDoWidoku,
-	sprawdzDane,
 	wybierzJezyk,
 	wybierzMotyw,
 } from "./logika.js";
 import { TEKSTY } from "./teksty.js";
+import {
+	element,
+	KLUCZ_JEZYKA,
+	kazdy,
+	wczytajDane,
+	zapamietaj,
+	zapamietane,
+} from "./wspolne.js";
 
 /** @typedef {import("../typy").Jezyk} Jezyk */
 
-const KLUCZ_JEZYKA = "jezyk";
 const KLUCZ_MOTYWU = "motyw"; // ten sam klucz czyta skrypt w <head> index.html
 const CZAS_DYMKA_MS = 4000;
-
-/**
- * @param {string} klucz
- * @returns {string | null}
- */
-function zapamietane(klucz) {
-	try {
-		return localStorage.getItem(klucz);
-	} catch {
-		return null; // pamięć zablokowana (np. tryb prywatny) – jak pierwsza wizyta
-	}
-}
-
-/**
- * @param {string} klucz
- * @param {string} wartosc
- */
-function zapamietaj(klucz, wartosc) {
-	try {
-		localStorage.setItem(klucz, wartosc);
-	} catch {
-		// bez pamięci wybór działa do końca wizyty
-	}
-}
-
-/**
- * @template {Element} T
- * @param {string} selektor
- * @param {{ new (): T }} typ
- * @returns {T}
- */
-function element(selektor, typ) {
-	const el = document.querySelector(selektor);
-	if (!(el instanceof typ)) throw new Error(`Brak elementu ${selektor}`);
-	return el;
-}
 
 const lista = element("#lista", HTMLElement);
 const szablon = element("#szablon-projektu", HTMLTemplateElement);
@@ -69,16 +39,6 @@ let jezyk = wybierzJezyk(zapamietane(KLUCZ_JEZYKA), navigator.languages ?? []);
 let wybranyMotyw = zapamietane(KLUCZ_MOTYWU);
 const systemCiemny = matchMedia("(prefers-color-scheme: dark)");
 let bladDanych = false;
-
-/**
- * @param {string} selektor
- * @param {(el: HTMLElement) => void} zrob
- */
-function kazdy(selektor, zrob) {
-	for (const el of document.querySelectorAll(selektor)) {
-		if (el instanceof HTMLElement) zrob(el);
-	}
-}
 
 function pokazListe() {
 	const t = TEKSTY[jezyk];
@@ -263,9 +223,7 @@ systemCiemny.addEventListener("change", pokazMotyw);
 pokaz();
 
 try {
-	const odpowiedz = await fetch("dane.json");
-	if (!odpowiedz.ok) throw new Error(`dane.json: HTTP ${odpowiedz.status}`);
-	dane = sprawdzDane(await odpowiedz.json());
+	dane = await wczytajDane("dane.json");
 } catch (blad) {
 	bladDanych = true;
 	console.error(blad);

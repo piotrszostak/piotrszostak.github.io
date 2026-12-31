@@ -1,0 +1,436 @@
+/* Wersja kosmiczna – kolory i styl z makiety (project/Main.dc.html), układ własny. */
+:root {
+	color-scheme: dark;
+	--niebo: #05040c;
+	--tekst: #ece6ff;
+	--przygaszony: #a99fd6;
+	--linia: #5a4aa8;
+	--fiolet: #c38bff;
+	--blekit: #9fe8ff;
+	--pomarancz: #ffd39a;
+	--roz: #ff9ad5;
+	--zolty: #fff27a;
+	--zielony: #7dff8a;
+	--czerwony: #ff7a7a;
+	--bialy: #fff;
+	--cel: 48px;
+	--f-piksel: "Press Start 2P", monospace;
+	--f-tekst: "Pixelify Sans", "Courier New", monospace;
+	/* skala odstępów – jak w style.css, dopisane 2 i 4 */
+	--o2: 2px;
+	--o4: 4px;
+	--o8: 8px;
+	--o12: 12px;
+	--o20: 20px;
+	--o24: 24px;
+	--o32: 32px;
+	/* Geometria układu. Te wymiary czyta testy/kosmos.test.js i sprawdza, że nic na siebie
+	   nie zachodzi. Pole planety liczone od środka jej tarczy: --pole-dol mieści też nazwę. */
+	--uklad-szer: 1200px;
+	--uklad-min: 600px;
+	--uklad-min-trzy: 780px;
+	--pole-szer: 110px;
+	--pole-gora: 52px;
+	--pole-dol: 78px;
+	--obraz: 96px;
+	--slonce-male: 144px;
+	--slonce-duze: 216px;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+/* Gwiazdy tła: każda warstwa to jeden kwadratowy piksel w rogu kafla. Boki kafli są różne,
+   więc powtórzeń nie widać. */
+body {
+	--g1: conic-gradient(at 2px 2px, transparent 270deg, var(--tekst) 0);
+	--g2: conic-gradient(at 2px 2px, transparent 270deg, var(--przygaszony) 0);
+	--g3: conic-gradient(at 2px 2px, transparent 270deg, var(--linia) 0);
+	--g4: conic-gradient(at 3px 3px, transparent 270deg, var(--blekit) 0);
+	--g5: conic-gradient(at 4px 4px, transparent 270deg, var(--linia) 0);
+	--g6: conic-gradient(at 3px 3px, transparent 270deg, var(--roz) 0);
+	margin: 0;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--niebo);
+	background-image:
+		var(--g1), var(--g1), var(--g2), var(--g2), var(--g3), var(--g3), var(--g4),
+		var(--g5), var(--g6);
+	background-size:
+		311px 277px,
+		433px 389px,
+		197px 229px,
+		263px 181px,
+		149px 167px,
+		113px 211px,
+		547px 461px,
+		379px 337px,
+		719px 613px;
+	background-position:
+		47px 31px,
+		210px 160px,
+		90px 120px,
+		15px 75px,
+		120px 20px,
+		60px 145px,
+		330px 95px,
+		180px 250px,
+		610px 420px;
+	color: var(--tekst);
+	font-family: var(--f-tekst);
+	font-size: 18px;
+	line-height: 1.5;
+}
+
+button {
+	border: 0;
+	font: inherit;
+	color: inherit;
+}
+
+button:not(:disabled) {
+	cursor: pointer;
+}
+
+.ukryty {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Pasek */
+.pasek {
+	width: 100%;
+	max-width: calc(var(--uklad-szer) + 2 * var(--o24));
+	margin-inline: auto;
+	padding: var(--o20) var(--o24);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--o32);
+}
+
+.pasek-prawa {
+	margin-inline-start: auto;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--o32);
+}
+
+/* Ramka z cienia, jak w makiecie: rogi zostają wycięte w piksele. */
+.pbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--cel);
+	min-height: var(--cel);
+	padding: 0 var(--o20);
+	font-family: var(--f-piksel);
+	font-size: 12px;
+	line-height: 1.5;
+	text-decoration: none;
+	box-shadow:
+		0 -4px 0 0 var(--c),
+		0 4px 0 0 var(--c),
+		-4px 0 0 0 var(--c),
+		4px 0 0 0 var(--c);
+}
+
+/* Bez tego display wyżej wygrywa z atrybutem hidden. */
+.pbtn[hidden] {
+	display: none;
+}
+
+/* Tło zamiast przezroczystości, żeby gwiazdy nie wchodziły pod napis. */
+.ghost {
+	background: var(--niebo);
+	color: var(--c);
+}
+
+.inicjaly {
+	--c: var(--fiolet);
+	padding: 0;
+}
+
+.jezyk {
+	--c: var(--blekit);
+}
+
+.jasna {
+	--c: var(--pomarancz);
+}
+
+/* Odsunięty o ramkę z cienia i jeszcze raz tyle. */
+.pbtn:focus-visible {
+	outline: 4px dashed var(--fiolet);
+	outline-offset: 8px;
+}
+
+/* Układ planet */
+main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.scena {
+	position: relative;
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	padding-inline: var(--o24);
+}
+
+.uklad {
+	position: relative;
+	width: 100%;
+	max-width: var(--uklad-szer);
+	min-height: var(--uklad-min);
+	container: uklad / size;
+}
+
+.uklad[data-orbity="3"] {
+	min-height: var(--uklad-min-trzy);
+}
+
+/* Środek słońca i orbit jest nieco nad środkiem układu, bo nazwy są pod planetami. */
+.orbita,
+.slonce,
+.miejsce {
+	--rx: calc(var(--orbita-x) * (50cqi - var(--pole-szer) / 2));
+	--ry: calc(
+		var(--orbita-y) *
+		(50cqb - (var(--pole-gora) + var(--pole-dol)) / 2)
+	);
+	position: absolute;
+	left: 50%;
+	top: calc(50% - (var(--pole-dol) - var(--pole-gora)) / 2);
+}
+
+.orbita {
+	width: calc(2 * var(--rx));
+	height: calc(2 * var(--ry));
+	border: 2px dashed var(--linia);
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.slonce {
+	--slonce: var(--slonce-male);
+	width: var(--slonce);
+	height: var(--slonce);
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+	background: url("grafiki/slonce.png") center / 100% 100% no-repeat;
+	image-rendering: pixelated;
+	color: var(--niebo);
+	font-family: var(--f-piksel);
+	font-size: calc(var(--slonce) / 9);
+	line-height: 1.5;
+}
+
+@container uklad (min-height: 760px) {
+	.slonce {
+		--slonce: var(--slonce-duze);
+	}
+}
+
+.planety {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.miejsce {
+	--alfa: calc(var(--obrot, 0deg) + var(--kat));
+	width: var(--pole-szer);
+	height: calc(var(--pole-gora) + var(--pole-dol));
+	margin-inline-start: calc(var(--pole-szer) / -2);
+	margin-block-start: calc(var(--pole-gora) * -1);
+	transform: translate(
+		calc(cos(var(--alfa)) * var(--rx)),
+		calc(sin(var(--alfa)) * var(--ry))
+	);
+}
+
+.planeta {
+	width: 100%;
+	min-height: 100%;
+	padding: var(--o4) 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--o8);
+	background: none;
+}
+
+.planeta-obraz {
+	flex: none;
+	height: var(--obraz);
+	display: flex;
+	align-items: center;
+}
+
+.planeta img {
+	display: block;
+	image-rendering: pixelated;
+}
+
+/* Tło przerywa linię orbity pod nazwą. */
+.nazwa {
+	max-width: 100%;
+	padding: var(--o2) var(--o4);
+	background: var(--niebo);
+	font-family: var(--f-piksel);
+	font-size: 11px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+/* Razem 8 px: tyle miejsca między planetami gwarantuje test. */
+.slonce:focus-visible,
+.planeta:focus-visible {
+	outline: 4px dashed var(--fiolet);
+	outline-offset: 4px;
+}
+
+@media (hover: hover) {
+	.ghost:hover {
+		background: var(--c);
+		color: var(--niebo);
+	}
+
+	.planeta:hover .nazwa {
+		color: var(--roz);
+	}
+}
+
+.podpowiedz {
+	max-width: calc(100% - 2 * var(--o24));
+	margin: var(--o12) auto var(--o20);
+	padding: var(--o4) var(--o12);
+	background: var(--niebo);
+	color: var(--przygaszony);
+	text-align: center;
+	text-wrap: balance;
+}
+
+.czeka .podpowiedz {
+	visibility: hidden;
+}
+
+/* Mrugające gwiazdki z makiety: środek 4 × 4 px, ramiona z cienia w kolorze --s. */
+.gwiazdy {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.tw {
+	--h: color-mix(in srgb, var(--s) 55%, transparent);
+	--g: color-mix(in srgb, var(--s) 25%, transparent);
+	position: absolute;
+	width: 4px;
+	height: 4px;
+	background: var(--bialy);
+	animation: var(--ruch) var(--czas, 7s) ease-in-out var(--start, 0s) infinite;
+}
+
+.s-plus {
+	box-shadow:
+		4px 0 0 var(--s),
+		-4px 0 0 var(--s),
+		0 4px 0 var(--s),
+		0 -4px 0 var(--s);
+}
+
+.s-x {
+	box-shadow:
+		4px 4px 0 var(--s),
+		-4px -4px 0 var(--s),
+		4px -4px 0 var(--s),
+		-4px 4px 0 var(--s);
+}
+
+.s-big {
+	box-shadow:
+		4px 0 0 var(--s),
+		-4px 0 0 var(--s),
+		0 4px 0 var(--s),
+		0 -4px 0 var(--s),
+		8px 0 0 var(--h),
+		-8px 0 0 var(--h),
+		0 8px 0 var(--h),
+		0 -8px 0 var(--h),
+		12px 0 0 var(--g),
+		-12px 0 0 var(--g),
+		0 12px 0 var(--g),
+		0 -12px 0 var(--g);
+}
+
+.s-8 {
+	box-shadow:
+		4px 0 0 var(--s),
+		-4px 0 0 var(--s),
+		0 4px 0 var(--s),
+		0 -4px 0 var(--s),
+		8px 0 0 var(--h),
+		-8px 0 0 var(--h),
+		0 8px 0 var(--h),
+		0 -8px 0 var(--h),
+		4px 4px 0 var(--g),
+		-4px -4px 0 var(--g),
+		4px -4px 0 var(--g),
+		-4px 4px 0 var(--g);
+}
+
+.s-dot {
+	width: 6px;
+	height: 6px;
+	background: var(--s);
+}
+
+.s-halo {
+	box-shadow:
+		0 0 0 4px var(--h),
+		0 0 0 8px var(--g);
+}
+
+.a-soft {
+	--ruch: soft;
+}
+
+.a-pulse {
+	--ruch: pulse;
+}
+
+@keyframes soft {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@keyframes pulse {
+	50% {
+		opacity: 0.5;
+		transform: scale(0.75);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tw {
+		animation: none;
+	}
+}

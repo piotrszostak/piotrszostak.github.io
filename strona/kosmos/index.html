@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Portfolio – kosmos</title>
+		<link rel="icon" type="image/svg+xml" href="../grafiki/ikonka.svg">
+		<link rel="stylesheet" href="../czcionki.css">
+		<link rel="stylesheet" href="kosmos.css">
+		<script>
+		// Do wczytania danych chowa napisy zastępcze, żeby nie mignęły.
+		document.documentElement.classList.add("czeka");
+		</script>
+		<script type="module" src="kosmos.js"></script>
+	</head>
+	<body>
+		<header class="pasek">
+			<button type="button" class="pbtn ghost inicjaly" id="inicjaly">
+				PS
+			</button>
+			<div class="pasek-prawa">
+				<!-- Pokazuje język, na który przełączy. -->
+				<button type="button" class="pbtn ghost jezyk" id="jezyk" lang="en">
+					ENGLISH
+				</button>
+				<a class="pbtn ghost jasna" href="../" data-t="wersjaJasna"
+					>WERSJA JASNA</a
+				>
+			</div>
+		</header>
+
+		<main>
+			<h1 class="ukryty" id="naglowek">Portfolio</h1>
+			<div class="scena">
+				<!-- Tylko w rogach, poza największą orbitą, żeby nie wchodziły na planety. -->
+				<div class="gwiazdy" aria-hidden="true">
+					<span
+						class="tw s-big a-soft"
+						style="--s: var(--fiolet); left: 3%; top: 6%; --czas: 8s;"
+					></span>
+					<span
+						class="tw s-plus a-pulse"
+						style="--s: var(--blekit); left: 9%; top: 14%; --start: -2s;"
+					></span>
+					<span
+						class="tw s-dot a-soft"
+						style="--s: var(--zolty); left: 16%; top: 5%; --start: -5s;"
+					></span>
+					<span
+						class="tw s-halo a-soft"
+						style="--s: var(--zielony); left: 5%; top: 26%; --czas: 9s; --start: -3s;"
+					></span>
+					<span
+						class="tw s-x a-pulse"
+						style="--s: var(--pomarancz); left: 84%; top: 4%; --start: -1s;"
+					></span>
+					<span
+						class="tw s-8 a-soft"
+						style="--s: var(--roz); left: 91%; top: 12%; --czas: 10s; --start: -4s;"
+					></span>
+					<span
+						class="tw s-dot a-pulse"
+						style="--s: var(--blekit); left: 97%; top: 7%; --start: -2.5s;"
+					></span>
+					<span
+						class="tw s-plus a-soft"
+						style="--s: var(--czerwony); left: 96%; top: 28%; --start: -5s;"
+					></span>
+					<span
+						class="tw s-x a-soft"
+						style="--s: var(--blekit); left: 4%; top: 74%; --start: -2.5s;"
+					></span>
+					<span
+						class="tw s-8 a-soft"
+						style="--s: var(--zolty); left: 10%; top: 88%; --czas: 11s; --start: -6s;"
+					></span>
+					<span
+						class="tw s-plus a-pulse"
+						style="--s: var(--roz); left: 17%; top: 95%; --start: -3s;"
+					></span>
+					<span
+						class="tw s-big a-soft"
+						style="--s: var(--roz); left: 96%; top: 72%; --czas: 9s; --start: -6s;"
+					></span>
+					<span
+						class="tw s-halo a-soft"
+						style="--s: var(--fiolet); left: 90%; top: 86%; --czas: 8s; --start: -4.5s;"
+					></span>
+					<span
+						class="tw s-dot a-soft"
+						style="--s: var(--zielony); left: 83%; top: 95%; --start: -1.5s;"
+					></span>
+				</div>
+
+				<div class="uklad" id="uklad">
+					<div id="orbity" aria-hidden="true"></div>
+					<!-- Nieaktywne, dopóki nie ma danych o autorze. -->
+					<button
+						type="button"
+						class="slonce"
+						id="slonce"
+						aria-label="Słońce"
+						disabled
+					></button>
+					<ul class="planety" id="planety"></ul>
+				</div>
+			</div>
+			<p class="podpowiedz" id="podpowiedz">
+				Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.
+			</p>
+		</main>
+
+		<template id="szablon-planety">
+			<li class="miejsce">
+				<button type="button" class="planeta">
+					<span class="planeta-obraz"><img alt=""></span>
+					<span class="nazwa"></span>
+				</button>
+			</li>
+		</template>
+	</body>
+</html>

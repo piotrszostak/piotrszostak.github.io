@@ -41,4 +41,14 @@ export interface ProjektWidok {
 	url: string | null;
 	app: string | null;
 	planeta: string;
+	/** Pikselowa grafika planety, adres względem `/kosmos/`. */
+	piksele: string;
+	/** Kolor planety i jej karty w wersji kosmicznej. */
+	kolor: string;
+}
+
+/** Miejsce planety w układzie: orbita od 1 (najbliżej słońca) i kąt w stopniach, jak w CSS (-90 to góra). */
+export interface Miejsce {
+	orbita: number;
+	kat: number;
 }
