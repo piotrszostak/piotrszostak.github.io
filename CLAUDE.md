@@ -60,6 +60,7 @@ Ogólne zasady są w osobistym `~/.claude/CLAUDE.md`; tu tylko dodatki projektu 
 - Żadne elementy nie mogą się stykać (także ramki, linie i podkreślenia): między nimi zawsze odstęp ze zmiennej.
 - Panel podglądu: wpis w `.claude/launch.json` dostaje `"autoPort": true`, a serwer bierze port ze zmiennej `PORT` (przez `sh -c`, gdy sam jej nie czyta); adres bierzesz z wyniku `preview_start`. Gdy mimo to odmawia („Port configured is already in use”), najpierw `preview_list` i użyj serwera, który już działa; dopiero potem nowa nazwa wpisu i port. Wyjątek: gdy na stałym porcie coś polega (`adb reverse` do telefonu, serwer odrzucający inny port), wpis zostaje bez `autoPort`, a zostaje krok z `preview_list`; powód zapisz w `CLAUDE.md` projektu.
 - Przed prośbą o sprawdzenie na prawdziwym telefonie sprawdzasz sam, co się da: testy z udawaną przeglądarką telefonu (userAgent, ekran dotykowy) i podgląd w rozmiarze telefonu. Użytkownikowi zostawiasz tylko to, czego nie da się udać, i nazywasz to wprost.
+- Własne skrypty projektu (grafiki, dane, import) trzymasz w osobnym folderze poza `narzedzia/` (planety: `skrypty-planet/`); w `narzedzia/` zostaje tylko to, co uruchamia bramka i kontener, bo każda zmiana tam pyta mnie o zgodę.
 
 # Granice pracy
 

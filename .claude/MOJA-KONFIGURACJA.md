@@ -9,6 +9,7 @@ Wyłączonych zasad i skilli nie ma. Praktyki „proponuj” działają na `/naz
 | Zasady pracy z agentem | `~/.claude/CLAUDE.md` (ogólne, od 2026-12-28 tylko tam) i `CLAUDE.md` (dodatki projektu) | styl rozmowy, karty decyzji, małe kroki z commitem, granice pracy | usuń linię |
 | Wiersz „Gdzie” w planie | `CLAUDE.md`, „Jak ze mną pracować” (od 2026-12-31, z `/post-mortem`) | plan zmiany wyglądu mówi, co stanie się na telefonie, komputerze, w obu wersjach i w karcie | usuń linię |
 | Trzecia zmiana tego samego elementu | `CLAUDE.md`, „Jak ze mną pracować” (od 2026-12-31, z `/post-mortem`) | karta z propozycją ustawienia całości naraz: suwaki albo szkic | usuń linię |
+| Własne skrypty poza `narzedzia/` | `CLAUDE.md`, „Praca z kodem” (od 2026-12-31, z centrali) | zmiana skryptu projektu nie pyta o zgodę jak pliki bramki | usuń linię |
 | Notatka dla następnej sesji | `HANDOVER.md` (poza gitem), wczytywana przez `@HANDOVER.md` w `CLAUDE.md` | nowa sesja zaczyna tam, gdzie skończyła poprzednia | usuń linię `@HANDOVER.md` |
 | Skille ogólne | `~/.claude/skills/` (wspólne dla projektów, kopiuje je `./wgraj-ogolne` centrali) | procedury na `/nazwa` albo same, gdy pasują; spis w centrali (`KATALOG.md`) | w tym projekcie: `"<nazwa>": "off"` w `skillOverrides` w `.claude/settings.json` |
 | Skille obsługi centrali | `.claude/skills/` | `/nowy-projekt`, `/aktualizuj-projekt`, `/sprawdz-izolacje` | usuń folder skilla |

@@ -301,3 +301,7 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 ## 2026-12-31 – narzędzia: skrypty planet w folderze `skrypty-planet/`
 
 - **Skrypty grafik planet leżą w `skrypty-planet/`** (wcześniej `narzedzia/planety/`), treść bez zmian poza ścieżkami. Powód: ochrona `narzedzia/` obejmowała też te skrypty, więc każda ich poprawka pytała o zgodę (do 2026-12-31 w całym projekcie 24 okna na edycję i 5 na zapis, prawdopodobnie głównie stąd). Odrzucone: zawężenie albo zdjęcie ochrony `narzedzia/`, bo pilnuje ona narzędzi działających poza sandboxem.
+
+## 2026-12-31 – aktualizacja z centrali c6a5453 → 0effd72
+
+- Naniesiona z sesji centrali, na prośbę użytkownika. Nowa zasada w `CLAUDE.md`: własne skrypty poza `narzedzia/`. Dwie pozostałe (wiersz „Gdzie”, trzecia zmiana tego samego elementu) projekt już miał, bo stąd pochodzą.
