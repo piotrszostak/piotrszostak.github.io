@@ -147,3 +147,8 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 ## 2026-12-30 – aktualizacja z centrali db35cbf → c6a5453
 
 - Naniesiona z sesji centrali, za zgodą użytkownika: nowy numer wersji. Okna zgody w `.claude/settings.json` (zgoda użytkownika na osobnej karcie): zwykła karta następnej sesji i odczyt danych sesji bez okna; start sesji w innym folderze, repozytorium, chmurze, zapisanym środowisku albo na innym komputerze dalej pyta.
+
+## 2026-12-31 – ikonka karty przeglądarki
+
+- **Uśmiechnięta pełnia z Noto Emoji (Google, wersja z 2020 roku, Apache 2.0)**, jeden plik SVG. Odrzucone: własny rysunek z twarzą Lenny face (ma być znaleziony, nie rysowany), pełnie Noto z 2017 i 2018 roku, żółty sierp z Noto, pełnie z Fluent Emoji. Powód: wybór użytkownika, księżyc znany z klawiatury Gboard.
+- Założenie: bez zapasowego pliku PNG albo ICO; przeglądarka bez obsługi ikonek SVG pokaże swoją domyślną.

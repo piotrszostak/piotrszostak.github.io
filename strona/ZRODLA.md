@@ -16,6 +16,10 @@ Pobrane 2026-12-20 z repozytorium [google/fonts](https://github.com/google/fonts
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | `ksiezyc.png` | [File:Moon nearside LRO 5000.jpg](https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg) (Wikimedia Commons), autor: NASA/GSFC/Arizona State University; miniatura 1280 px przerobiona ImageMagickiem na czarno-biały raster (`-ordered-dither h6x6a`, maska koła, 880×880) | Domena publiczna (PD NASA) |
 
+### Ikonka karty przeglądarki (`grafiki/ikonka.svg`)
+
+Rysunek „full moon with face” (`emoji_u1f31d.svg`) z [Noto Emoji](https://github.com/googlefonts/noto-emoji/blob/546287c7/svg/emoji_u1f31d.svg), wersja z 2020-07-20, pobrana 2026-12-31. Licencja Apache 2.0, © Google – pełny tekst w `grafiki/APACHE-NotoEmoji.txt`. Zmiany: dodany tytuł, usunięty martwy atrybut `enable-background`, inny układ wierszy; rysunek bez zmian.
+
 Kod kreskowy i pas kropek nad kontaktem rysuje sam CSS.
 
 ### Planety przy projektach (`grafiki/planety/`)
