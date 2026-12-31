@@ -7,6 +7,7 @@ import {
 	orbityUkladu,
 	projektyDoWidoku,
 	rozklad,
+	WLASNE_ORBITY,
 	WSPOLNE_ORBITY,
 	wybierzJezyk,
 } from "../logika.js";
@@ -188,6 +189,8 @@ function zbudujUklad(d) {
 		}),
 		...miejsca.map((_, i) => {
 			const linia = nowaLinia("luk");
+			// Odcień jak elipsa o tym numerze; odcieni jest tyle, ile własnych orbit.
+			linia.dataset.orbita = String((i % WLASNE_ORBITY.length) + 1);
 			linia.style.setProperty("--i", String(i));
 			linia.style.setProperty("--czas", String(czasLuku(i)));
 			// Jak na komputerze, 15 skoków na sekundę, dla wszystkich łuków w tych samych chwilach.

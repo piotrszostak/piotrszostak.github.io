@@ -19,9 +19,8 @@ export function pokazGalaktyke(dysk, plotno) {
 	const styl = getComputedStyle(dysk);
 	const barwy = BARWY.map((b) => styl.getPropertyValue(b));
 	const waskie = matchMedia("(width < 860px)");
-	// Na telefonie widać wycinek galaktyki, więc ma więcej ramion, żeby zawsze któreś było w kadrze.
-	const zbuduj = () =>
-		waskie.matches ? gwiazdyGalaktyki(12000, 4) : gwiazdyGalaktyki(9000, 2);
+	// Na telefonie jest tylko spokojnym tłem dla łuków, więc ma mniej gwiazd.
+	const zbuduj = () => gwiazdyGalaktyki(waskie.matches ? 5000 : 9000);
 	let gwiazdy = zbuduj();
 	let gestosc = 1;
 	let narysowanyKat = "";

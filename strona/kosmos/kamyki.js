@@ -4,13 +4,14 @@
 import {
 	blisko,
 	bokKamyka,
-	GLEBIA,
 	KAMYK,
+	kamykiLuku,
 	kamykiOrbity,
 	LUKI,
 	miejsceKamyka,
 	obwodElipsy,
 	PAS,
+	ROZRZUT_LUKOW,
 	ROZRZUT_WLASNYCH,
 	rozrzutKamykow,
 	WYGLAD_WLASNYCH,
@@ -64,6 +65,10 @@ export function pokazKamyki(uklad, linie, plotno) {
 				y: el.offsetTop,
 				rx: el.offsetWidth / 2,
 				ry: el.offsetHeight / 2,
+				glebiaOd: Number.parseFloat(styl.getPropertyValue("--glebia-od")),
+				glebiaDo: Number.parseFloat(styl.getPropertyValue("--glebia-do")),
+				skala: Number(styl.getPropertyValue("--skala-daleka")),
+				jasnosc: Number(styl.getPropertyValue("--jasnosc-daleka")),
 			}));
 		const orbity = widoczne.filter((o) => !o.planetoidy);
 		const wlasne = uklad.dataset.orbity === "wlasne";
@@ -81,14 +86,17 @@ export function pokazKamyki(uklad, linie, plotno) {
 					? WYGLAD_WLASNYCH
 					: WYGLAD_WSPOLNYCH;
 			const wyglad = wyglady[orbity.indexOf(o) % wyglady.length];
-			const rozrzut =
-				wlasne || o.luk ? ROZRZUT_WLASNYCH : rozrzutKamykow(orbity);
+			const rozrzut = o.luk
+				? ROZRZUT_LUKOW
+				: wlasne
+					? ROZRZUT_WLASNYCH
+					: rozrzutKamykow(orbity);
 			const ile = Math.round(obwodElipsy(o.rx, o.ry) / wyglad.coIle);
 			return {
 				...o,
 				dx: wyglad.rozrzut * rozrzut,
 				dy: wyglad.rozrzut * rozrzut,
-				kamyki: kamykiOrbity(ile, i + 1, wyglad),
+				kamyki: (o.luk ? kamykiLuku : kamykiOrbity)(ile, i + 1, wyglad),
 			};
 		});
 	}
@@ -125,15 +133,15 @@ export function pokazKamyki(uklad, linie, plotno) {
 				const miejsce = miejsceKamyka(kamyk, pas, obrot);
 				const x = pas.x + miejsce.x;
 				const y = pas.y + miejsce.y;
-				const glebia = pas.luk ? 1 : blisko(miejsce.y, wys / 2);
-				const bok = bokKamyka(kamyk.wielkosc, glebia);
+				const glebia = blisko(miejsce.y, pas.glebiaOd, pas.glebiaDo);
+				const bok = bokKamyka(kamyk.wielkosc, zGlebia(pas.skala, glebia));
 				// Większość łuku na telefonie leży za ekranem.
 				const zasieg = bok + KAMYK.cien;
 				if (x > szer || y > wys || x < -zasieg || y < -zasieg) continue;
 				pedzel.globalAlpha = swieci
 					? 1
 					: zGlebia(
-							GLEBIA.jasnosc,
+							pas.jasnosc,
 							Math.round(glebia * STOPNIE_JASNOSCI) / STOPNIE_JASNOSCI,
 						);
 				if (kamyk.wielkosc === KAMYK.boki.length - 1) {

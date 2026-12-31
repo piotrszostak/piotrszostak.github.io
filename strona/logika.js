@@ -354,19 +354,14 @@ export function rozklad(n) {
  */
 
 /**
- * Głębia w szerokim oknie: na górze orbity jest daleko, na dole blisko. `skala` i `jasnosc`
- * najdalszej planety jako część pełnych; `zasieg` – jak daleko od środka, jako część połowy
- * układu, głębia dochodzi do końca. Te same liczby są w kosmos.css.
- */
-export const GLEBIA = { skala: 0.65, jasnosc: 0.55, zasieg: 0.75 };
-
-/**
- * Od 0 (najdalej) do 1 (najbliżej).
+ * Głębia: od 0 (najdalej) do 1 (najbliżej). Granice, a także skalę i jasność najdalszych,
+ * podaje kosmos.css (`--glebia-od`, `--glebia-do`, `--skala-daleka`, `--jasnosc-daleka`).
  * @param {number} y wysokość względem środka orbit w px, w dół dodatnia
- * @param {number} polowa połowa wysokości układu w px
+ * @param {number} poczatek wysokość głębi 0
+ * @param {number} koniec wysokość głębi 1
  */
-export function blisko(y, polowa) {
-	return Math.min(1, Math.max(0, 0.5 + y / (2 * GLEBIA.zasieg * polowa)));
+export function blisko(y, poczatek, koniec) {
+	return Math.min(1, Math.max(0, (y - poczatek) / (koniec - poczatek)));
 }
 
 /**
@@ -383,13 +378,10 @@ export const KAMYK = { boki: [3, 4, 6], cien: 2, najmniej: 2 };
 
 /**
  * @param {number} wielkosc indeks w `KAMYK.boki`
- * @param {number} glebia wynik `blisko`
+ * @param {number} skala część pełnego rozmiaru, 0–1
  */
-export function bokKamyka(wielkosc, glebia) {
-	return Math.max(
-		KAMYK.najmniej,
-		KAMYK.boki[wielkosc] * zGlebia(GLEBIA.skala, glebia),
-	);
+export function bokKamyka(wielkosc, skala) {
+	return Math.max(KAMYK.najmniej, KAMYK.boki[wielkosc] * skala);
 }
 
 /** Własne orbity; kolory są w kosmos.css. @type {Wyglad[]} */
@@ -404,8 +396,7 @@ export const WYGLAD_WLASNYCH = [
 	{ coIle: 20, srednie: 0.24, duze: 0.14, rozrzut: 0.67 },
 ];
 
-// Własne orbity i tak się przecinają, więc ich pasy nie muszą się omijać, a łuki na telefonie
-// są od siebie dość daleko.
+// Własne orbity i tak się przecinają, więc ich pasy nie muszą się omijać.
 export const ROZRZUT_WLASNYCH = 21;
 
 /** Wspólne orbity od wewnętrznej. @type {Wyglad[]} */
@@ -416,23 +407,24 @@ export const WYGLAD_WSPOLNYCH = [
 ];
 
 /**
- * Łuki na telefonie, na zmianę. Gęstsze niż orbity na komputerze, bo tam pasy leżą na sobie,
- * a tu osobno: na ekranie wychodzi podobny tłok.
+ * Łuki na telefonie, na zmianę: wąskie i gęste, żeby między nimi zostawała ciemna przerwa.
  * @type {Wyglad[]}
  */
 export const LUKI = [
-	{ coIle: 4, srednie: 0.28, duze: 0.07, rozrzut: 0.85 },
-	{ coIle: 5, srednie: 0.36, duze: 0.18, rozrzut: 1 },
-	{ coIle: 6, srednie: 0.4, duze: 0.12, rozrzut: 0.75 },
+	{ coIle: 1.8, srednie: 0.28, duze: 0.05, rozrzut: 0.9 },
+	{ coIle: 2.2, srednie: 0.36, duze: 0.1, rozrzut: 1 },
+	{ coIle: 2.5, srednie: 0.4, duze: 0.07, rozrzut: 0.82 },
 ];
 
+export const ROZRZUT_LUKOW = 11;
+
 /**
- * Czas obrotu łuku na telefonie, w sekundach. Promień rośnie co łuk o tyle samo, więc czas też:
+ * Czas obrotu łuku na telefonie, w sekundach. Orbita rośnie co łuk o tyle samo, więc czas też:
  * kamyki suną wszędzie podobnie, 15–25 px/s, a co drugi łuk trochę szybciej.
  * @param {number} i
  */
 export function czasLuku(i) {
-	return 60 + (i % 2 === 0 ? 42 : 34) * i;
+	return 60 + (i % 2 === 0 ? 54 : 46) * i;
 }
 
 // Pas planetoid; tu rozrzut to część półosi.
@@ -455,6 +447,23 @@ export function kamykiOrbity(ile, ziarno, { srednie, duze }) {
 			wielkosc: wielkosc < duze ? 2 : wielkosc < duze + srednie ? 1 : 0,
 		};
 	});
+}
+
+/**
+ * Kamyki łuku na telefonie: gęściej w środku pasa. Losowe, bo ułamki z `kamykiOrbity` przy
+ * takiej gęstości układają się w równe sznurki.
+ * @param {number} ile
+ * @param {number} ziarno inne dla każdego łuku
+ * @param {Pick<Wyglad, "srednie" | "duze">} udzialy
+ * @returns {Kamyk[]}
+ */
+export function kamykiLuku(ile, ziarno, udzialy) {
+	const los = losowe(ziarno);
+	return kamykiOrbity(ile, ziarno, udzialy).map((kamyk) => ({
+		...kamyk,
+		kat: los() * 2 * Math.PI,
+		odchyl: los() + los() - 1,
+	}));
 }
 
 /**
@@ -490,7 +499,12 @@ export function miejsceKamyka(
 /**
  * Odległości jako część promienia dysku; `skret` – jak ciasno zwijają się ramiona.
  */
-export const GALAKTYKA = { srodek: 0.14, poczatekRamion: 0.2, skret: 2.7 };
+export const GALAKTYKA = {
+	srodek: 0.14,
+	poczatekRamion: 0.2,
+	skret: 2.7,
+	ramiona: 2,
+};
 
 /** Liczby 0–1, zawsze te same dla tego samego ziarna (mulberry32). @param {number} ziarno */
 function losowe(ziarno) {
@@ -519,11 +533,10 @@ function barwaGwiazdy(odSrodka, los) {
  * Galaktyka spiralna, zawsze ta sama. Gwiazdy ułożone barwami i jasnościami, żeby płótno
  * rzadko zmieniało pędzel.
  * @param {number} ile
- * @param {number} ramiona
  * @returns {Gwiazda[]}
  */
-export function gwiazdyGalaktyki(ile, ramiona) {
-	const { srodek, poczatekRamion, skret } = GALAKTYKA;
+export function gwiazdyGalaktyki(ile) {
+	const { srodek, poczatekRamion, skret, ramiona } = GALAKTYKA;
 	const los = losowe(7);
 	// Od -1,5 do 1,5, najczęściej blisko zera.
 	const dzwon = () => los() + los() + los() - 1.5;
@@ -537,7 +550,7 @@ export function gwiazdyGalaktyki(ile, ramiona) {
 		let kat = 0;
 		if (wRamieniu) {
 			odchyl = poczatekRamion + 0.9 * los() ** 0.8;
-			const rozrzut = (0.32 + 0.12 * odchyl) * (2 / ramiona) ** 0.6;
+			const rozrzut = 0.32 + 0.12 * odchyl;
 			// Minus: końce ramion zostają w tyle za obrotem.
 			kat =
 				((i % ramiona) * 2 * Math.PI) / ramiona -

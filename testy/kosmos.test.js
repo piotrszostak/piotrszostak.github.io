@@ -7,10 +7,10 @@ import {
 	bokKamyka,
 	czasLuku,
 	GALAKTYKA,
-	GLEBIA,
 	gwiazdyGalaktyki,
 	KAMYK,
 	KOLORY,
+	kamykiLuku,
 	kamykiOrbity,
 	LUKI,
 	miejsceKamyka,
@@ -19,6 +19,7 @@ import {
 	PAS,
 	PLANETY,
 	projektyDoWidoku,
+	ROZRZUT_LUKOW,
 	ROZRZUT_WLASNYCH,
 	rozklad,
 	rozrzutKamykow,
@@ -170,9 +171,12 @@ const POD_SLONCEM = zCss(/--pod-sloncem: (\d+)px/);
 const KROK_W_DOL = zCss(/--krok-w-dol: (\d+)px/);
 const OD_SRODKA = zCss(/--od-srodka: (\d+)cqi/) / 100;
 const OD_SRODKA_MAKS = zCss(/--od-srodka-maks: (\d+)px/);
+const SPLASZCZENIE = zCss(/--splaszczenie: ([\d.]+);/);
+const WYROWNANIE = zCss(/--wyrownanie: ([\d.]+);/);
 const MARGINES = zCss(/--o24: (\d+)px/);
 const OBRYS = 8;
 const POCHYLENIE = zCss(/--pochylenie: (-\d+)deg;/);
+const POCHYLENIE_WASKIE = zCss(/--pochylenie-waskie: (-\d+)deg;/);
 
 /**
  * Rozmiary, które CSS wybiera dla układu.
@@ -740,19 +744,116 @@ test("cały plik ma jeden próg między układem szerokim a wąskim", () => {
 	assert.deepEqual([...new Set(progi)], [String(PROG)]);
 });
 
+/**
+ * Planety w wąskim oknie: miejsce względem słońca i elipsa, której pas przez nie przechodzi.
+ * Wzory przepisane z reguł wąskiego okna w kosmos.css.
+ * @param {number} okno
+ * @param {number} n
+ */
+function lukiTelefonu(okno, n) {
+	const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
+	const przechyl = (POCHYLENIE_WASKIE * Math.PI) / 180;
+	return Array.from({ length: n }, (_, i) => {
+		const x = i % 2 === 0 ? -bok : bok;
+		const y = SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL - WYROWNANIE * x;
+		const wzdluz = x * Math.cos(przechyl) + y * Math.sin(przechyl);
+		const wPoprzek = y * Math.cos(przechyl) - x * Math.sin(przechyl);
+		const rx = Math.hypot(wzdluz, wPoprzek / SPLASZCZENIE);
+		const odchyl = LUKI[i % LUKI.length].rozrzut * ROZRZUT_LUKOW;
+		return {
+			x,
+			y,
+			wzdluz,
+			wPoprzek,
+			rx,
+			ry: SPLASZCZENIE * rx,
+			dx: odchyl,
+			dy: odchyl,
+			przechyl,
+		};
+	});
+}
+
+test("wąskie okno: planeta leży na środku swojej elipsy, a orbity rosną prawie równo", () => {
+	for (const wzor of [
+		/--w-bok: calc\(var\(--strona\) \* var\(--bok\)\);/,
+		/\) -\s*var\(--wyrownanie\) \*\s*var\(--w-bok\)\s*\);/,
+		/\.luk \{[^}]*--przechyl: var\(--pochylenie-waskie\);/,
+		/--rx: hypot\(var\(--wzdluz\), var\(--w-poprzek\) \/ var\(--splaszczenie\)\);/,
+		/--ry: calc\(var\(--splaszczenie\) \* var\(--rx\)\);/,
+	])
+		assert.match(css, wzor);
+	for (const okno of [320, 375, 430, 768, PROG - 1]) {
+		const luki = lukiTelefonu(okno, 12);
+		for (const luk of luki) {
+			const kat = Math.atan2(luk.wPoprzek / luk.ry, luk.wzdluz / luk.rx);
+			const miejsce = miejsceKamyka({ kat, odchyl: 0 }, luk, 0);
+			assert.ok(Math.abs(miejsce.x - luk.x) <= 0.51, `${okno}`);
+			assert.ok(Math.abs(miejsce.y - luk.y) <= 0.51, `${okno}`);
+		}
+		const kroki = luki.slice(1).map(({ ry }, i) => ry - luki[i].ry);
+		assert.ok(
+			Math.max(...kroki) <= (okno <= 430 ? 1.1 : 1.3) * Math.min(...kroki),
+			`${okno}: ${kroki}`,
+		);
+	}
+});
+
+test("wąskie okno: głębia od słońca do ostatniej planety, sama planeta ma pełną", () => {
+	const skala = zCss(/--skala-daleka-waskie: ([\d.]+);/);
+	assert.match(
+		css,
+		/--glebia-od: calc\(var\(--slonce-male\) \/ 2 \+ var\(--pod-sloncem\)\);/,
+	);
+	const od = SLONCE / 2 + POD_SLONCEM;
+	for (const okno of [320, 375, 430, PROG - 1])
+		for (let n = 1; n <= 12; n++) {
+			const luki = lukiTelefonu(okno, n);
+			const koniec =
+				od + GORA + (n - 1) * KROK_W_DOL - WYROWNANIE * Math.abs(luki[0].x);
+			const glebie = luki.map(({ y }) => blisko(y, od, koniec));
+			const opis = `n=${n}, ${okno}: ${glebie}`;
+			assert.ok((glebie.at(-1) ?? 0) >= 1 - 1e-9, opis);
+			glebie.slice(1).forEach((g, i) => {
+				assert.ok(g > glebie[i], opis);
+			});
+			if (n >= 4 && okno <= 430)
+				assert.ok(zGlebia(skala, glebie[0]) <= 0.76, opis);
+			assert.equal(blisko(-SLONCE, od, koniec), 0);
+		}
+});
+
+test("wąskie okno: łuk ma odcień elipsy o tym samym numerze", () => {
+	for (let o = 2; o <= WLASNE_ORBITY.length; o++)
+		assert.match(
+			css,
+			new RegExp(
+				`:is\\(\\.elipsa, \\.luk\\)\\[data-orbita="${o}"\\] \\{\\s*--odcien:`,
+			),
+		);
+});
+
 test("wąskie okno: planety nie dotykają siebie ani słońca i mieszczą się na szerokość", () => {
 	for (const okno of [320, 375, 430, 768, PROG - 1])
 		for (let n = 1; n <= 12; n++) {
 			const szer = okno - 2 * MARGINES;
-			const bok = Math.min(OD_SRODKA * szer, OD_SRODKA_MAKS);
-			const pola = Array.from({ length: n }, (_, i) => {
-				const x = szer / 2 + (i % 2 === 0 ? -bok : bok);
-				const y = SLONCE + POD_SLONCEM + GORA + i * KROK_W_DOL;
+			const pola = lukiTelefonu(okno, n).map((luk) => {
+				const x = szer / 2 + luk.x;
+				const y = SLONCE / 2 + luk.y;
 				return { l: x - SZER / 2, p: x + SZER / 2, g: y - GORA, d: y + DOL };
 			});
 			const opis = `n=${n}, okno ${okno}`;
 			for (const { l, p } of pola)
 				assert.ok(l >= OBRYS && p <= szer - OBRYS, opis);
+			// Wysokość układu z CSS.
+			const wys =
+				SLONCE +
+				POD_SLONCEM +
+				GORA +
+				DOL +
+				(n - 1) * KROK_W_DOL +
+				WYROWNANIE * OD_SRODKA_MAKS;
+			assert.ok(Math.max(...pola.map((pole) => pole.d)) <= wys, opis);
 			pola.push({
 				l: (szer - SLONCE) / 2,
 				p: (szer + SLONCE) / 2,
@@ -874,13 +975,10 @@ test("miejsce gwiazdy: wysokość nad dyskiem przechyla się razem z nim", () =>
 });
 
 test("galaktyka: zawsze ta sama, gwiazdy między środkiem a brzegiem, znane barwy i jasności", () => {
-	for (const [ile, ramiona] of [
-		[9000, 2],
-		[12000, 4],
-	]) {
-		const gwiazdy = gwiazdyGalaktyki(ile, ramiona);
+	for (const ile of [5000, 9000]) {
+		const gwiazdy = gwiazdyGalaktyki(ile);
 		assert.equal(gwiazdy.length, ile);
-		assert.deepEqual(gwiazdy, gwiazdyGalaktyki(ile, ramiona));
+		assert.deepEqual(gwiazdy, gwiazdyGalaktyki(ile));
 		for (const { odchyl, bok } of gwiazdy) {
 			assert.ok(odchyl >= GALAKTYKA.srodek - 1e-9, String(odchyl));
 			// Najdłuższe ramię z największym rozrzutem: 0,2 + 0,9 + 1,5 · 0,04.
@@ -905,11 +1003,9 @@ test("galaktyka: zawsze ta sama, gwiazdy między środkiem a brzegiem, znane bar
 });
 
 test("galaktyka: po odwinięciu spirali gwiazdy skupiają się wokół tylu kierunków, ile jest ramion", () => {
-	for (const [ile, ramiona] of [
-		[9000, 2],
-		[12000, 4],
-	]) {
-		const katy = gwiazdyGalaktyki(ile, ramiona).map(
+	for (const ile of [5000, 9000]) {
+		const { ramiona } = GALAKTYKA;
+		const katy = gwiazdyGalaktyki(ile).map(
 			({ kat, odchyl }) =>
 				kat + GALAKTYKA.skret * Math.log(odchyl / GALAKTYKA.poczatekRamion),
 		);
@@ -1053,20 +1149,16 @@ test("od 9 projektów: pasy kamyków sąsiednich orbit nie zachodzą na siebie",
 	}
 });
 
-test("wąskie okno: łuki mają pasy tak szerokie jak na komputerze i nie zachodzą na siebie", () => {
+test("wąskie okno: łuki mają wąskie pasy z wyraźną przerwą", () => {
 	for (const okno of [320, 375, 430, 768, PROG - 1]) {
-		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
-		const luki = Array.from({ length: 12 }, (_, i) => {
-			const r = Math.hypot(
-				bok,
-				SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
-			);
-			const odchyl = LUKI[i % LUKI.length].rozrzut * ROZRZUT_WLASNYCH;
-			assert.ok(odchyl >= 14 && odchyl <= 21, String(odchyl));
-			return { rx: r, ry: r, dx: odchyl, dy: odchyl, przechyl: 0 };
-		});
-		for (let i = 1; i < luki.length; i++)
-			assert.ok(odstepPasow(luki[i - 1], luki[i]) >= OBRYS, `${okno}, ${i}`);
+		const luki = lukiTelefonu(okno, 12);
+		for (const { dx } of luki) assert.ok(dx >= 9 && dx <= 11, String(dx));
+		// Pochylenie jest wspólne, więc nie zmienia odstępów.
+		const prosto = luki.map((luk) => ({ ...luk, przechyl: 0 }));
+		for (let i = 1; i < luki.length; i++) {
+			const odstep = odstepPasow(prosto[i - 1], prosto[i]);
+			assert.ok(odstep >= (okno <= 430 ? 50 : 40), `${okno}, ${i}: ${odstep}`);
+		}
 	}
 });
 
@@ -1090,14 +1182,15 @@ test("wąskie okno: na telefonie kamyki co najmniej tak gęsto jak na komputerze
 		/** @type {{ rx: number, ry: number }} */ osie,
 		/** @type {import("../strona/logika.js").Wyglad} */ wyglad,
 		/** @type {number} */ i,
+		losuj = kamykiOrbity,
 	) => ({
 		pas: {
-			...osie,
 			dx: wyglad.rozrzut * ROZRZUT_WLASNYCH,
 			dy: wyglad.rozrzut * ROZRZUT_WLASNYCH,
 			przechyl: 0,
+			...osie,
 		},
-		kamyki: kamykiOrbity(
+		kamyki: losuj(
 			Math.round(obwodElipsy(osie.rx, osie.ry) / wyglad.coIle),
 			i + 1,
 			wyglad,
@@ -1117,14 +1210,9 @@ test("wąskie okno: na telefonie kamyki co najmniej tak gęsto jak na komputerze
 			),
 		);
 		const okno = 375;
-		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
-		const telefon = Array.from({ length: n }, (_, i) => {
-			const r = Math.hypot(
-				bok,
-				SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
-			);
-			return pasKamykow({ rx: r, ry: r }, LUKI[i % LUKI.length], i);
-		});
+		const telefon = lukiTelefonu(okno, n).map((luk, i) =>
+			pasKamykow(luk, LUKI[i % LUKI.length], i, kamykiLuku),
+		);
 		const [naKomputerze, naTelefonie] = [
 			gestosc(
 				komputer.map((p) => p.kamyki),
@@ -1141,8 +1229,9 @@ test("wąskie okno: na telefonie kamyki co najmniej tak gęsto jak na komputerze
 				},
 			),
 		];
+		// Pasy są wąskie, więc mimo takiej gęstości większość tła zostaje pusta.
 		assert.ok(
-			naTelefonie >= naKomputerze && naTelefonie <= 3.2 * naKomputerze,
+			naTelefonie >= naKomputerze && naTelefonie <= 6.5 * naKomputerze,
 			`n=${n}: ${naKomputerze} i ${naTelefonie}`,
 		);
 	}
@@ -1161,13 +1250,10 @@ test("wąskie okno: planeta obraca się w tę stronę, w którą suną kamyki je
 		css.match(
 			/@media \(width < \d+px\) and \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
 		)?.[0] ?? "";
-	// Pod słońcem kąt rosnący zgodnie z zegarem to ruch w lewo: tak suną nieparzyste łuki.
-	assert.match(
-		ruch,
-		/\.miejsce:nth-child\(odd\) \.tarcza \{\s*animation-name: obrot-w-lewo;/,
-	);
+	// Pod słońcem kąt rosnący zgodnie z zegarem to ruch w lewo.
+	assert.match(ruch, /\.miejsce \.tarcza \{\s*animation-name: obrot-w-lewo;/);
 	assert.match(css, /@keyframes obrot-w-lewo \{/);
-	// Nieparzyste planety stoją po lewej, więc łuk przy nich opada w prawo, a przy parzystych w lewo.
+	// Osie sąsiednich planet są przechylone na zmianę.
 	const { PLANETY: grafiki } = await import("../narzedzia/planety/lista.mjs");
 	PLANETY.forEach((nazwa, i) => {
 		const os = grafiki.find((g) => g.nazwa === nazwa)?.os ?? 0;
@@ -1177,14 +1263,14 @@ test("wąskie okno: planeta obraca się w tę stronę, w którą suną kamyki je
 
 test("wąskie okno: kamyki łuków suną 15–25 px/s, na telefonie sąsiednie łuki trochę inaczej", () => {
 	for (let okno = 320; okno < PROG; okno++) {
-		const bok = Math.min(OD_SRODKA * (okno - 2 * MARGINES), OD_SRODKA_MAKS);
-		const predkosci = Array.from({ length: 12 }, (_, i) => {
-			const r = Math.hypot(
-				bok,
-				SLONCE / 2 + POD_SLONCEM + GORA + i * KROK_W_DOL,
-			);
-			return (2 * Math.PI * r) / czasLuku(i);
-		});
+		// Prędkość przy planecie: pochodna miejsca na elipsie po kącie.
+		const predkosci = lukiTelefonu(okno, 12).map(
+			({ wzdluz, wPoprzek }, i) =>
+				(2 *
+					Math.PI *
+					Math.hypot(wPoprzek / SPLASZCZENIE, SPLASZCZENIE * wzdluz)) /
+				czasLuku(i),
+		);
 		predkosci.forEach((v, i) => {
 			assert.ok(v >= 15 && v <= 25, `okno ${okno}, łuk ${i + 1}: ${v}`);
 			if (okno <= 430 && i > 0)
@@ -1198,7 +1284,7 @@ test("wąskie okno: kamyki łuków suną 15–25 px/s, na telefonie sąsiednie �
 	assert.match(js, /"--skoki", String\(15 \* czasLuku\(i\)\)/);
 });
 
-test("wąskie okno: łuki suną na zmianę w obie strony, stoją pod kartą i przy ograniczonych animacjach", () => {
+test("wąskie okno: wszystkie łuki suną zgodnie z zegarem, stoją pod kartą i przy ograniczonych animacjach", () => {
 	const ruch =
 		css.match(
 			/@media \(width < \d+px\) and \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
@@ -1206,10 +1292,7 @@ test("wąskie okno: łuki suną na zmianę w obie strony, stoją pod kartą i pr
 	const animacja =
 		/\.luk \{\s*animation: luk calc\(var\(--czas\) \* 1s\) steps\(var\(--skoki\)\) -5ms infinite;/;
 	assert.match(ruch, animacja);
-	assert.match(
-		ruch,
-		/\.luk:nth-child\(even of \.luk\) \{\s*animation-direction: reverse;/,
-	);
+	assert.doesNotMatch(ruch, /animation-direction/);
 	assert.match(
 		ruch,
 		/html:has\(\.karta\[open\]\) \.luk \{\s*animation-play-state: paused;/,
@@ -1236,6 +1319,29 @@ test("galaktyka: 15 skoków na sekundę po pełnym kole, stoi pod kartą i przy 
 	);
 	assert.equal(css.match(/animation: galaktyka /g)?.length, 1);
 	assert.match(css, /@keyframes galaktyka \{\s*to \{\s*--obrot: 360deg;/);
+});
+
+test("wąskie okno: kamyki łuku zawsze te same, w granicach i gęściej w środku pasa", () => {
+	const kamyki = kamykiLuku(3000, 2, LUKI[0]);
+	assert.deepEqual(kamykiLuku(3000, 2, LUKI[0]), kamyki);
+	assert.notDeepEqual(kamykiLuku(3000, 3, LUKI[0]), kamyki);
+	for (const { kat, odchyl } of kamyki) {
+		assert.ok(kat >= 0 && kat < 2 * Math.PI);
+		assert.ok(Math.abs(odchyl) <= 1);
+	}
+	const wSrodku = kamyki.filter(({ odchyl }) => Math.abs(odchyl) < 0.5).length;
+	assert.ok(wSrodku > 0.7 * kamyki.length && wSrodku < 0.8 * kamyki.length);
+});
+
+test("wąskie okno: galaktyka jest pochylona tak samo jak łuki", () => {
+	const waskie = css.slice(css.lastIndexOf("@media (width < 860px) {"));
+	for (const selektor of [".galaktyka", ".luk"])
+		assert.match(
+			waskie,
+			new RegExp(
+				`\\n\\t\\${selektor} \\{[^}]*--przechyl: var\\(--pochylenie-waskie\\);`,
+			),
+		);
 });
 
 test("galaktyka i pas planetoid są pochylone tak samo", () => {
@@ -1387,8 +1493,9 @@ test("nieśmiałe gwiazdy: 8 w warstwie drobnych, każda mruga we własnym czasi
 
 test("głębia: niższa planeta jest na wierzchu, a wyróżniona nad wszystkimi", () => {
 	const [, srodek, zakres] =
-		css.match(/z-index: round\((\d+) \+ (\d+) \* var\(--wysokosc\), 1\)/) ?? [];
-	assert.match(css, /--wysokosc: tan\(atan2\(var\(--ty\), 50cqb\)\);/);
+		css.match(
+			/z-index: round\(\s*(\d+) \+ (\d+) \* tan\(atan2\(var\(--ty\), 50cqb\)\),\s*1\s*\)/,
+		) ?? [];
 	assert.ok(Number(srodek) - Number(zakres) > 0);
 	const wyroznione = [
 		...css.matchAll(/\.miejsce:has\([^{]*\{[^}]*z-index: (\d+);/g),
@@ -1399,20 +1506,22 @@ test("głębia: niższa planeta jest na wierzchu, a wyróżniona nad wszystkimi"
 	assert.match(css, /\.planety \{\s*isolation: isolate;/);
 });
 
-test("głębia: góra orbity daleko, środek w połowie, dół blisko, liczby w CSS te same co w logice", () => {
-	assert.equal(zCss(/--skala-daleka: ([\d.]+);/), GLEBIA.skala);
-	assert.equal(zCss(/--jasnosc-daleka: ([\d.]+);/), GLEBIA.jasnosc);
-	assert.equal(zCss(/--zasieg-glebi: ([\d.]+);/), GLEBIA.zasieg);
+test("głębia: góra orbity daleko, środek w połowie, dół blisko", () => {
+	const zasieg = zCss(/--zasieg-glebi: ([\d.]+);/);
 	assert.match(
 		css,
-		/--blisko: clamp\(\s*0,\s*0\.5 \+\s*var\(--wysokosc\) \/\s*\(2 \* var\(--zasieg-glebi\)\),\s*1\s*\);/,
+		/--glebia-od: calc\(-1 \* var\(--zasieg-glebi\) \* 50cqb\);\s*--glebia-do: calc\(var\(--zasieg-glebi\) \* 50cqb\);/,
 	);
-	assert.equal(blisko(0, 400), 0.5);
-	assert.equal(blisko(-400, 400), 0);
-	assert.equal(blisko(400, 400), 1);
-	assert.ok(Math.abs(blisko(150, 400) - 0.75) < 1e-9);
-	assert.equal(zGlebia(GLEBIA.skala, 0), 0.65);
-	assert.equal(zGlebia(GLEBIA.skala, 1), 1);
+	assert.match(
+		css,
+		/--blisko: clamp\(\s*0,\s*tan\(\s*atan2\(\s*var\(--ty\) - var\(--glebia-od\),\s*var\(--glebia-do\) - var\(--glebia-od\)\s*\)\s*\),\s*1\s*\);/,
+	);
+	assert.equal(blisko(0, -300, 300), 0.5);
+	assert.equal(blisko(-400, -300, 300), 0);
+	assert.equal(blisko(400, -300, 300), 1);
+	assert.equal(blisko(150, -300, 300), 0.75);
+	assert.equal(zGlebia(0.65, 0), 0.65);
+	assert.equal(zGlebia(0.65, 1), 1);
 	// Na każdej orbicie planeta dochodzi prawie do obu końców.
 	for (const [szer, wys] of UKLADY)
 		for (const n of [8, 9])
@@ -1421,7 +1530,11 @@ test("głębia: góra orbity daleko, środek w połowie, dół blisko, liczby w 
 				if (orbita === WSPOLNE_ORBITY[0]) continue;
 				const { duze } = rozmiary(n, szer, wys);
 				const glebie = Array.from({ length: 360 }, (_, kat) =>
-					blisko(naOrbicie(orbita, kat, szer, wys, duze).y, wys / 2),
+					blisko(
+						naOrbicie(orbita, kat, szer, wys, duze).y,
+						(-zasieg * wys) / 2,
+						(zasieg * wys) / 2,
+					),
 				);
 				const opis = `${szer}×${wys}, ${orbita.x}`;
 				assert.ok(Math.min(...glebie) <= 0.08, opis);
@@ -1461,8 +1574,8 @@ test("głębia: nie ma przejścia, a wyróżniona planeta ma pełną", () => {
 test("głębia kamyków: daleko mniejsze, najmniej 2 px, blisko jak bez głębi", () => {
 	KAMYK.boki.forEach((bok, w) => {
 		assert.equal(bokKamyka(w, 1), bok);
-		assert.ok(bokKamyka(w, 0) < bok);
-		assert.ok(bokKamyka(w, 0) >= 2);
+		assert.ok(bokKamyka(w, 0.65) < bok);
+		assert.ok(bokKamyka(w, 0.65) >= 2);
 	});
 });
 

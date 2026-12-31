@@ -74,11 +74,18 @@
 	--zasieg-daleki: 28;
 	/* Galaktyka i pas planetoid leżą w jednej płaszczyźnie. */
 	--pochylenie: -12deg;
+	--pochylenie-waskie: -18deg;
 	/* Wąskie okno: planety jedna pod drugą, na zmianę po obu stronach. */
 	--pod-sloncem: 24px;
 	--krok-w-dol: 115px;
 	--od-srodka: 23cqi;
 	--od-srodka-maks: 200px;
+	/* Kształt orbit: wysokość elipsy jako część szerokości. */
+	--splaszczenie: 0.7;
+	/* Przez pochylenie orbity prawych planet wychodziłyby za daleko od poprzednich, a lewych
+	   za blisko: o tę część odległości od środka prawe idą w górę, a lewe w dół. */
+	--wyrownanie: 0.14;
+	--jasnosc-galaktyki: 0.35;
 	/* Czasy planet i rytmu zna też logika.js (TEMPO), bo dobiera do nich wahania. */
 	/* 9 i 7 okrążeń na cykl zamiast ułamka sekundy, żeby każdy skok trwał równo 1/15 s. */
 	--czas-planet-1: 600s;
@@ -98,9 +105,12 @@
 	--czas-rozjasnienia-blekitnej: 9s;
 	--czas-rozjasnienia-rozowej: 11s;
 	--czas-glebi: 0.4s;
-	/* Głębia planet w szerokim oknie; te same liczby co GLEBIA w logika.js. */
+	/* Głębia: rozmiar i jasność najdalszych planet i kamyków jako część pełnych. */
 	--skala-daleka: 0.65;
 	--jasnosc-daleka: 0.55;
+	--skala-daleka-waskie: 0.7;
+	--jasnosc-daleka-waskie: 0.7;
+	/* Szerokie okno: jak daleko od środka, jako część połowy układu, głębia się kończy. */
 	--zasieg-glebi: 0.75;
 	--stopien-jasnosci: 0.05;
 }
@@ -173,7 +183,21 @@
 	initial-value: 0deg;
 }
 
-/* Głębia planety od 0 (daleko, góra orbity) do 1 (blisko, dół). */
+/* Wysokości względem środka orbit, na których głębia ma 0 i 1; z typem kamyki.js dostaje
+   gotowe piksele. */
+@property --glebia-od {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --glebia-do {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+/* Głębia planety od 0 (daleko) do 1 (blisko). */
 @property --blisko {
 	syntax: "<number>";
 	inherits: true;
@@ -663,6 +687,8 @@ main {
 		(50cqb - (var(--maks-gora) + var(--maks-dol)) / 2)
 	);
 	--przechyl: 0deg;
+	--glebia-od: calc(-1 * var(--zasieg-glebi) * 50cqb);
+	--glebia-do: calc(var(--zasieg-glebi) * 50cqb);
 	position: absolute;
 	left: 50%;
 	top: calc(50% - (var(--maks-dol) - var(--maks-gora)) / 2);
@@ -725,44 +751,36 @@ main {
 	--obrot: var(--kamyki-3);
 }
 
-.elipsa[data-orbita="2"] {
+:is(.elipsa, .luk)[data-orbita="2"] {
 	--odcien: var(--blekit);
 }
 
-.elipsa[data-orbita="3"] {
+:is(.elipsa, .luk)[data-orbita="3"] {
 	--odcien: var(--roz);
 }
 
-.elipsa[data-orbita="4"] {
+:is(.elipsa, .luk)[data-orbita="4"] {
 	--odcien: color-mix(in srgb, var(--fiolet) 50%, var(--blekit));
 }
 
-.elipsa[data-orbita="5"] {
+:is(.elipsa, .luk)[data-orbita="5"] {
 	--odcien: color-mix(in srgb, var(--roz) 50%, var(--pomarancz));
 }
 
-.elipsa[data-orbita="6"] {
+:is(.elipsa, .luk)[data-orbita="6"] {
 	--odcien: color-mix(in srgb, var(--blekit) 50%, var(--zielony));
 }
 
-.elipsa[data-orbita="7"] {
+:is(.elipsa, .luk)[data-orbita="7"] {
 	--odcien: color-mix(in srgb, var(--fiolet) 50%, var(--roz));
 }
 
-.elipsa[data-orbita="8"] {
+:is(.elipsa, .luk)[data-orbita="8"] {
 	--odcien: color-mix(in srgb, var(--blekit) 50%, var(--linia));
 }
 
 .luk {
 	display: none;
-}
-
-.luk:nth-child(3n + 1 of .luk) {
-	--odcien: var(--blekit);
-}
-
-.luk:nth-child(3n + 2 of .luk) {
-	--odcien: var(--roz);
 }
 
 #orbity canvas {
@@ -885,6 +903,22 @@ main {
 		1px
 	);
 	--skala: 1;
+	/* tan(atan2()) dzieli długości, bo dzielenia px przez px w calc() nie ma w każdej
+	   przeglądarce. */
+	--blisko: clamp(
+		0,
+		tan(
+			atan2(var(--ty) - var(--glebia-od), var(--glebia-do) - var(--glebia-od))
+		),
+		1
+	);
+	--pelna-srednica: calc(2 * var(--bok-rysunku) * var(--skala));
+	/* Co 2 px, żeby oba brzegi tarczy wypadały na całych pikselach. */
+	--srednica: round(
+		var(--pelna-srednica) *
+		(var(--skala-daleka) + (1 - var(--skala-daleka)) * var(--blisko)),
+		2px
+	);
 	width: var(--pole-szer);
 	height: calc(var(--pole-gora) + var(--pole-dol));
 	margin-inline-start: calc(var(--pole-szer) / -2);
@@ -944,6 +978,20 @@ main {
 	image-rendering: pixelated;
 }
 
+/* Głębia w osobnych właściwościach (scale, a przy nazwie translate), bo transform ma
+   przejście i goniłby każdy skok krążenia. */
+.planeta .tarcza {
+	scale: tan(atan2(var(--srednica), var(--pelna-srednica)));
+	filter: brightness(
+		round(
+			var(--jasnosc-daleka) +
+			(1 - var(--jasnosc-daleka)) *
+			var(--blisko),
+			var(--stopien-jasnosci)
+		)
+	);
+}
+
 @container uklad (min-width: 1200px) and (min-height: 730px) {
 	.uklad:not([data-orbity="wspolne"]) :is(.orbita, .slonce, .miejsce) {
 		--maks-szer: var(--pole-szer-duze);
@@ -974,6 +1022,8 @@ main {
 .nazwa {
 	max-width: 100%;
 	overflow-wrap: anywhere;
+	/* Podjeżdża o tyle, ile ubyło tarczy od dołu. */
+	translate: 0 calc((var(--srednica) - var(--pelna-srednica)) / 2);
 }
 
 /* Na środku tarczy, nad jej warstwą (.slonce::after). */
@@ -1358,40 +1408,17 @@ html:has(.karta[open]) body {
 		isolation: isolate;
 	}
 
-	/* Im niżej na ekranie, tym bliżej, więc na wierzchu. tan(atan2()) dzieli długości,
-	   bo dzielenia px przez px w calc() nie ma w każdej przeglądarce. */
+	/* Im niżej na ekranie, tym bliżej, więc na wierzchu. */
 	.miejsce {
-		--wysokosc: tan(atan2(var(--ty), 50cqb));
-		--blisko: clamp(0, 0.5 + var(--wysokosc) / (2 * var(--zasieg-glebi)), 1);
-		--pelna-srednica: calc(2 * var(--bok-rysunku) * var(--skala));
-		/* Co 2 px, żeby oba brzegi tarczy wypadały na całych pikselach. */
-		--srednica: round(
-			var(--pelna-srednica) *
-			(var(--skala-daleka) + (1 - var(--skala-daleka)) * var(--blisko)),
-			2px
-		);
 		/* Z wysokości, a nie z --blisko, bo to przy samej górze i dole już się nie zmienia. */
-		z-index: round(500 + 400 * var(--wysokosc), 1);
+		z-index: round(500 + 400 * tan(atan2(var(--ty), 50cqb)), 1);
 	}
 
-	/* Głębia w osobnych właściwościach (scale, a przy nazwie translate), bo transform ma
-	   przejście i goniłby każdy skok krążenia. */
 	.planeta .tarcza {
-		scale: tan(atan2(var(--srednica), var(--pelna-srednica)));
-		filter: brightness(
-			round(
-				var(--jasnosc-daleka) +
-				(1 - var(--jasnosc-daleka)) *
-				var(--blisko),
-				var(--stopien-jasnosci)
-			)
-		);
 		transform: scale(calc(var(--skala) + var(--powiekszenie, 0)));
 	}
 
-	/* Podjeżdża o tyle, ile ubyło tarczy od dołu. */
 	.nazwa {
-		translate: 0 calc((var(--srednica) - var(--pelna-srednica)) / 2);
 		transform: translateY(var(--przesuniecie, 0));
 	}
 
@@ -1780,7 +1807,9 @@ html:has(.karta[open]) body {
 			var(--pole-gora) +
 			var(--pole-dol) +
 			(var(--ile, 0) - 1) *
-			var(--krok-w-dol)
+			var(--krok-w-dol) +
+			var(--wyrownanie) *
+			var(--od-srodka-maks)
 		);
 	}
 
@@ -1795,7 +1824,7 @@ html:has(.karta[open]) body {
 
 	/* Ekran pokazuje wycinek galaktyki; wysokość z liczby planet, bo cqb jest tu zerem. */
 	.galaktyka {
-		--przechyl: 14deg;
+		--przechyl: var(--pochylenie-waskie);
 		top: calc(var(--slonce-male) / 2);
 		width: 185cqi;
 		height: calc(
@@ -1809,6 +1838,7 @@ html:has(.karta[open]) body {
 		top: 0;
 		width: 100%;
 		height: 100%;
+		opacity: var(--jasnosc-galaktyki);
 	}
 
 	.elipsa,
@@ -1823,14 +1853,28 @@ html:has(.karta[open]) body {
 	.orbita,
 	.slonce,
 	.miejsce {
+		--skala-daleka: var(--skala-daleka-waskie);
+		--jasnosc-daleka: var(--jasnosc-daleka-waskie);
+		--strona: -1;
 		--bok: min(var(--od-srodka), var(--od-srodka-maks));
+		--w-bok: calc(var(--strona) * var(--bok));
 		--w-dol: calc(
-			var(--slonce-male) /
-			2 +
-			var(--pod-sloncem) +
+			var(--glebia-od) +
 			var(--pole-gora) +
 			var(--i, 0) *
-			var(--krok-w-dol)
+			var(--krok-w-dol) -
+			var(--wyrownanie) *
+			var(--w-bok)
+		);
+		/* Głębia od pola pierwszej planety do środka ostatniej, z której strony by nie stała. */
+		--glebia-od: calc(var(--slonce-male) / 2 + var(--pod-sloncem));
+		--glebia-do: calc(
+			var(--glebia-od) +
+			var(--pole-gora) +
+			(var(--ile, 1) - 1) *
+			var(--krok-w-dol) -
+			var(--wyrownanie) *
+			var(--bok)
 		);
 		top: calc(var(--slonce-male) / 2);
 	}
@@ -1839,22 +1883,34 @@ html:has(.karta[open]) body {
 		--slonce: var(--slonce-male);
 	}
 
-	/* Okrąg wokół słońca przez środek tarczy planety. */
-	.orbita {
-		--promien: hypot(var(--bok), var(--w-dol));
-		width: calc(2 * var(--promien));
-		height: calc(2 * var(--promien));
+	/* Elipsa wokół słońca przez środek tarczy planety: jej miejsce obrócone o pochylenie
+	   (--wzdluz i --w-poprzek osi) daje półosie. */
+	.luk {
+		--jasnosc: 85%;
+		--przechyl: var(--pochylenie-waskie);
+		--wzdluz: calc(
+			var(--w-bok) *
+			cos(var(--przechyl)) +
+			var(--w-dol) *
+			sin(var(--przechyl))
+		);
+		--w-poprzek: calc(
+			var(--w-dol) *
+			cos(var(--przechyl)) -
+			var(--w-bok) *
+			sin(var(--przechyl))
+		);
+		--rx: hypot(var(--wzdluz), var(--w-poprzek) / var(--splaszczenie));
+		--ry: calc(var(--splaszczenie) * var(--rx));
 	}
 
 	.miejsce {
-		--strona: -1;
-		transform: translate(
-			round(var(--strona) * var(--bok), 1px),
-			round(var(--w-dol), 1px)
-		);
+		--tx: round(var(--w-bok), 1px);
+		--ty: round(var(--w-dol), 1px);
 	}
 
-	.miejsce:nth-child(even) {
+	.miejsce:nth-child(even),
+	.luk:nth-child(even of .luk) {
 		--strona: 1;
 	}
 
@@ -1876,19 +1932,15 @@ html:has(.karta[open]) body {
 		animation-duration: 7s;
 	}
 
-	/* Brzegi wielkich kół za ekranem; czas i skoki z czasLuku() w logika.js. Przesunięcie
+	/* Brzegi wielkich elips za ekranem; czas i skoki z czasLuku() w logika.js. Przesunięcie
 	   odsuwa skoki od klatek ekranu: gdy wypadają równo, przez zaokrąglenia część łuków
 	   skacze klatkę później i płótno rysuje się dwa razy częściej. */
 	.luk {
 		animation: luk calc(var(--czas) * 1s) steps(var(--skoki)) -5ms infinite;
 	}
 
-	.luk:nth-child(even of .luk) {
-		animation-direction: reverse;
-	}
-
-	/* Planeta obraca się w tę stronę, w którą suną kamyki jej łuku: przy nieparzystych w lewo. */
-	.miejsce:nth-child(odd) .tarcza {
+	/* Planety obracają się w tę stronę, w którą suną kamyki ich łuków: pod słońcem w lewo. */
+	.miejsce .tarcza {
 		animation-name: obrot-w-lewo;
 	}
 
