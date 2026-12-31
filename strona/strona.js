@@ -111,6 +111,13 @@ function pokazListe() {
 				link.href = p.url;
 				link.setAttribute("aria-label", `GITHUB: ${p.name}`);
 			} else link.remove();
+			const aplikacja = /** @type {HTMLAnchorElement} */ (w(".aplikacja"));
+			if (p.app) {
+				aplikacja.href = p.app;
+				aplikacja.textContent = t.otworz;
+				aplikacja.setAttribute("aria-label", `${t.otworzNazwa} ${p.name}`);
+			} else aplikacja.remove();
+			if (!p.app && !p.url) w(".proj-przyciski").remove();
 			return kopia;
 		}),
 	);

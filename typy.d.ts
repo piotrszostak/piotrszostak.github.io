@@ -10,13 +10,15 @@ export interface Tekst {
 	en: string;
 }
 
-/** Jeden wpis wspólnej listy projektów. Bez `url` strona nie pokazuje przycisku GITHUB. */
+/** Jeden wpis wspólnej listy projektów. Bez `url` strona nie pokazuje przycisku GITHUB, bez `app` – OTWÓRZ. */
 export interface Projekt {
 	name: string;
 	lang: string;
 	desc: Tekst;
 	tags: string[];
 	url?: string;
+	/** Adres działającej aplikacji webowej. */
+	app?: string;
 }
 
 /** Zawartość `strona/dane.json` – jedna dla obu wersji strony. */
@@ -37,5 +39,6 @@ export interface ProjektWidok {
 	desc: string;
 	tags: string;
 	url: string | null;
+	app: string | null;
 	planeta: string;
 }

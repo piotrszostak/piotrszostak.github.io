@@ -152,3 +152,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 - **Uśmiechnięta pełnia z Noto Emoji (Google, wersja z 2020 roku, Apache 2.0)**, jeden plik SVG. Odrzucone: własny rysunek z twarzą Lenny face (ma być znaleziony, nie rysowany), pełnie Noto z 2017 i 2018 roku, żółty sierp z Noto, pełnie z Fluent Emoji. Powód: wybór użytkownika, księżyc znany z klawiatury Gboard.
 - Założenie: bez zapasowego pliku PNG albo ICO; przeglądarka bez obsługi ikonek SVG pokaże swoją domyślną.
+
+## 2026-12-31 – przycisk „OTWÓRZ” przy projektach
+
+- **Projekt z działającą stroną ma drugi przycisk „OTWÓRZ” (EN „OPEN”)**: główny, pełny, a GITHUB w obrysie; strona otwiera się w tej samej karcie. Adres w nieobowiązkowym polu `app` w `dane.json`. Powód: prośba użytkownika, żeby od razu podejrzeć, co aplikacja robi.

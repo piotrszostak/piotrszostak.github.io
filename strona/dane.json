@@ -23,7 +23,8 @@
 				"en": "Lightweight mind-map PWA that stores maps as plain Markdown files – offline, touch, keyboard and Vim keys. Interface in Polish."
 			},
 			"tags": ["pwa", "markdown", "offline-first"],
-			"url": "https://github.com/piotrszostak/mindme"
+			"url": "https://github.com/piotrszostak/mindme",
+			"app": "https://piotrszostak.github.io/mindme/"
 		},
 		{
 			"name": "dlad",
@@ -43,7 +44,8 @@
 				"en": "My collection of tried-and-tested recipes: each one is a separate Markdown file, and the site and tests make sure it has every section, a photo and calories."
 			},
 			"tags": ["markdown", "github-pages"],
-			"url": "https://github.com/piotrszostak/przepisy"
+			"url": "https://github.com/piotrszostak/przepisy",
+			"app": "https://piotrszostak.github.io/przepisy/"
 		},
 		{
 			"name": "wycisk",
@@ -53,7 +55,8 @@
 				"en": "A phone app that guides you through a home workout: it tells you what to do, times the breaks and logs what you have done. No account, no server, works offline. Interface in Polish."
 			},
 			"tags": ["pwa", "svelte", "offline-first"],
-			"url": "https://github.com/piotrszostak/wycisk"
+			"url": "https://github.com/piotrszostak/wycisk",
+			"app": "https://piotrszostak.github.io/wycisk/"
 		},
 		{
 			"name": "launchpad",

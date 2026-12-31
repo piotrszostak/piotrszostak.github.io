@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
 	projektyDoWidoku,
@@ -27,6 +27,7 @@ function przyklad() {
 				desc: { pl: "Zegar w terminalu.", en: "A terminal clock." },
 				tags: ["cli", "czas"],
 				url: "https://github.com/ala/zegar",
+				app: "https://ala.github.io/zegar/",
 			},
 			{
 				name: "Notatki",
@@ -135,4 +136,41 @@ test("każda planeta ma plik z grafiką", () => {
 			existsSync(new URL(`../strona/${planeta}`, import.meta.url)),
 			planeta,
 		);
+});
+
+test("projekt z app oddaje adres działającej strony, bez app – null", () => {
+	const [zegar, notatki] = projektyDoWidoku(przyklad().projekty, "pl");
+	assert.equal(zegar.app, "https://ala.github.io/zegar/");
+	assert.equal(notatki.app, null);
+});
+
+test("app złego typu jest błędem ze wskazaniem miejsca", () => {
+	const dane = /** @type {any} */ (przyklad());
+	dane.projekty[1].app = 5;
+	assert.throws(() => sprawdzDane(dane), /projekty\[1\]\.app/);
+});
+
+test("stare dane bez pola app dalej się wczytują", () => {
+	const dane = przyklad();
+	for (const p of dane.projekty) delete p.app;
+	const projekty = projektyDoWidoku(sprawdzDane(dane).projekty, "pl");
+	assert.deepEqual(
+		projekty.map((p) => p.app),
+		[null, null],
+	);
+});
+
+test("w dane.json działającą stronę mają mindme, przepisy i wycisk", () => {
+	const plik = new URL("../strona/dane.json", import.meta.url);
+	const { projekty } = sprawdzDane(JSON.parse(readFileSync(plik, "utf8")));
+	assert.deepEqual(
+		Object.fromEntries(
+			projekty.filter((p) => p.app).map((p) => [p.name, p.app]),
+		),
+		{
+			mindme: "https://piotrszostak.github.io/mindme/",
+			przepisy: "https://piotrszostak.github.io/przepisy/",
+			wycisk: "https://piotrszostak.github.io/wycisk/",
+		},
+	);
 });

@@ -86,6 +86,7 @@ export function sprawdzDane(w) {
 			napis(t, `${s}.tags[${j}]`);
 		});
 		if (o.url !== undefined) napis(o.url, `${s}.url`);
+		if (o.app !== undefined) napis(o.app, `${s}.app`);
 	});
 	return /** @type {import("../typy").Dane} */ (w);
 }
@@ -131,6 +132,7 @@ export function projektyDoWidoku(projekty, jezyk) {
 		desc: p.desc[jezyk],
 		tags: p.tags.join(" · "),
 		url: p.url ?? null,
+		app: p.app ?? null,
 		planeta: `grafiki/planety/${PLANETY[i % PLANETY.length]}.png`,
 	}));
 }

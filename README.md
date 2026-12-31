@@ -24,7 +24,7 @@ i adres <http://localhost:8000>. Otwarcie `index.html` prosto z dysku nie wczyta
 
 ## Nowy projekt na stronie
 
-Dopisz wpis do listy `projekty` w `strona/dane.json` (nazwa, język, opis po polsku i angielsku, tagi, link). Kod strony się nie zmienia. Projekt bez linku nie dostaje przycisku do repozytorium.
+Dopisz wpis do listy `projekty` w `strona/dane.json` (nazwa, język, opis po polsku i angielsku, tagi, link). Kod strony się nie zmienia. Projekt bez linku nie dostaje przycisku do repozytorium. Nieobowiązkowe pole `app` to adres działającej aplikacji webowej – dodaje przycisk „OTWÓRZ” („OPEN”).
 
 ## Sprawdzenie
 
