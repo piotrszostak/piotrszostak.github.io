@@ -95,6 +95,17 @@ button:focus-visible {
 	color: var(--bialy);
 }
 
+/* Tekst tylko dla czytnika ekranu. */
+.ukryty {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .kartka {
 	max-width: var(--szer);
 	margin-inline: auto;
@@ -184,8 +195,7 @@ button:focus-visible {
 }
 
 /* Nagłówek przypięty na górze: PS po lewej, po prawej gwiazdka, przełącznik
-   kolorów i przycisk menu; lista rozwija się pod nagłówkiem (wzór: dymek – to
-   samo pojawianie się).
+   kolorów i przycisk menu; lista rozwija się pod nagłówkiem.
    Zmiana wysokości = zmiana scroll-padding-top w html. */
 .naglowek {
 	position: sticky;
@@ -198,7 +208,6 @@ button:focus-visible {
 	padding: var(--o12) 0;
 	background: var(--papier);
 	border-bottom: var(--kreska) solid var(--tusz);
-	container-type: inline-size; /* 100cqi w .dymek */
 }
 
 .inicjaly {
@@ -333,54 +342,6 @@ button:focus-visible {
 :root:not([data-motyw="ciemna"]) .przelacznik .slonce,
 :root[data-motyw="ciemna"] .przelacznik .ksiezyc {
 	color: var(--papier);
-}
-
-.kosmos {
-	position: relative;
-	display: grid;
-}
-
-/* Wyśrodkowany pod gwiazdką. max-width: dwa razy miejsce od jej środka (3,5
-   kwadratu i 2 odstępy od prawej krawędzi paska) do lewej krawędzi ekranu, z
-   marginesem – na wąskim ekranie napis się zawija. */
-.dymek {
-	position: absolute;
-	inset-inline-start: 50%;
-	top: calc(100% + var(--o28)); /* strzałka pod dolną linią paska */
-	z-index: 3;
-	width: max-content;
-	max-width: calc(2 * (100cqi + var(--bok) - 3.5 * var(--cel) - 3 * var(--o8)));
-	padding: var(--o10) var(--o14);
-	text-align: center;
-	background: var(--tusz);
-	color: var(--bialy);
-	font-family: var(--f-mono);
-	font-weight: 700;
-	font-size: 14px;
-	letter-spacing: 1px;
-	line-height: 1.4;
-	visibility: hidden;
-	opacity: 0;
-	transform: translate(-50%, -4px);
-	transition:
-		opacity var(--czas),
-		transform var(--czas),
-		visibility var(--czas);
-}
-
-.dymek::before {
-	content: "";
-	position: absolute;
-	inset-inline-start: calc(50% - var(--o7));
-	bottom: 100%;
-	border: 7px solid transparent;
-	border-bottom-color: var(--tusz);
-}
-
-.dymek.widoczny {
-	visibility: visible;
-	opacity: 1;
-	transform: translateX(-50%);
 }
 
 /* O mnie */
@@ -613,7 +574,6 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dymek,
 	.przelacznik::before,
 	.przelacznik .ikona,
 	.menu-lista,

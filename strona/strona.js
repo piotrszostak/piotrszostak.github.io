@@ -1,5 +1,5 @@
 // Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje przyciski
-// języka i kolorów, menu i dymek.
+// języka i kolorów oraz menu.
 
 import {
 	inicjaly,
@@ -20,12 +20,9 @@ import {
 /** @typedef {import("../typy").Jezyk} Jezyk */
 
 const KLUCZ_MOTYWU = "motyw"; // ten sam klucz czyta skrypt w <head> index.html
-const CZAS_DYMKA_MS = 4000;
 
 const lista = element("#lista", HTMLElement);
 const szablon = element("#szablon-projektu", HTMLTemplateElement);
-const kosmos = element("#kosmos", HTMLButtonElement);
-const dymek = element("#dymek", HTMLElement);
 const poleInicjalow = element("#inicjaly", HTMLAnchorElement);
 const przyciskJezyka = element("#jezyk", HTMLButtonElement);
 const przyciskMotywu = element("#motyw", HTMLButtonElement);
@@ -113,7 +110,6 @@ function pokaz() {
 		"aria-label",
 		`${poleInicjalow.textContent} – ${t.naGore}`,
 	);
-	if (dymek.textContent) dymek.textContent = t.wkrotce;
 	if (dane) {
 		const d = dane;
 		document.title = `${d.logo} – ${t.tytul}`;
@@ -141,22 +137,6 @@ function pokaz() {
 	pokazListe();
 }
 
-/** @type {ReturnType<typeof setTimeout> | undefined} */
-let zegarDymka;
-
-function schowajDymek() {
-	clearTimeout(zegarDymka);
-	// Tekst zostaje: bez niego dymek zwężałby się w trakcie znikania.
-	dymek.classList.remove("widoczny");
-}
-
-kosmos.addEventListener("click", () => {
-	clearTimeout(zegarDymka);
-	dymek.textContent = TEKSTY[jezyk].wkrotce;
-	dymek.classList.add("widoczny");
-	zegarDymka = setTimeout(schowajDymek, CZAS_DYMKA_MS);
-});
-
 /** @param {boolean} otwarte */
 function ustawMenu(otwarte) {
 	hamburger.setAttribute("aria-expanded", String(otwarte));
@@ -172,14 +152,12 @@ for (const link of menuLista.querySelectorAll("a")) {
 
 document.addEventListener("click", (e) => {
 	if (!(e.target instanceof Node)) return;
-	if (!kosmos.contains(e.target)) schowajDymek();
 	if (!hamburger.contains(e.target) && !menuLista.contains(e.target))
 		ustawMenu(false);
 });
 
 document.addEventListener("keydown", (e) => {
 	if (e.key !== "Escape") return;
-	schowajDymek();
 	if (hamburger.getAttribute("aria-expanded") === "true") {
 		ustawMenu(false);
 		hamburger.focus();
