@@ -25,6 +25,11 @@ export const TEKSTY = {
 		slonce: "Słońce",
 		podpowiedz:
 			"Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
+		planeta: "PLANETA",
+		oAutorze: "o autorze",
+		zamknij: "Zamknij",
+		poprzedni: "Poprzedni projekt",
+		nastepny: "Następny projekt",
 	},
 	en: {
 		skip: "Skip to projects",
@@ -49,5 +54,10 @@ export const TEKSTY = {
 		slonce: "Sun",
 		podpowiedz:
 			"Pick a planet to see a project, or the sun to meet the author.",
+		planeta: "PLANET",
+		oAutorze: "about the author",
+		zamknij: "Close",
+		poprzedni: "Previous project",
+		nastepny: "Next project",
 	},
 };

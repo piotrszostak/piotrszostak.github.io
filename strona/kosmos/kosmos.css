@@ -13,7 +13,12 @@
 	--zielony: #7dff8a;
 	--czerwony: #ff7a7a;
 	--bialy: #fff;
+	--karta: #0a0820;
+	--opis: #c9c0ee;
+	--przyciemnienie: rgba(5, 4, 12, 0.8);
 	--cel: 48px;
+	--x: 44px;
+	--czas-karty: 0.2s;
 	--f-piksel: "Press Start 2P", monospace;
 	--f-tekst: "Pixelify Sans", "Courier New", monospace;
 	/* skala odstępów – jak w style.css, dopisane 2 i 4 */
@@ -135,6 +140,8 @@ button:not(:disabled) {
 	font-size: 12px;
 	line-height: 1.5;
 	text-decoration: none;
+	background: var(--c);
+	color: var(--niebo);
 	box-shadow:
 		0 -4px 0 0 var(--c),
 		0 4px 0 0 var(--c),
@@ -149,7 +156,7 @@ button:not(:disabled) {
 
 /* Tło zamiast przezroczystości, żeby gwiazdy nie wchodziły pod napis. */
 .ghost {
-	background: var(--niebo);
+	background: var(--tlo, var(--niebo));
 	color: var(--c);
 }
 
@@ -311,6 +318,14 @@ main {
 		color: var(--niebo);
 	}
 
+	.pbtn:not(.ghost):hover {
+		transform: translate(2px, 2px);
+	}
+
+	.x:hover {
+		color: var(--roz);
+	}
+
 	.planeta:hover .nazwa {
 		color: var(--roz);
 	}
@@ -328,6 +343,230 @@ main {
 
 .czeka .podpowiedz {
 	visibility: hidden;
+}
+
+/* Karta projektu i autora */
+html:has(.karta[open]) {
+	overflow: hidden;
+}
+
+html:has(.karta[open]) body {
+	padding-inline-end: var(--pasek-przewijania);
+}
+
+/* Bez overflow, bo ucinałby obrys; przewija się .karta-srodek. */
+.karta {
+	--tlo: var(--karta);
+	width: min(540px, 100% - 2 * var(--o24));
+	max-width: none;
+	max-height: none;
+	padding: 0;
+	overflow: visible;
+	border: 0;
+	background: var(--karta);
+	color: var(--tekst);
+	box-shadow:
+		0 -4px 0 0 var(--c),
+		0 4px 0 0 var(--c),
+		-4px 0 0 0 var(--c),
+		4px 0 0 0 var(--c);
+}
+
+.karta::backdrop {
+	background: var(--przyciemnienie);
+}
+
+.karta[open] {
+	animation: karta var(--czas-karty) steps(4);
+}
+
+.karta[open]::backdrop {
+	animation: tlo-karty var(--czas-karty) steps(4);
+}
+
+.karta [hidden] {
+	display: none;
+}
+
+.karta-wnetrze {
+	position: relative;
+	max-height: calc(100dvh - 2 * var(--o24));
+	display: flex;
+	flex-direction: column;
+}
+
+.x {
+	position: absolute;
+	inset-block-start: var(--o12);
+	inset-inline-end: var(--o12);
+	width: var(--x);
+	height: var(--x);
+	padding: 0;
+	background: var(--karta);
+	font-family: var(--f-piksel);
+	font-size: 16px;
+}
+
+.x:focus-visible {
+	outline: 4px dashed var(--fiolet);
+}
+
+/* Odstępy mieszczą obrys fokusu przycisków (12 px), którego przewijanie by nie pokazało. */
+.karta-srodek {
+	min-height: 0;
+	padding: var(--o24) var(--o24) var(--o20);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.karta-srodek:focus-visible {
+	outline: 4px dashed var(--fiolet);
+	outline-offset: -4px;
+}
+
+.tresci {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.tresc {
+	grid-area: 1 / 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--o12);
+}
+
+.tresc[inert] {
+	visibility: hidden;
+}
+
+.tresc p,
+.tresc h2 {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Miejsce po prawej na przycisk zamknięcia. */
+.tresc-gora {
+	padding-inline-end: var(--x);
+	display: flex;
+	align-items: center;
+	gap: var(--o20);
+}
+
+.tresc .planeta-obraz {
+	width: var(--obraz);
+	justify-content: center;
+}
+
+.tresc img {
+	image-rendering: pixelated;
+}
+
+.tresc-tytul {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--o8);
+}
+
+.numer {
+	color: var(--c);
+	font-family: var(--f-piksel);
+	font-size: 10px;
+}
+
+.tresc h2 {
+	font-family: var(--f-piksel);
+	font-size: 16px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.rola {
+	color: var(--blekit);
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.opis {
+	color: var(--opis);
+	font-size: 20px;
+	text-wrap: pretty;
+}
+
+.tagi {
+	color: var(--przygaszony);
+	font-size: 16px;
+}
+
+/* Na dole karty, żeby stały w miejscu przy zmianie projektu. */
+.przyciski {
+	margin-block-start: auto;
+	padding: var(--o12) var(--o4) var(--o4);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--o32);
+}
+
+/* Adres e-mail bywa dłuższy niż karta na telefonie. */
+.przyciski .pbtn {
+	max-width: 100%;
+	padding-block: var(--o8);
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+.strzalki {
+	padding: var(--o20) calc(var(--o24) + var(--o4)) var(--o24);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--przygaszony);
+	font-family: var(--f-piksel);
+	font-size: 12px;
+}
+
+.strzalka {
+	padding: 0;
+	font-size: 16px;
+}
+
+/* Na telefonie planeta o połowę mniejsza, żeby przyciski mieściły się bez przewijania. */
+@media (max-width: 480px) {
+	.tresc-gora {
+		padding-inline-end: 0;
+	}
+
+	.tresc .planeta-obraz {
+		width: calc(var(--obraz) / 2);
+		height: calc(var(--obraz) / 2);
+	}
+
+	.tresc img {
+		transform: scale(0.5);
+	}
+}
+
+/* Tu treść może się przewijać, więc przycisk zamknięcia dostaje własny wiersz nad nią. */
+@media (max-width: 480px), (max-height: 640px) {
+	.karta-srodek {
+		margin-block-start: calc(var(--x) + 2 * var(--o12));
+		padding-block-start: 0;
+	}
+}
+
+@keyframes karta {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+@keyframes tlo-karty {
+	from {
+		opacity: 0;
+	}
 }
 
 /* Mrugające gwiazdki z makiety: środek 4 × 4 px, ramiona z cienia w kolorze --s. */
@@ -430,7 +669,9 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.tw {
+	.tw,
+	.karta[open],
+	.karta[open]::backdrop {
 		animation: none;
 	}
 }

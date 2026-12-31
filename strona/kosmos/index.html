@@ -15,7 +15,13 @@
 	</head>
 	<body>
 		<header class="pasek">
-			<button type="button" class="pbtn ghost inicjaly" id="inicjaly">
+			<button
+				type="button"
+				class="pbtn ghost inicjaly"
+				id="inicjaly"
+				aria-haspopup="dialog"
+				aria-label="PS – o autorze"
+			>
 				PS
 			</button>
 			<div class="pasek-prawa">
@@ -99,6 +105,7 @@
 						type="button"
 						class="slonce"
 						id="slonce"
+						aria-haspopup="dialog"
 						aria-label="Słońce"
 						disabled
 					></button>
@@ -110,9 +117,67 @@
 			</p>
 		</main>
 
+		<dialog class="karta" id="karta">
+			<div class="karta-wnetrze">
+				<button
+					type="button"
+					class="x"
+					id="zamknij"
+					data-t-label="zamknij"
+					aria-label="Zamknij"
+				>
+					×
+				</button>
+				<div class="karta-srodek" id="karta-srodek">
+					<!-- Treści leżą jedna na drugiej, w obu językach: kartę wymiaruje najdłuższa,
+					więc strzałki stoją w miejscu przy zmianie projektu. -->
+					<div class="tresci" id="tresci-projektow"></div>
+					<div class="tresci" id="tresci-slonca"></div>
+				</div>
+				<div class="strzalki" id="strzalki">
+					<button
+						type="button"
+						class="pbtn ghost strzalka"
+						id="poprzedni"
+						data-t-label="poprzedni"
+						aria-label="Poprzedni projekt"
+					>
+						←
+					</button>
+					<span id="licznik"></span>
+					<button
+						type="button"
+						class="pbtn ghost strzalka"
+						id="nastepny"
+						data-t-label="nastepny"
+						aria-label="Następny projekt"
+					>
+						→
+					</button>
+				</div>
+				<p class="ukryty" id="ogloszenie" aria-live="polite"></p>
+			</div>
+		</dialog>
+
+		<template id="szablon-tresci">
+			<article class="tresc">
+				<div class="tresc-gora">
+					<span class="planeta-obraz"><img alt=""></span>
+					<div class="tresc-tytul">
+						<p class="numer"></p>
+						<h2>Projekt</h2>
+						<p class="rola"></p>
+					</div>
+				</div>
+				<p class="opis"></p>
+				<p class="tagi"></p>
+				<div class="przyciski"></div>
+			</article>
+		</template>
+
 		<template id="szablon-planety">
 			<li class="miejsce">
-				<button type="button" class="planeta">
+				<button type="button" class="planeta" aria-haspopup="dialog">
 					<span class="planeta-obraz"><img alt=""></span>
 					<span class="nazwa"></span>
 				</button>
