@@ -243,3 +243,13 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Asteroida błyska na około 0,5 s i przelatuje 1/10 okna**, każda w swoim miejscu, dalej średnio co 5,5 s (zastępuje przelot przez całe okno w 5 s). Powód: prośba użytkownika. Odrzucone: 1 s i 1/5 okna.
 - **Osiem bladych gwiazdek, które co 6–11 s na chwilę jaśnieją**, i **środki galaktyk, które powoli jaśnieją i przygasają** (błękitna co 9 s, różowa co 11 s). Powód: prośba użytkownika. Tylko okno od 860 px; pod otwartą kartą i przy ograniczonych animacjach stoją.
 - Założenie: asteroidy i nowe gwiazdki leżą poza galaktykami, bo galaktyki są nad nimi i by je zasłoniły.
+
+## 2026-12-31 – ten sam górny pasek w obu wersjach
+
+- **Pasek: PS (otwiera menu), przełącznik PL | EN na dwa kwadraty, na końcu ikona drugiej wersji** (zastępuje przycisk z trzema kreskami, zmianę języka w menu i pasek kosmosu z napisami ENGLISH i WERSJA JASNA). Powód: prośba użytkownika. PS nie prowadzi już na górę strony (robi to O MNIE), a w kosmosie nie otwiera karty słońca.
+- **Menu: O MNIE, PROJEKTY, KONTAKT; w widoku czytelnym na dole przełącznik dzień/noc.** W kosmosie przełącznika nie ma, bo kosmos jest zawsze ciemny. Odrzucone: dzienny kosmos; przełącznik działający tylko na widok czytelny.
+- **Kosmos ma własny styl paska, ale to samo zachowanie**, także przypięcie u góry przy przewijaniu. Powód: słowa użytkownika.
+- **PS bez strzałki.** Powód: wybór użytkownika.
+- W kosmosie O MNIE otwiera kartę słońca, KONTAKT tę samą kartę z fokusem na pierwszym przycisku kontaktu, a PROJEKTY przechodzi do pierwszej planety i ją wyróżnia (plan zatwierdzony przez użytkownika).
+- Założenie: przyciski paska w kosmosie unoszą się bez tła, więc planety przewijają się pod nimi. Odrzucone: pełny ciemny pas – zasłaniałby gwiazdy i mgławicę.
+- Założenie: przy błędzie danych menu w kosmosie znika, bo nie ma czego otworzyć.
