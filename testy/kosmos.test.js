@@ -5,6 +5,7 @@ import {
 	KAMYK,
 	KOLORY,
 	kamykiOrbity,
+	LUKI,
 	miejsceKamyka,
 	ORBITY,
 	obwodElipsy,
@@ -13,6 +14,8 @@ import {
 	projektyDoWidoku,
 	rozklad,
 	rozrzutKamykow,
+	TEMPO,
+	WYGLAD_ORBIT,
 } from "../strona/logika.js";
 
 const KOSMOS = new URL("../strona/kosmos/", import.meta.url);
@@ -37,42 +40,51 @@ test("widok projektu ma pikselową planetę tę samą co w jasnej i kolor po kol
 	});
 });
 
-test("rozkład: kąty równo od góry, w kolejności projektów", () => {
+test("rozkład: jedna orbita do 3 projektów, kąty równo od góry", () => {
 	assert.deepEqual(rozklad(0), []);
-	for (let n = 1; n <= 24; n++)
-		rozklad(n).forEach((m, i) => {
-			assert.ok(Math.abs(m.kat - (-90 + (i * 360) / n)) < 1e-9);
+	for (let n = 1; n <= 3; n++)
+		rozklad(n).forEach(({ orbita, kat }, i) => {
+			assert.equal(orbita, 1);
+			assert.ok(Math.abs(kat - (-90 + (i * 360) / n)) < 1e-9);
 		});
 });
 
-test("rozkład: liczba orbit, a im bliżej słońca, tym mniej planet", () => {
-	for (let n = 1; n <= 24; n++) {
-		const ile = n <= 3 ? 1 : n <= 8 ? 2 : 3;
-		const naOrbicie = Array(ile).fill(0);
-		for (const { orbita } of rozklad(n)) naOrbicie[orbita - 1]++;
-		assert.equal(
-			naOrbicie.reduce((a, b) => a + b),
-			n,
+test("rozkład: przy 4–8 projektach nieparzyste (duże) na zewnątrz, parzyste (małe) wewnątrz", () => {
+	for (let n = 4; n <= 8; n++)
+		assert.deepEqual(
+			rozklad(n).map((m) => m.orbita),
+			Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 2 : 1)),
 		);
-		for (let o = 1; o < ile; o++)
-			assert.ok(
-				naOrbicie[o - 1] > 0 && naOrbicie[o - 1] < naOrbicie[o],
-				`n=${n}: ${naOrbicie}`,
-			);
+	// Ten sam podział wybiera duże planety w CSS.
+	assert.match(
+		css,
+		/\.miejsce:nth-child\(odd\) \{\s*--pole-szer: var\(--pole-szer-duze\)/,
+	);
+});
+
+test("rozkład: od 9 projektów trzy orbity, a im bliżej słońca, tym mniej planet", () => {
+	for (let n = 9; n <= 24; n++) {
+		const naOrbicie = [0, 0, 0];
+		for (const { orbita } of rozklad(n)) naOrbicie[orbita - 1]++;
+		const [a, b, c] = naOrbicie;
+		assert.equal(a + b + c, n);
+		assert.ok(a > 0 && a < b && b < c, `n=${n}: ${naOrbicie}`);
 	}
 });
 
-test("rozkład: planety wewnętrznej orbity są rozłożone dookoła", () => {
-	for (let n = 4; n <= 24; n++) {
-		const katy = rozklad(n)
-			.filter((m) => m.orbita === 1)
-			.map((m) => m.kat);
-		const krok = 360 / n;
-		const przerwy = katy.map((k, i) => (katy[i + 1] ?? katy[0] + 360) - k);
-		assert.ok(
-			Math.max(...przerwy) - Math.min(...przerwy) <= krok + 1e-9,
-			`n=${n}: ${katy}`,
-		);
+test("rozkład: kąty równo na każdej orbicie, w kolejności projektów; zewnętrzna od góry, inne przesunięte", () => {
+	for (let n = 1; n <= 24; n++) {
+		const miejsca = rozklad(n);
+		const ostatnia = Math.max(...miejsca.map((m) => m.orbita));
+		for (let o = 1; o <= ostatnia; o++) {
+			const katy = miejsca.filter((m) => m.orbita === o).map((m) => m.kat);
+			const krok = 360 / katy.length;
+			const przesuniecie = n === 7 ? krok / 3 : krok / 2;
+			const start = o === ostatnia ? -90 : -90 + przesuniecie;
+			katy.forEach((kat, j) => {
+				assert.ok(Math.abs(kat - (start + j * krok)) < 1e-9, `n=${n}: ${katy}`);
+			});
+		}
 	}
 });
 
@@ -170,7 +182,8 @@ function rozmiary(ileOrbit, szer, wys) {
 }
 
 /**
- * Najmniejsze odstępy przy pełnym obrocie: między prostokątami planet i słońca (`sasiad`),
+ * Najmniejsze odstępy przy pełnym obrocie: między prostokątami planet tej samej orbity,
+ * także przy największym wahaniu obu, oraz planet i słońca (`sasiad`),
  * planet od brzegu układu (`brzeg`), od okrągłej tarczy słońca (`tarcza`) i od jej poświaty (`poswiata`).
  * @param {number} n
  * @param {number} szer
@@ -186,41 +199,51 @@ function luz(n, szer, wys) {
 	let sasiad = Number.POSITIVE_INFINITY;
 	let brzeg = Number.POSITIVE_INFINITY;
 	let tarcza = Number.POSITIVE_INFINITY;
-	for (let obrot = 0; obrot < 360; obrot += 5) {
-		const pola = miejsca.map(({ orbita, kat }, i) => {
-			const pole = i % 2 === 0 ? duze : male;
-			const rad = ((obrot + kat) * Math.PI) / 180;
-			const { x, y } = orbity[orbita - 1];
-			const px = sx + Math.cos(rad) * x * (szer / 2 - duze.szer / 2);
-			const py =
-				sy + Math.sin(rad) * y * (wys / 2 - (duze.gora + duze.dol) / 2);
-			return {
-				l: px - pole.szer / 2,
-				p: px + pole.szer / 2,
-				g: py - pole.gora,
-				d: py + pole.dol,
-			};
-		});
-		for (const { l, p, g, d } of pola) {
+	/**
+	 * @param {number} i
+	 * @param {number} stopnie
+	 */
+	const poleW = (i, stopnie) => {
+		const pole = i % 2 === 0 ? duze : male;
+		const rad = (stopnie * Math.PI) / 180;
+		const { x, y } = orbity[miejsca[i].orbita - 1];
+		const px = sx + Math.cos(rad) * x * (szer / 2 - duze.szer / 2);
+		const py = sy + Math.sin(rad) * y * (wys / 2 - (duze.gora + duze.dol) / 2);
+		return {
+			l: px - pole.szer / 2,
+			p: px + pole.szer / 2,
+			g: py - pole.gora,
+			d: py + pole.dol,
+		};
+	};
+	/** @typedef {ReturnType<typeof poleW>} Pole */
+	const odstep = (/** @type {Pole} */ a, /** @type {Pole} */ b) =>
+		Math.max(a.l - b.p, b.l - a.p, a.g - b.d, b.g - a.d);
+	const poleSlonca = {
+		l: sx - promien,
+		p: sx + promien,
+		g: sy - promien,
+		d: sy + promien,
+	};
+	for (let obrot = 0; obrot < 360; obrot += 5)
+		miejsca.forEach((m, i) => {
+			const pole = poleW(i, obrot + m.kat);
+			const { l, p, g, d } = pole;
 			brzeg = Math.min(brzeg, l, g, szer - p, wys - d);
 			const dx = Math.max(l - sx, sx - p, 0);
 			const dy = Math.max(g - sy, sy - d, 0);
 			tarcza = Math.min(tarcza, Math.hypot(dx, dy) - promien);
-		}
-		pola.push({
-			l: sx - promien,
-			p: sx + promien,
-			g: sy - promien,
-			d: sy + promien,
+			sasiad = Math.min(sasiad, odstep(pole, poleSlonca));
+			miejsca.forEach((inne, j) => {
+				if (j <= i || inne.orbita !== m.orbita) return;
+				const wahanie = m.amplituda + inne.amplituda;
+				for (const zmiana of [-wahanie, -wahanie / 2, 0, wahanie / 2, wahanie])
+					sasiad = Math.min(
+						sasiad,
+						odstep(pole, poleW(j, obrot + inne.kat + zmiana)),
+					);
+			});
 		});
-		pola.forEach((a, i) => {
-			for (const b of pola.slice(i + 1))
-				sasiad = Math.min(
-					sasiad,
-					Math.max(a.l - b.p, b.l - a.p, a.g - b.d, b.g - a.d),
-				);
-		});
-	}
 	return { sasiad, brzeg, tarcza, poswiata: tarcza - poswiata };
 }
 
@@ -241,7 +264,7 @@ function sprawdzUklad(odN, doN, rozmiary, odstep) {
 		}
 }
 
-test("do 8 projektów: planety nie dotykają siebie ani słońca, z miejscem na obrys fokusu", () => {
+test("do 8 projektów: planety jednej orbity nie dotykają siebie, a żadna słońca, z miejscem na obrys fokusu", () => {
 	sprawdzUklad(
 		1,
 		8,
@@ -272,6 +295,30 @@ const UKLADY = OKNA.map(([szer, wys]) => [
 	Math.min(szer - 2 * MARGINES, UKLAD_SZER),
 	wys - 167,
 ]);
+
+test("stojące planety (ograniczone animacje): do 8 projektów tarcze zachodzą na siebie najwyżej o kilka pikseli", () => {
+	for (const [szer, wys] of UKLADY)
+		for (let n = 4; n <= 8; n++) {
+			const { male, duze } = rozmiary(2, szer, wys);
+			const tarcze = rozklad(n).map(({ orbita, kat }, i) => {
+				const rad = (kat * Math.PI) / 180;
+				const { x, y } = ORBITY[1][orbita - 1];
+				return {
+					x: (Math.cos(rad) * x * (szer - duze.szer)) / 2,
+					y: (Math.sin(rad) * y * (wys - duze.gora - duze.dol)) / 2,
+					r: (i % 2 === 0 && duze !== male ? OBRAZ_DUZY : OBRAZ) / 2,
+				};
+			});
+			tarcze.forEach((a, i) => {
+				for (const b of tarcze.slice(i + 1))
+					assert.ok(
+						// W najwęższym oknie przy 7 projektach zostaje 6 px.
+						Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r - 7,
+						`n=${n}, ${szer}×${wys}`,
+					);
+			});
+		}
+});
 
 test("typowe okna: do 8 projektów z miejscem na obrys fokusu i poświatę", () => {
 	sprawdzUklad(1, 8, UKLADY, OBRYS);
@@ -352,16 +399,121 @@ test("pasek klatek planety: bok z danych, tyle klatek z odstępem, ile podaje CS
 	}
 });
 
-test("obrót planety przeskakuje o całe klatki, a pełny trwa około 20 s", () => {
+test("obrót planety przeskakuje o całe klatki, a duże obracają się wolniej od małych", () => {
 	assert.match(css, /animation: obrot [^;]*steps\(var\(--klatki\)\) infinite/);
-	const czasy = [...css.matchAll(/--czas-obrotu(?:-\w+)?: (\d+)s;/g)];
-	assert.ok(czasy.length > 0);
-	for (const [, s] of czasy) assert.ok(Math.abs(Number(s) - 20) <= 3, s);
+	const czas = (/** @type {number} */ nr) => {
+		const regula = new RegExp(
+			`\\.miejsce:nth-child\\(6n${nr === 6 ? "" : ` \\+ ${nr}`}\\) \\.tarcza \\{\\s*animation-duration: var\\((--[\\w-]+)\\)`,
+		);
+		const zmienna = css.match(regula)?.[1];
+		assert.ok(zmienna, `planeta ${nr}`);
+		return zCss(new RegExp(`${zmienna}: (\\d+)s;`));
+	};
+	assert.deepEqual([1, 3, 5].map(czas), [26, 30, 34]);
+	assert.deepEqual([2, 4, 6].map(czas), [14, 16, 18]);
 });
 
-test("krążenie ma 15 skoków na sekundę", () => {
-	const skoki = zCss(/animation: krazenie [^;]*steps\((\d+)\)/);
-	assert.equal(skoki / zCss(/--czas-obiegu: (\d+)s/), 15);
+/** Animacje krążenia z reguły .uklad: nazwa, czas w sekundach i liczba skoków. */
+const KRAZENIE = new Map(
+	[
+		...(css.match(/\.uklad \{\s*animation:([^;]*);/)?.[1] ?? "").matchAll(
+			/([\w-]+)\s+var\((--[\w-]+)\)\s+steps\((\d+)\)\s+infinite/g,
+		),
+	].map(([, nazwa, czas, skoki]) => [
+		nazwa,
+		{ czas: zCss(new RegExp(`${czas}: (\\d+)s;`)), skoki: Number(skoki) },
+	]),
+);
+const czasKrazenia = (/** @type {string} */ nazwa) => {
+	const animacja = KRAZENIE.get(nazwa);
+	assert.ok(animacja, `brak animacji ${nazwa}`);
+	return animacja.czas;
+};
+
+test("krążenie: każda animacja ma 15 skoków na sekundę i zapętla się po pełnym kole", () => {
+	assert.deepEqual([...KRAZENIE.keys()].sort(), [
+		"kamyki-1",
+		"kamyki-2",
+		"kamyki-3",
+		"planetoidy",
+		"planety-1",
+		"planety-2",
+		"planety-3",
+		"rytm",
+	]);
+	for (const [nazwa, { czas, skoki }] of KRAZENIE) {
+		assert.equal(skoki, 15 * czas, nazwa);
+		assert.match(
+			css,
+			new RegExp(
+				`@property --${nazwa} \\{\\s*syntax: "<angle>";\\s*inherits: true;\\s*initial-value: 0deg;`,
+			),
+		);
+		assert.match(
+			css,
+			new RegExp(
+				`@keyframes ${nazwa} \\{\\s*to \\{\\s*--${nazwa}: 360deg;\\s*\\}`,
+			),
+		);
+	}
+	// Wahanie wraca do początku razem z rytmem tylko przy całkowitym k.
+	for (let n = 1; n <= 24; n++)
+		for (const { k } of rozklad(n)) assert.ok(Number.isInteger(k) && k > 0);
+});
+
+test("krążenie: dalsza orbita wolniej, czasy w CSS te same co w logice, kamyki własnym tempem", () => {
+	const planety = [1, 2, 3].map((o) => czasKrazenia(`planety-${o}`));
+	assert.deepEqual(planety, TEMPO.planety);
+	assert.equal(czasKrazenia("rytm"), TEMPO.rytm);
+	assert.ok(planety[0] < planety[1] && planety[1] < planety[2]);
+	const kamyki = [1, 2, 3].map((o) => czasKrazenia(`kamyki-${o}`));
+	assert.equal(new Set([...planety, ...kamyki]).size, 6);
+	for (const o of [1, 2, 3]) {
+		assert.match(
+			css,
+			new RegExp(
+				`\\.miejsce\\[data-orbita="${o}"\\] \\{\\s*--obieg: var\\(--planety-${o}\\)`,
+			),
+		);
+		assert.match(
+			css,
+			new RegExp(
+				`\\.elipsa\\[data-orbita="${o}"\\] \\{\\s*--obrot: var\\(--kamyki-${o}\\)`,
+			),
+		);
+	}
+});
+
+test("wahanie: prędkość 0,55–1,45 średniej, bez cofania, a każda planeta orbity ma inny rytm", () => {
+	const { rytm } = TEMPO;
+	for (let n = 1; n <= 24; n++) {
+		const miejsca = rozklad(n);
+		for (const { orbita, k, faza, amplituda } of miejsca) {
+			assert.ok(amplituda > 0 && amplituda <= 12);
+			const obieg = TEMPO.planety[orbita - 1];
+			const kat = (/** @type {number} */ t) =>
+				(360 * t) / obieg +
+				amplituda *
+					Math.sin(2 * Math.PI * ((k * t) / rytm) + (faza * Math.PI) / 180);
+			const klatka = 1 / 15;
+			for (let i = 0; i < rytm * 15; i++) {
+				const predkosc =
+					(kat((i + 1) * klatka) - kat(i * klatka)) / klatka / (360 / obieg);
+				assert.ok(
+					predkosc >= 0.55 && predkosc <= 1.45,
+					`n=${n}, k=${k}: ${predkosc}`,
+				);
+			}
+		}
+		for (const o of [1, 2, 3]) {
+			const naOrbicie = miejsca.filter((m) => m.orbita === o);
+			for (const pole of /** @type {const} */ (["k", "faza"]))
+				assert.equal(
+					new Set(naOrbicie.map((m) => m[pole])).size,
+					naOrbicie.length,
+				);
+		}
+	}
 });
 
 test("podpis nie wychodzi poza okno z boku ani z dołu", () => {
@@ -485,11 +637,15 @@ test("wąskie okno: planety nie dotykają siebie ani słońca i mieszczą się n
 });
 
 test("kamyki: zawsze te same, inne na każdej orbicie, trzy wielkości, w granicach", () => {
-	assert.deepEqual(kamykiOrbity(300, 1), kamykiOrbity(300, 1));
-	assert.deepEqual(kamykiOrbity(300, 1).slice(0, 100), kamykiOrbity(100, 1));
-	assert.notDeepEqual(kamykiOrbity(100, 1), kamykiOrbity(100, 2));
-	for (const ziarno of [0, 1, 2, 3, 12]) {
-		const kamyki = kamykiOrbity(300, ziarno);
+	const kamykiPasa = (
+		/** @type {number} */ ile,
+		/** @type {number} */ ziarno,
+	) => kamykiOrbity(ile, ziarno, PAS);
+	assert.deepEqual(kamykiPasa(300, 1), kamykiPasa(300, 1));
+	assert.deepEqual(kamykiPasa(300, 1).slice(0, 100), kamykiPasa(100, 1));
+	assert.notDeepEqual(kamykiPasa(100, 1), kamykiPasa(100, 2));
+	[PAS, ...WYGLAD_ORBIT, ...LUKI].forEach((wyglad, ziarno) => {
+		const kamyki = kamykiOrbity(300, ziarno, wyglad);
 		for (const { kat, odchyl } of kamyki) {
 			assert.ok(kat >= 0 && kat < 2 * Math.PI);
 			assert.ok(odchyl >= -1 && odchyl <= 1);
@@ -497,7 +653,8 @@ test("kamyki: zawsze te same, inne na każdej orbicie, trzy wielkości, w granic
 		const ile = KAMYK.boki.map(
 			(_, w) => kamyki.filter(({ wielkosc }) => wielkosc === w).length / 300,
 		);
-		[0.55, 0.33, 0.12].forEach((udzial, w) => {
+		const { srednie, duze } = wyglad;
+		[1 - srednie - duze, srednie, duze].forEach((udzial, w) => {
 			assert.ok(Math.abs(ile[w] - udzial) < 0.03, `ziarno ${ziarno}: ${ile}`);
 		});
 		// Równo dookoła: nigdzie nie ma dziury na kilka kamyków.
@@ -506,7 +663,17 @@ test("kamyki: zawsze te same, inne na każdej orbicie, trzy wielkości, w granic
 			(k, i) => (katy[i + 1] ?? katy[0] + 2 * Math.PI) - k,
 		);
 		assert.ok(Math.max(...przerwy) < (3 * 2 * Math.PI) / 300);
-	}
+	});
+});
+
+test("każda orbita wygląda inaczej: dalsza rzadsza, druga ma najwięcej dużych, rozrzut w granicach", () => {
+	assert.equal(WYGLAD_ORBIT.length, 3);
+	const [a, b, c] = WYGLAD_ORBIT;
+	assert.ok(a.coIle < b.coIle && b.coIle < c.coIle);
+	assert.ok(b.duze > a.duze && b.duze > c.duze);
+	for (const { rozrzut } of [...WYGLAD_ORBIT, ...LUKI])
+		assert.ok(rozrzut > 0 && rozrzut <= 1);
+	assert.equal(new Set(LUKI.map((l) => l.coIle)).size, LUKI.length);
 });
 
 test("obwód: koło dokładnie, spłaszczona elipsa prawie jak dwie średnice", () => {
@@ -685,18 +852,101 @@ test("głębia: przesunięte gwiazdki nie są ucinane pod paskiem ani na dole", 
 	}
 });
 
-test("kometa: ogon mieści się poza oknem, a tor ma ten sam kąt co schodki ogona", () => {
-	const tor = css.match(
-		/translate\(-(\d+)px, calc\(-(\d+)vw - (\d+)px\)\)[\s\S]*?translate\(calc\(100vw \+ (\d+)px\), calc\((\d+)vw \+ (\d+)px\)\)/,
+/** Reguła, której selektor to dokładnie `selektor`. @param {string} selektor */
+const regulaCss = (selektor) => {
+	const i = css.lastIndexOf(`\n${selektor} {`);
+	assert.ok(i >= 0, `brak reguły ${selektor}`);
+	return css.slice(i, css.indexOf("}", i));
+};
+
+test("asteroidy: ogon leży na torze za głową, a na starcie i końcu jest poza oknem", () => {
+	const baza = regulaCss(".asteroida");
+	const ogon = [...baza.matchAll(/(-?\d+)(?:px)? (-?\d+)(?:px)? 0 var/g)].map(
+		(m) => [Number(m[1]), Number(m[2])],
 	);
-	assert.ok(tor);
-	const [x0, vw0, y0, x1, vw1, y1] = tor.slice(1).map(Number);
-	const ogon = css.match(/(\d+)px -(\d+)px 0 var\(--w5\);/);
-	assert.ok(ogon);
-	const kat = Number(ogon[1]) / Number(ogon[2]);
-	assert.equal(100 / (vw0 + vw1), kat);
-	assert.equal((x0 + x1) / (y0 + y1), kat);
-	assert.ok(Math.min(x0, x1) > Number(ogon[1]) + 4);
+	assert.ok(ogon.length > 20);
+	const maks = Math.max(...ogon.flat().map((v) => Math.abs(v)));
+	const [koniecX, koniecY] = ogon.at(-1) ?? [];
+	assert.equal(koniecX, -maks);
+	// Tor w układzie elementu: zasięg w bok i pół zasięgu w dół, przez środek okna.
+	assert.equal(koniecX / koniecY, 2);
+	assert.match(
+		baza,
+		/transform: translate\(\s*calc\(-1 \* var\(--zasieg\)\),\s*calc\(-0\.5 \* var\(--zasieg\)\)\s*\)/,
+	);
+	assert.match(
+		css,
+		/@keyframes asteroida \{[^}]*translate\(var\(--zasieg\), calc\(0\.5 \* var\(--zasieg\)\)\)/,
+	);
+	const zapas = Number(baza.match(/--zasieg: calc\(50vw \+ (\d+)px\)/)?.[1]);
+	assert.ok(zapas > maks + 2, `${zapas}, ${maks}`);
+	assert.match(baza, /left: 50%;\s*top: var\(--srodek\)/);
+	// Strome lecą w osi pionowej, więc zasięg liczą z wysokości okna.
+	const strome = regulaCss(".z-gory,\n.z-dolu");
+	assert.match(strome, new RegExp(`--zasieg: calc\\(50vh \\+ ${zapas}px\\)`));
+	assert.match(strome, /left: var\(--srodek\);\s*top: 50%/);
+	// Obrót i odbicie to osobne właściwości: obejmują też przesunięcie z transform.
+	const kierunki = {
+		"z-lewej-w-dol": [2, 1],
+		"z-lewej-w-gore": [2, -1],
+		"z-prawej-w-dol": [-2, 1],
+		"z-prawej-w-gore": [-2, -1],
+		"z-gory": [-1, 2],
+		"z-dolu": [1, -2],
+	};
+	const html = readFileSync(new URL("index.html", KOSMOS), "utf8");
+	const klasy = [...html.matchAll(/class="asteroida ([\w-]+)"/g)].map(
+		(m) => m[1],
+	);
+	assert.deepEqual([...klasy].sort(), Object.keys(kierunki).sort());
+	for (const [klasa, kierunek] of Object.entries(kierunki)) {
+		const regula = klasa === "z-lewej-w-dol" ? "" : regulaCss(`.${klasa}`);
+		const [sx, sy] = (regula.match(/scale: (-?1) (-?1);/) ?? [0, 1, 1])
+			.slice(1)
+			.map(Number);
+		const obrot =
+			(Number(regula.match(/rotate: (-?\d+)deg/)?.[1] ?? 0) * Math.PI) / 180;
+		const [x, y] = [2 * sx, sy];
+		assert.deepEqual(
+			[
+				Math.round(x * Math.cos(obrot) - y * Math.sin(obrot)),
+				Math.round(x * Math.sin(obrot) + y * Math.cos(obrot)),
+			],
+			kierunek,
+			klasa,
+		);
+	}
+});
+
+test("asteroidy: przelot trwa 4–6 s, a kolejne lecą co 4–7 s, nierówno", () => {
+	const okres = zCss(/--czas-asteroid: (\d+)s/);
+	const przelot = (okres * zCss(/@keyframes asteroida \{\s*(\d+)%/)) / 100;
+	assert.ok(przelot >= 4 && przelot <= 6, String(przelot));
+	const html = readFileSync(new URL("index.html", KOSMOS), "utf8");
+	const starty = [...html.matchAll(/class="asteroida [^>]*--start: ([\d.]+)s/g)]
+		.map((m) => Number(m[1]))
+		.sort((a, b) => a - b);
+	assert.equal(starty.length, 6);
+	const przerwy = starty.map(
+		(t, i) => (starty[i + 1] ?? starty[0] + okres) - t,
+	);
+	for (const p of przerwy) assert.ok(p >= 4 && p <= 7, String(przerwy));
+	assert.ok(new Set(przerwy.map((p) => p.toFixed(1))).size >= 4);
+});
+
+test("głębia: niższa planeta jest na wierzchu, a wyróżniona nad wszystkimi", () => {
+	const [, srodek, zakres] =
+		css.match(
+			/z-index: round\(\s*(\d+) \+ (\d+) \* sin\(var\(--alfa\)\) \* var\(--orbita-y\),\s*1\s*\)/,
+		) ?? [];
+	assert.ok(Number(srodek) - Number(zakres) > 0);
+	const wyroznione = [
+		...css.matchAll(/\.miejsce:has\([^{]*\{[^}]*z-index: (\d+);/g),
+	];
+	assert.equal(wyroznione.length, 2);
+	for (const [, z] of wyroznione)
+		assert.ok(Number(z) > Number(srodek) + Number(zakres));
+	assert.match(css, /\.planety \{\s*isolation: isolate;/);
 });
 
 test("najmniejsza wysokość jest na rodzicu układu, bo na kontenerze spłaszcza orbity", () => {

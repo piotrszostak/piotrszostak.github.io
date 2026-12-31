@@ -4,10 +4,12 @@
 import {
 	KAMYK,
 	kamykiOrbity,
+	LUKI,
 	miejsceKamyka,
 	obwodElipsy,
 	PAS,
 	rozrzutKamykow,
+	WYGLAD_ORBIT,
 } from "../logika.js";
 
 // W kolejności KAMYK.boki.
@@ -15,8 +17,8 @@ const KOLORY_KAMYKOW = ["--kamyk-maly", "--kamyk-sredni", "--kamyk-duzy"];
 
 /**
  * Rysuje kamyki na orbitach i sam odświeża je przy krążeniu i zmianie rozmiaru.
- * @param {HTMLElement} uklad z animacją --obrot
- * @param {HTMLElement[]} linie niewidoczne elementy, z których CSS daje środek i osie orbit
+ * @param {HTMLElement} uklad z animacjami krążenia
+ * @param {HTMLElement[]} linie niewidoczne elementy, z których CSS daje środek, osie, kolory i kąt orbit
  * @param {HTMLCanvasElement} plotno
  * @returns {() => void} przerysowanie w następnej klatce, po zmianie wyróżnienia
  */
@@ -28,8 +30,9 @@ export function pokazKamyki(uklad, linie, plotno) {
 	/** @type {ReturnType<typeof zmierzPasy>} */
 	let pasy = [];
 	let gestosc = 1;
-	let narysowanyObrot = "";
-	let petla = false;
+	let narysowaneKaty = "";
+	let odswiez = false;
+	let klatkaCzeka = false;
 
 	function zmierzPasy() {
 		// CSS ukrywa orbity z drugiego układu (szerokiego albo wąskiego).
@@ -38,29 +41,41 @@ export function pokazKamyki(uklad, linie, plotno) {
 			.map((el) => ({
 				styl: getComputedStyle(el),
 				planetoidy: el.classList.contains("pas"),
+				luk: el.classList.contains("luk"),
 				x: el.offsetLeft,
 				y: el.offsetTop,
 				rx: el.offsetWidth / 2,
 				ry: el.offsetHeight / 2,
 			}));
-		const rozrzut = rozrzutKamykow(widoczne.filter((o) => !o.planetoidy));
-		return widoczne.map((o, i) => ({
-			...o,
-			dx: o.planetoidy ? PAS.rozrzut * o.rx : rozrzut,
-			dy: o.planetoidy ? PAS.rozrzut * o.ry : rozrzut,
-			predkosc: o.planetoidy ? PAS.predkosc : 1,
-			kamyki: o.planetoidy
-				? kamykiOrbity(PAS.ile, 0)
-				: kamykiOrbity(
-						Math.round(obwodElipsy(o.rx, o.ry) / KAMYK.coIle),
-						i + 1,
-					),
-		}));
+		const orbity = widoczne.filter((o) => !o.planetoidy);
+		const rozrzut = rozrzutKamykow(orbity);
+		return widoczne.map((o, i) => {
+			if (o.planetoidy)
+				return {
+					...o,
+					dx: PAS.rozrzut * o.rx,
+					dy: PAS.rozrzut * o.ry,
+					kamyki: kamykiOrbity(PAS.ile, 0, PAS),
+				};
+			const wyglady = o.luk ? LUKI : WYGLAD_ORBIT;
+			const wyglad = wyglady[orbity.indexOf(o) % wyglady.length];
+			const ile = Math.round(obwodElipsy(o.rx, o.ry) / wyglad.coIle);
+			return {
+				...o,
+				dx: wyglad.rozrzut * rozrzut,
+				dy: wyglad.rozrzut * rozrzut,
+				kamyki: kamykiOrbity(ile, i + 1, wyglad),
+			};
+		});
 	}
 
+	const katPasa = (/** @type {{ styl: CSSStyleDeclaration }} */ { styl }) =>
+		styl.getPropertyValue("--obrot");
+	const katy = () => pasy.map(katPasa).join();
+
 	function rysuj() {
-		narysowanyObrot = stylUkladu.getPropertyValue("--obrot");
-		const obrot = (Number.parseFloat(narysowanyObrot) * Math.PI) / 180;
+		narysowaneKaty = katy();
+		odswiez = false;
 		pedzel.clearRect(0, 0, plotno.width, plotno.height);
 		// Zaokrąglone do pikseli ekranu, żeby brzegi były ostre także przy powiększeniu 125%.
 		const kwadrat = (
@@ -75,10 +90,11 @@ export function pokazKamyki(uklad, linie, plotno) {
 				Math.round(bok * gestosc),
 			);
 		for (const pas of pasy) {
+			const obrot = (Number.parseFloat(katPasa(pas)) * Math.PI) / 180;
 			const kolory = KOLORY_KAMYKOW.map((k) => pas.styl.getPropertyValue(k));
 			const cien = pas.styl.getPropertyValue("--kamyk-cien");
 			for (const kamyk of pas.kamyki) {
-				const miejsce = miejsceKamyka(kamyk, pas, pas.predkosc * obrot);
+				const miejsce = miejsceKamyka(kamyk, pas, obrot);
 				const x = pas.x + miejsce.x;
 				const y = pas.y + miejsce.y;
 				const bok = KAMYK.boki[kamyk.wielkosc];
@@ -93,10 +109,15 @@ export function pokazKamyki(uklad, linie, plotno) {
 	}
 
 	function klatka() {
+		klatkaCzeka = false;
+		if (odswiez || katy() !== narysowaneKaty) rysuj();
 		// Czy planety krążą, decyduje CSS (szerokość okna, ograniczone animacje).
-		petla = stylUkladu.animationName !== "none";
-		if (!petla) return;
-		if (stylUkladu.getPropertyValue("--obrot") !== narysowanyObrot) rysuj();
+		if (stylUkladu.animationName !== "none") zaplanujKlatke();
+	}
+
+	function zaplanujKlatke() {
+		if (klatkaCzeka) return;
+		klatkaCzeka = true;
 		requestAnimationFrame(klatka);
 	}
 
@@ -106,7 +127,7 @@ export function pokazKamyki(uklad, linie, plotno) {
 		plotno.height = Math.round(plotno.clientHeight * gestosc);
 		pasy = zmierzPasy();
 		rysuj();
-		if (!petla) klatka();
+		zaplanujKlatke();
 	}
 
 	function pilnujGestosci() {
@@ -128,5 +149,8 @@ export function pokazKamyki(uklad, linie, plotno) {
 		"change",
 		odNowa,
 	);
-	return () => requestAnimationFrame(rysuj);
+	return () => {
+		odswiez = true;
+		zaplanujKlatke();
+	};
 }

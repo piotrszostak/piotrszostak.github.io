@@ -85,6 +85,34 @@ function pokolorujOrbite(miejsce) {
 	linia?.style.setProperty("--c", miejsce.style.getPropertyValue("--c"));
 }
 
+/** Nazwa planety schowanej pod wyróżnioną wystawałaby i wyglądała jak jej podpis. */
+function ukryjZaslonieteNazwy() {
+	// Tyle urosła tarcza wystaje poza pole planety i o tyle zsuwa się nazwa.
+	const zapas = 24;
+	const wszystkie = [...planety.querySelectorAll(".planeta")];
+	// Kiedy planeta jest wyróżniona, decyduje CSS (mysz, fokus, szerokość okna).
+	const wyroznione = wszystkie.filter(
+		(p) => getComputedStyle(p).getPropertyValue("--powiekszenie") !== "",
+	);
+	const pola = wyroznione.map((p) => p.getBoundingClientRect());
+	for (const planeta of wszystkie) {
+		const nazwa = planeta.querySelector(".nazwa");
+		const n = nazwa?.getBoundingClientRect();
+		nazwa?.classList.toggle(
+			"zaslonieta",
+			n !== undefined &&
+				!wyroznione.includes(planeta) &&
+				pola.some(
+					(pole) =>
+						n.right > pole.left - zapas &&
+						n.left < pole.right + zapas &&
+						n.bottom > pole.top - zapas &&
+						n.top < pole.bottom + zapas,
+				),
+		);
+	}
+}
+
 /** @param {import("../../typy").Dane} d */
 function zbudujUklad(d) {
 	slonce.disabled = d.imie.trim() === "";
@@ -123,7 +151,11 @@ function zbudujUklad(d) {
 			miejsce.dataset.orbita = String(miejsca[i].orbita);
 			miejsce.style.setProperty("--c", p.kolor);
 			miejsce.style.setProperty("--i", String(i));
-			miejsce.style.setProperty("--kat", `${miejsca[i].kat}deg`);
+			const { kat, k, faza, amplituda } = miejsca[i];
+			miejsce.style.setProperty("--kat", `${kat}deg`);
+			miejsce.style.setProperty("--k", String(k));
+			miejsce.style.setProperty("--faza", `${faza}deg`);
+			miejsce.style.setProperty("--amplituda", `${amplituda}deg`);
 			w(".planeta-obraz").append(nowaTarcza(p));
 			w(".nazwa").textContent = p.name;
 			w(".numer").textContent = p.lang;
@@ -147,7 +179,10 @@ function zbudujUklad(d) {
 	);
 	const przerysuj = pokazKamyki(uklad, linie, plotno);
 	for (const zdarzenie of ["pointerover", "pointerout", "focusin", "focusout"])
-		planety.addEventListener(zdarzenie, przerysuj);
+		planety.addEventListener(zdarzenie, () => {
+			przerysuj();
+			requestAnimationFrame(ukryjZaslonieteNazwy);
+		});
 }
 
 /**

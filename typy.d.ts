@@ -49,8 +49,14 @@ export interface ProjektWidok {
 	kolor: string;
 }
 
-/** Miejsce planety w układzie: orbita od 1 (najbliżej słońca) i kąt w stopniach, jak w CSS (-90 to góra). */
+/**
+ * Miejsce planety w układzie: orbita od 1 (najbliżej słońca) i kąt w stopniach, jak w CSS
+ * (-90 to góra). Do kąta dochodzi wahanie: amplituda × sin(k × rytm + faza), też w stopniach.
+ */
 export interface Miejsce {
 	orbita: number;
 	kat: number;
+	k: number;
+	faza: number;
+	amplituda: number;
 }

@@ -225,3 +225,14 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - Założenie: klatki są policzone wcześniej i leżą w plikach grafik (96 na planetę, sześć widocznych planet waży razem około 160 KB zamiast 3 KB). Odrzucone: liczenie obrotu w przeglądarce – więcej kodu i pracy telefonu.
 - Założenie: kamyki rysuje jedno płótno (canvas). Odrzucone: osobny element na kamyk, bo jest ich ponad 600 i ruszają się 15 razy na sekundę.
 - Założenie: osiem planet ma w kosmosie węższy kadr niż w jasnej wersji, a Uran obrócone zdjęcie, bo brzeg zdjęcia dawał przy obrocie ciemną smugę.
+
+## 2026-12-31 – kosmos: różne orbity, własne tempo, asteroidy, obrót bez lustra
+
+- **Małe planety krążą na wewnętrznej orbicie (75 s), duże na zewnętrznej (120 s)** (zastępuje wspólne okrążenie 90 s i równe odstępy wszystkich planet). Małe obracają się wokół osi w 14–18 s, duże w 26–34 s. Powód: prośba użytkownika – każda planeta własnym tempem, duże wolniej.
+- **Mijające się planety zasłaniają się w głębi: niższa na ekranie jest bliżej** (zastępuje zasadę, że planety nigdy się nie stykają). Najechanie wyciąga planetę na wierzch. Powód: wybór użytkownika. Odrzucone: mniejsze słońce i planety bez zasłaniania; tempo tylko trochę inne.
+- **Orbity ciemniejsze o około 40% i każda inna**: gęstość, wielkość i odcień kamyków oraz własne tempo (100, 170 i 230 s, pas planetoid 50 s). Powód: prośba użytkownika.
+- **Asteroida co około 5,5 s z jednego z sześciu kierunków**, mniejsza, ciemniejsza i pod wszystkimi obiektami (zastępuje kometę co 20 s). Powód: prośba użytkownika.
+- **Planety z wyraźnym wzorem mają tył inny niż lustrzane odbicie przodu**; na razie `wnetrze-ziemi` (przepisy) i `mars-kanaly-1` (mindme). Powód: przy lustrze widać oś symetrii, zgłosił to użytkownik.
+- Założenie: planety jednej orbity mają wspólne średnie tempo, a każda przyspiesza i zwalnia we własnym rytmie (najwyżej o 44%). Odrzucone: zupełnie różne tempo na jednej orbicie – planety doganiałyby się i długo szły jedna na drugiej.
+- Założenie: przy 1–3 projektach jest jedna orbita i wspólne średnie tempo dużych i małych.
+- Założenie: gdy planeta jest wyróżniona, nazwy planet schowanych pod nią znikają, bo wyglądały jak jej podpis.

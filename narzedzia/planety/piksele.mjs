@@ -1,13 +1,17 @@
 // Przerabia oryginały z oryginaly/planety/ (pobiera je pobierz.sh) na małe pikselowe planety i słońce
-// wersji kosmicznej: strona/kosmos/grafiki/. Użycie: node narzedzia/planety/piksele.mjs
-// Plik planety to pionowy pasek klatek jej obrotu wokół osi, słońce to jeden obraz.
+// wersji kosmicznej: strona/kosmos/grafiki/.
+// Użycie: node narzedzia/planety/piksele.mjs [nazwy planet] [--sprawdz]
+// Z nazwami przerabia tylko te planety (bez słońca); --sprawdz tylko wypisuje symetrię, bez zapisu.
+// Plik planety to pionowy pasek klatek jej obrotu wokół osi (liczy je obrot.mjs), słońce to jeden obraz.
 // Kolejność, boki i kolory planet bierze ze strona/logika.js, liczbę klatek z kosmos.css.
 // Wymaga ImageMagicka (`magick`).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { BOKI, KOLORY, PLANETY as KOLEJNOSC } from "../../strona/logika.js";
 import { PLANETY } from "./lista.mjs";
+import { bezLustra, miejsce, najwyzszaSymetria, obroc, odczytaj, utnij, zakres, zLustrem } from "./obrot.mjs";
 
 const ZRODLA = fileURLToPath(new URL("../../oryginaly/planety/", import.meta.url));
 const CEL = fileURLToPath(new URL("../../strona/kosmos/grafiki/", import.meta.url));
@@ -17,19 +21,19 @@ const ODSTEP = Number(css.match(/--odstep-klatek: (\d+)px;/)?.[1]);
 if (!KLATKI || !ODSTEP) throw new Error("Brak --klatki albo --odstep-klatek w kosmos.css");
 
 const BOK_SLONCA = 72;
-// Tarcza zdjęcia, z którego czytane są klatki, w pikselach; na piksel klatki PROBKI × PROBKI punktów.
+// Tarcza zdjęcia, z którego czytane są klatki, w pikselach
 const BOK_ZDJECIA = 256;
-const PROBKI = 4;
-// Brzeg półkuli (90° od środka) czytany jest z 65° na zdjęciu: dalej jest ono ciemne i ściśnięte.
-const BRZEG = 65 / 90;
 // Jaka część dużych plam jasności (cień i przyciemnione brzegi zdjęcia) jest usuwana na środku
 // tarczy i przy jej brzegu; jak duże są te plamy.
 const WYROWNANIE = [0.55, 1];
 const PLAMA = 0.22;
+// Powyżej obu progów widać oś symetrii. Lustro daje 1, planety bez niego najwyżej 0,35; wzór
+// mars-kanaly-1, najsłabszy, na którym oś przeszkadzała, ma z lustrem 0,181.
+const PROG_SYMETRII = 0.8;
+const PROG_WZORU = 0.18;
 
 const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 const miks = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const utnij = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const NOC = rgb("#0a0820");
 const BIEL = rgb("#ffffff");
 
@@ -47,13 +51,6 @@ const swiatloSlonca = (t, _x, _y, r) => 0.95 - 0.75 * r ** 4 + (t - 0.5) * 0.4;
 // Progi mieszania sąsiednich kolorów (macierz Bayera 4×4) – stąd „kratka” na przejściach
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
-/** Miejsce piksela na tarczy o boku n: x, y od -1 do 1. */
-const miejsce = (i, n) => {
-	const x = ((i % n) + 0.5 - n / 2) / (n / 2);
-	const y = (Math.floor(i / n) + 0.5 - n / 2) / (n / 2);
-	return { x, y, r: Math.hypot(x, y) };
-};
-
 /** Jasność tarczy ze zdjęcia, zmniejszonej do n × n. */
 function wczytaj({ plik, kadr, tlo, obroc = 0 }, n) {
 	const [W, H] = execFileSync("magick", ["identify", "-format", "%w %h", plik]).toString().split(" ").map(Number);
@@ -68,15 +65,6 @@ function wczytaj({ plik, kadr, tlo, obroc = 0 }, n) {
 	if (px.length !== n * n * 3) throw new Error(`${plik}: ${px.length} bajtów`);
 	return Float32Array.from({ length: n * n }, (_, i) =>
 		(0.3 * px[i * 3] + 0.59 * px[i * 3 + 1] + 0.11 * px[i * 3 + 2]) / 255);
-}
-
-/** Wartość obrazu n × n w punkcie x, y od -1 do 1, wygładzona między pikselami. */
-function odczytaj(obraz, n, x, y) {
-	const px = utnij(((x + 1) * n) / 2 - 0.5, 0, n - 1.001);
-	const py = utnij(((y + 1) * n) / 2 - 0.5, 0, n - 1.001);
-	const i = Math.floor(py) * n + Math.floor(px);
-	const [a, b] = [px % 1, py % 1];
-	return (obraz[i] * (1 - a) + obraz[i + 1] * a) * (1 - b) + (obraz[i + n] * (1 - a) + obraz[i + n + 1] * a) * b;
 }
 
 /** Usuwa ze zdjęcia część dużych plam jasności, żeby cień z niego nie wędrował po tarczy. */
@@ -107,41 +95,12 @@ function wyrownaj(zdjecie) {
 	});
 }
 
-/** Jasność tarczy n × n po obrocie o kąt: dla każdego piksela punkt kuli i jego miejsce na zdjęciu. */
-function obroc(zdjecie, n, kat) {
-	const [c, s] = [Math.cos(kat), Math.sin(kat)];
-	return Float32Array.from({ length: n * n }, (_, i) => {
-		const m = miejsce(i, n);
-		if (m.r > 1) return 0;
-		let suma = 0;
-		for (let p = 0; p < PROBKI ** 2; p++) {
-			const d = miejsce(p, PROBKI);
-			let x = m.x + d.x / n;
-			let y = m.y + d.y / n;
-			const r = Math.max(1, Math.hypot(x, y));
-			x /= r;
-			y /= r;
-			const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
-			const px = x * c - z * s;
-			// Zdjęcie ma jedną półkulę; tylna (pz < 0) jest jej lustrzanym odbiciem.
-			const pz = Math.abs(x * s + z * c);
-			const odSrodka = Math.hypot(px, y);
-			const skala = odSrodka < 1e-6 ? 0 : Math.sin(Math.atan2(odSrodka, pz) * BRZEG) / odSrodka;
-			suma += odczytaj(zdjecie, BOK_ZDJECIA, px * skala, y * skala);
-		}
-		return suma / PROBKI ** 2;
-	});
-}
-
 /**
  * Koloruje klatki, wszystkie z tym samym kontrastem, i zapisuje je jedna pod drugą.
  * odstep: przezroczyste wiersze na klatkę, po połowie nad nią i pod nią.
  */
 function zapisz(klatki, { n, cel, paleta, swiatlo, odstep = 0 }) {
-	const tarcza = klatki.flatMap((l) => [...l].filter((_, i) => miejsce(i, n).r < 0.9)).sort((a, b) => a - b);
-	const lo = tarcza[Math.floor(tarcza.length * 0.04)];
-	const hi = tarcza[Math.floor(tarcza.length * 0.96)];
-
+	const [lo, hi] = zakres(klatki, n);
 	const wysokosc = (n + odstep) * klatki.length;
 	const o = Buffer.alloc(n * wysokosc * 4);
 	klatki.forEach((l, nr) => {
@@ -161,21 +120,45 @@ function zapisz(klatki, { n, cel, paleta, swiatlo, odstep = 0 }) {
 	], { input: o });
 }
 
+/** Wypisuje najwyższą symetrię lewo–prawo i ostrzega, gdy na wyraźnym wzorze widać jej oś. */
+function wypiszSymetrie({ nazwa, tyl }, klatki, n) {
+	const { nr, ile, wzor } = najwyzszaSymetria(klatki, n);
+	const widac = tyl === undefined && ile > PROG_SYMETRII && wzor > PROG_WZORU;
+	const uwaga = widac ? "  UWAGA: widać oś symetrii, dodaj tyl w lista.mjs" : "";
+	console.log(`${nazwa.padEnd(20)} symetria ${ile.toFixed(2)} (klatka ${nr}), wzór ${wzor.toFixed(3)}${uwaga}`);
+}
+
+const { values: opcje, positionals: nazwy } = parseArgs({
+	allowPositionals: true,
+	options: { sprawdz: { type: "boolean" } },
+});
+const nieznana = nazwy.find((nazwa) => !KOLEJNOSC.includes(nazwa));
+if (nieznana) throw new Error(`Nie ma planety „${nieznana}”`);
+
 const pliki = readdirSync(ZRODLA);
 mkdirSync(CEL, { recursive: true });
 KOLEJNOSC.forEach((nazwa, i) => {
+	if (nazwy.length && !nazwy.includes(nazwa)) return;
 	const p = PLANETY.find((q) => q.nazwa === nazwa);
 	const plik = p && pliki.find((f) => f.startsWith(`${p.nr}.`));
 	if (!plik) throw new Error(`Brak oryginału planety „${nazwa}”. Uruchom narzedzia/planety/pobierz.sh`);
 	const n = BOKI[i % BOKI.length];
 	const zdjecie = wyrownaj(wczytaj({ ...p, kadr: p.kadrObrotu ?? p.kadr, plik: ZRODLA + plik }, BOK_ZDJECIA));
-	zapisz(
-		Array.from({ length: KLATKI }, (_, k) => obroc(zdjecie, n, (2 * Math.PI * k) / KLATKI)),
-		{ n, odstep: ODSTEP, cel: `${CEL}${nazwa}.png`, paleta: paletaPlanety(rgb(KOLORY[i % KOLORY.length])), swiatlo: swiatloPlanety },
-	);
+	const powierzchnia = p.tyl === undefined ? zLustrem(zdjecie) : bezLustra(zdjecie, p.tyl);
+	const klatki = Array.from({ length: KLATKI }, (_, k) => obroc(powierzchnia, n, (2 * Math.PI * k) / KLATKI));
+	wypiszSymetrie(p, klatki, n);
+	if (opcje.sprawdz) return;
+	zapisz(klatki, {
+		n,
+		odstep: ODSTEP,
+		cel: `${CEL}${nazwa}.png`,
+		paleta: paletaPlanety(rgb(KOLORY[i % KOLORY.length])),
+		swiatlo: swiatloPlanety,
+	});
 });
-zapisz(
-	[wczytaj({ plik: `${ZRODLA}slonce.jpg`, kadr: [0.5, 0.507, 0.79], tlo: "black" }, BOK_SLONCA)],
-	{ n: BOK_SLONCA, cel: `${CEL}slonce.png`, paleta: PALETA_SLONCA, swiatlo: swiatloSlonca },
-);
-console.log(`Gotowe: ${KOLEJNOSC.length} planet i słońce.`);
+if (!nazwy.length && !opcje.sprawdz)
+	zapisz(
+		[wczytaj({ plik: `${ZRODLA}slonce.jpg`, kadr: [0.5, 0.507, 0.79], tlo: "black" }, BOK_SLONCA)],
+		{ n: BOK_SLONCA, cel: `${CEL}slonce.png`, paleta: PALETA_SLONCA, swiatlo: swiatloSlonca },
+	);
+console.log(opcje.sprawdz ? "Sprawdzone, nic nie zapisano." : "Gotowe.");

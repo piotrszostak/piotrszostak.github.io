@@ -49,10 +49,15 @@
 	/* Przezroczyste wiersze między klatkami, po połowie nad i pod każdą: przy powiększeniu
 	   strony np. 110% na brzegu tarczy byłoby widać sąsiednią klatkę. */
 	--odstep-klatek: 2px;
-	/* Trzy czasy na zmianę, żeby planety nie obracały się równo. */
+	/* Duże planety (nieparzyste) obracają się wolniej od małych; po trzy czasy, żeby żadne
+	   sąsiednie nie szły równo. Pierwszy czas jest dla planety w karcie. */
 	--czas-obrotu: 20s;
-	--czas-obrotu-krotszy: 18s;
-	--czas-obrotu-dluzszy: 23s;
+	--czas-obrotu-1: 26s;
+	--czas-obrotu-2: 14s;
+	--czas-obrotu-3: 30s;
+	--czas-obrotu-4: 16s;
+	--czas-obrotu-5: 34s;
+	--czas-obrotu-6: 18s;
 	/* Wyróżniona planeta: tarcza ma już 2x, więc 0,5 to o jeden stopień pikseli
 	   więcej. Tarcza rośnie wtedy o 24 px w dół i o tyle zsuwa się nazwa. */
 	--stopien: 0.5;
@@ -68,12 +73,70 @@
 	--krok-w-dol: 115px;
 	--od-srodka: 23cqi;
 	--od-srodka-maks: 200px;
-	--czas-obiegu: 90s;
-	--czas-komety: 20s;
+	/* Czasy planet i rytmu zna też logika.js (TEMPO), bo dobiera do nich wahania. */
+	--czas-planet-1: 75s;
+	--czas-planet-2: 120s;
+	--czas-planet-3: 165s;
+	--czas-rytmu: 60s;
+	--czas-kamykow-1: 100s;
+	--czas-kamykow-2: 170s;
+	--czas-kamykow-3: 230s;
+	--czas-planetoid: 50s;
+	--czas-asteroid: 33s;
 	--czas-poswiaty: 4s;
 	--czas-glebi: 0.4s;
 }
 
+/* Kąty krążenia, animowane na .uklad. */
+@property --planety-1 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --planety-2 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --planety-3 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --rytm {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --kamyki-1 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --kamyki-2 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --kamyki-3 {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+@property --planetoidy {
+	syntax: "<angle>";
+	inherits: true;
+	initial-value: 0deg;
+}
+
+/* Kąt jednej orbity kamyków; z typem kamyki.js dostaje gotową liczbę. */
 @property --obrot {
 	syntax: "<angle>";
 	inherits: true;
@@ -251,7 +314,7 @@ button:not(:disabled) {
 	outline-offset: 8px;
 }
 
-/* Drobne gwiazdy, mgławice i kometa za wszystkim, tylko w szerokim oknie. */
+/* Asteroidy, drobne gwiazdy i mgławice za wszystkim, tylko w szerokim oknie. */
 .tlo {
 	display: none;
 }
@@ -298,53 +361,85 @@ button:not(:disabled) {
 	background-image: url("grafiki/mglawica-rozowa.png");
 }
 
-/* Rysowana jak gwiazdki .tw: siatka 4 px, kwadraty z cienia. Ogon schodzi 2 w bok na 1 w dół
-   i pod tym samym kątem kometa leci. Stoi poza oknem, z lewej. */
-.kometa {
+/* Rysowana jak gwiazdki .tw, ale z kwadratów 2 px i ciemniejsza, więc wygląda na odległą.
+   Ogon schodzi 2 w bok na 1 w dół i po tej samej linii asteroida leci, przez środek okna
+   (--srodek to miejsce w poprzek). Bez klasy kierunku: z lewej w dół; pozostałe odbijają albo
+   obracają cały element, a z nim ogon i tor, bo transform działa wewnątrz rotate i scale. */
+.asteroida {
 	--w1: color-mix(in srgb, var(--blekit) 85%, transparent);
 	--w2: color-mix(in srgb, var(--blekit) 60%, transparent);
 	--w3: color-mix(in srgb, var(--blekit) 40%, transparent);
 	--w4: color-mix(in srgb, var(--blekit) 25%, transparent);
 	--w5: color-mix(in srgb, var(--blekit) 14%, transparent);
+	/* Zapas większy niż ogon, żeby na starcie i końcu był poza oknem. */
+	--zasieg: calc(50vw + 60px);
 	position: absolute;
-	left: 0;
-	top: 50%;
+	left: 50%;
+	top: var(--srodek);
 	display: none;
-	width: 4px;
-	height: 4px;
+	width: 2px;
+	height: 2px;
 	background: var(--bialy);
+	opacity: 0.5;
 	box-shadow:
-		-4px 0 0 var(--bialy),
-		0 -4px 0 var(--bialy),
-		-4px -4px 0 var(--bialy),
-		-8px 0 0 var(--w1),
-		-8px -4px 0 var(--w1),
-		-12px -4px 0 var(--w1),
-		-4px -8px 0 var(--w1),
-		-8px -8px 0 var(--w1),
-		-12px -8px 0 var(--w1),
-		-16px -8px 0 var(--w2),
-		-20px -8px 0 var(--w2),
-		-16px -12px 0 var(--w2),
-		-20px -12px 0 var(--w2),
-		-24px -12px 0 var(--w3),
-		-28px -12px 0 var(--w3),
-		-32px -16px 0 var(--w3),
-		-36px -16px 0 var(--w3),
-		-40px -20px 0 var(--w4),
-		-44px -20px 0 var(--w4),
-		-52px -24px 0 var(--w4),
-		-60px -28px 0 var(--w4),
-		-68px -32px 0 var(--w5),
-		-80px -40px 0 var(--w5),
-		-96px -48px 0 var(--w5);
-	transform: translate(-120px, calc(-25vw - 60px));
+		-2px 0 0 var(--bialy),
+		0 -2px 0 var(--bialy),
+		-2px -2px 0 var(--bialy),
+		-4px 0 0 var(--w1),
+		-4px -2px 0 var(--w1),
+		-6px -2px 0 var(--w1),
+		-2px -4px 0 var(--w1),
+		-4px -4px 0 var(--w1),
+		-6px -4px 0 var(--w1),
+		-8px -4px 0 var(--w2),
+		-10px -4px 0 var(--w2),
+		-8px -6px 0 var(--w2),
+		-10px -6px 0 var(--w2),
+		-12px -6px 0 var(--w3),
+		-14px -6px 0 var(--w3),
+		-16px -8px 0 var(--w3),
+		-18px -8px 0 var(--w3),
+		-20px -10px 0 var(--w4),
+		-22px -10px 0 var(--w4),
+		-26px -12px 0 var(--w4),
+		-30px -14px 0 var(--w4),
+		-34px -16px 0 var(--w5),
+		-40px -20px 0 var(--w5),
+		-48px -24px 0 var(--w5);
+	transform: translate(calc(-1 * var(--zasieg)), calc(-0.5 * var(--zasieg)));
 }
 
-@keyframes kometa {
-	12.5%,
+.z-lewej-w-gore {
+	scale: 1 -1;
+}
+
+.z-prawej-w-dol {
+	scale: -1 1;
+}
+
+.z-prawej-w-gore {
+	scale: -1 -1;
+}
+
+.z-gory,
+.z-dolu {
+	--zasieg: calc(50vh + 60px);
+	left: var(--srodek);
+	top: 50%;
+}
+
+.z-gory {
+	rotate: 90deg;
+}
+
+.z-dolu {
+	rotate: -90deg;
+}
+
+@keyframes asteroida {
+	15%,
 	100% {
-		transform: translate(calc(100vw + 120px), calc(25vw + 60px));
+		transform: translate(var(--zasieg), calc(0.5 * var(--zasieg)));
 	}
 }
 
@@ -400,26 +495,36 @@ main {
 	top: calc(50% - (var(--maks-dol) - var(--maks-gora)) / 2);
 }
 
-/* Niewidoczna: daje tylko miejsce i kolory kamykom, które rysuje kamyki.js.
-   --blask 100% barwi je kolorem wyróżnionej planety. */
+/* Niewidoczna: daje tylko miejsce, kąt i kolory kamykom, które rysuje kamyki.js.
+   --odcien jest inny na każdej orbicie, a --jasnosc przygasza kamyki do tła;
+   --blask 100% barwi je pełnym kolorem wyróżnionej planety. */
 .orbita {
 	--c: var(--linia);
 	--blask: 0%;
+	--odcien: var(--fiolet);
+	--jasnosc: 60%;
+	--maly: color-mix(in srgb, var(--odcien) 35%, var(--linia));
+	--sredni: color-mix(in srgb, var(--odcien) 45%, var(--przygaszony));
+	--duzy: color-mix(in srgb, var(--odcien) 80%, var(--niebo));
 	--kamyk-maly: color-mix(
 		in srgb,
 		color-mix(in srgb, var(--c) 70%, var(--niebo)) var(--blask),
-		var(--linia)
+		color-mix(in srgb, var(--maly) var(--jasnosc), var(--niebo))
 	);
-	--kamyk-sredni: color-mix(in srgb, var(--c) var(--blask), var(--przygaszony));
+	--kamyk-sredni: color-mix(
+		in srgb,
+		var(--c) var(--blask),
+		color-mix(in srgb, var(--sredni) var(--jasnosc), var(--niebo))
+	);
 	--kamyk-duzy: color-mix(
 		in srgb,
 		var(--c) var(--blask),
-		color-mix(in srgb, var(--pomarancz) 60%, var(--niebo))
+		color-mix(in srgb, var(--duzy) var(--jasnosc), var(--niebo))
 	);
 	--kamyk-cien: color-mix(
 		in srgb,
 		color-mix(in srgb, var(--c) 50%, var(--niebo)) var(--blask),
-		color-mix(in srgb, var(--pomarancz) 30%, var(--niebo))
+		color-mix(in srgb, var(--duzy) 30%, var(--niebo))
 	);
 	width: calc(2 * var(--rx));
 	height: calc(2 * var(--ry));
@@ -430,10 +535,35 @@ main {
 .pas {
 	--orbita-x: 0.47;
 	--orbita-y: 0.65;
+	--obrot: var(--planetoidy);
+	--odcien: var(--pomarancz);
+}
+
+.elipsa[data-orbita="1"] {
+	--obrot: var(--kamyki-1);
+}
+
+.elipsa[data-orbita="2"] {
+	--obrot: var(--kamyki-2);
+	--odcien: var(--blekit);
+}
+
+.elipsa[data-orbita="3"] {
+	--obrot: var(--kamyki-3);
+	--odcien: var(--roz);
 }
 
 .luk {
 	display: none;
+}
+
+/* Pierwszy w #orbity jest pas, a za nim elipsy, więc który łuk zaczyna, zależy od ich liczby. */
+.luk:nth-child(3n + 1) {
+	--odcien: var(--blekit);
+}
+
+.luk:nth-child(3n + 2) {
+	--odcien: var(--roz);
 }
 
 #orbity canvas {
@@ -510,7 +640,7 @@ main {
 }
 
 .miejsce {
-	--alfa: calc(var(--obrot) + var(--kat));
+	--alfa: calc(var(--obieg) + var(--kat) + var(--wahanie, 0deg));
 	--tx: round(cos(var(--alfa)) * var(--rx), 1px);
 	--skala: 1;
 	width: var(--pole-szer);
@@ -519,6 +649,18 @@ main {
 	margin-block-start: calc(var(--pole-gora) * -1);
 	/* Całe piksele, bo między nimi pikselowa grafika by się zniekształcała. */
 	transform: translate(var(--tx), round(sin(var(--alfa)) * var(--ry), 1px));
+}
+
+.miejsce[data-orbita="1"] {
+	--obieg: var(--planety-1);
+}
+
+.miejsce[data-orbita="2"] {
+	--obieg: var(--planety-2);
+}
+
+.miejsce[data-orbita="3"] {
+	--obieg: var(--planety-3);
 }
 
 .planeta {
@@ -961,12 +1103,27 @@ html:has(.karta[open]) body {
 /* Szerokie okno: planeta pod myszą albo z fokusem rośnie, jej orbita świeci, a pod nazwą
    jest podpis. */
 @media (width >= 860px) {
+	/* Własny kontekst, żeby kolejność planet nie przykryła niczego poza układem. */
+	.planety {
+		isolation: isolate;
+	}
+
+	/* Im niżej na ekranie, tym bliżej, więc na wierzchu. */
+	.miejsce {
+		z-index: round(500 + 400 * sin(var(--alfa)) * var(--orbita-y), 1);
+	}
+
 	.planeta .tarcza {
 		transform: scale(calc(var(--skala) + var(--powiekszenie, 0)));
 	}
 
 	.nazwa {
 		transform: translateY(var(--przesuniecie, 0));
+	}
+
+	/* Nie visibility, bo nazwa zostaje dla czytnika ekranu. */
+	.nazwa.zaslonieta {
+		opacity: 0;
 	}
 
 	/* Stoi zaraz za przyciskiem, na środku planety. Przy brzegu okna najpierw się zwęża,
@@ -1013,7 +1170,7 @@ html:has(.karta[open]) body {
 		--powiekszenie: var(--stopien);
 		--przesuniecie: var(--opad-nazwy);
 		--podpis: flex;
-		z-index: 1;
+		z-index: 1000;
 	}
 
 	.uklad:has([data-orbita="1"] .planeta:focus-visible) .elipsa[data-orbita="1"],
@@ -1048,7 +1205,7 @@ html:has(.karta[open]) body {
 		--powiekszenie: var(--stopien);
 		--przesuniecie: var(--opad-nazwy);
 		--podpis: flex;
-		z-index: 1;
+		z-index: 1000;
 	}
 
 	.uklad:has([data-orbita="1"] .planeta:hover) .elipsa[data-orbita="1"],
@@ -1070,7 +1227,7 @@ html:has(.karta[open]) body {
 }
 
 /* Szerokie okno: tło rusza się za myszą (położenie od -1 do 1 ustawia kosmos.js), poświata
-   słońca pulsuje, a co 20 s przez 2,5 s leci kometa. */
+   słońca pulsuje, a średnio co 5,5 s przelatuje asteroida, przez około 5 s. */
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
 	.drobne,
 	.mglawica {
@@ -1095,12 +1252,12 @@ html:has(.karta[open]) body {
 		animation: poswiata var(--czas-poswiaty) steps(4) infinite;
 	}
 
-	.kometa {
+	.asteroida {
 		display: block;
-		animation: kometa var(--czas-komety) linear 4s infinite;
+		animation: asteroida var(--czas-asteroid) linear var(--start) infinite;
 	}
 
-	html:has(.karta[open]) .kometa,
+	html:has(.karta[open]) .asteroida,
 	html:has(.karta[open]) .slonce::before {
 		animation-play-state: paused;
 	}
@@ -1114,9 +1271,25 @@ html:has(.karta[open]) body {
 
 /* Szerokie okno: planety krążą. */
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
+	/* Wszędzie 15 skoków na sekundę: sekundy razy 15. */
 	.uklad {
-		/* 1350 skoków w 90 s to 15 na sekundę. */
-		animation: krazenie var(--czas-obiegu) steps(1350) infinite;
+		animation:
+			planety-1 var(--czas-planet-1) steps(1125) infinite,
+			planety-2 var(--czas-planet-2) steps(1800) infinite,
+			planety-3 var(--czas-planet-3) steps(2475) infinite,
+			rytm var(--czas-rytmu) steps(900) infinite,
+			kamyki-1 var(--czas-kamykow-1) steps(1500) infinite,
+			kamyki-2 var(--czas-kamykow-2) steps(2550) infinite,
+			kamyki-3 var(--czas-kamykow-3) steps(3450) infinite,
+			planetoidy var(--czas-planetoid) steps(750) infinite;
+	}
+
+	/* Planeta raz przyspiesza, raz zwalnia; liczby z rozklad() w logika.js. */
+	.miejsce {
+		--wahanie: calc(
+			var(--amplituda) *
+			sin(var(--k) * var(--rytm) + var(--faza))
+		);
 	}
 
 	.uklad:has(:focus-visible),
@@ -1131,9 +1304,51 @@ html:has(.karta[open]) body {
 	}
 }
 
-@keyframes krazenie {
+@keyframes planety-1 {
 	to {
-		--obrot: 360deg;
+		--planety-1: 360deg;
+	}
+}
+
+@keyframes planety-2 {
+	to {
+		--planety-2: 360deg;
+	}
+}
+
+@keyframes planety-3 {
+	to {
+		--planety-3: 360deg;
+	}
+}
+
+@keyframes rytm {
+	to {
+		--rytm: 360deg;
+	}
+}
+
+@keyframes kamyki-1 {
+	to {
+		--kamyki-1: 360deg;
+	}
+}
+
+@keyframes kamyki-2 {
+	to {
+		--kamyki-2: 360deg;
+	}
+}
+
+@keyframes kamyki-3 {
+	to {
+		--kamyki-3: 360deg;
+	}
+}
+
+@keyframes planetoidy {
+	to {
+		--planetoidy: 360deg;
 	}
 }
 
@@ -1143,12 +1358,28 @@ html:has(.karta[open]) body {
 		animation: obrot var(--czas-obrotu) steps(var(--klatki)) infinite;
 	}
 
-	.miejsce:nth-child(3n + 1) .tarcza {
-		animation-duration: var(--czas-obrotu-krotszy);
+	.miejsce:nth-child(6n + 1) .tarcza {
+		animation-duration: var(--czas-obrotu-1);
 	}
 
-	.miejsce:nth-child(3n) .tarcza {
-		animation-duration: var(--czas-obrotu-dluzszy);
+	.miejsce:nth-child(6n + 2) .tarcza {
+		animation-duration: var(--czas-obrotu-2);
+	}
+
+	.miejsce:nth-child(6n + 3) .tarcza {
+		animation-duration: var(--czas-obrotu-3);
+	}
+
+	.miejsce:nth-child(6n + 4) .tarcza {
+		animation-duration: var(--czas-obrotu-4);
+	}
+
+	.miejsce:nth-child(6n + 5) .tarcza {
+		animation-duration: var(--czas-obrotu-5);
+	}
+
+	.miejsce:nth-child(6n) .tarcza {
+		animation-duration: var(--czas-obrotu-6);
 	}
 
 	html:has(.karta[open]) .planety .tarcza {

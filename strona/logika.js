@@ -181,39 +181,60 @@ export const ORBITY = [
 	],
 ];
 
+// Czasy krążenia w sekundach, te same co w kosmos.css: obieg na kolejnych orbitach i rytm wahań.
+export const TEMPO = { planety: [75, 120, 165], rytm: 60 };
+
+const WAHANIE_MAKS = 12;
+// Największa zmiana prędkości planety jako część średniej jej orbity.
+const ZMIANA_PREDKOSCI = 0.44;
+
 /**
- * Ile planet na której orbicie, od wewnętrznej – im dalej od słońca, tym więcej.
+ * Numer orbity każdego projektu.
  * @param {number} n
  * @returns {number[]}
  */
-function liczbyNaOrbitach(n) {
-	if (n <= 3) return [n];
-	if (n <= 8) {
-		const wewnatrz = Math.floor((n - 1) / 2);
-		return [wewnatrz, n - wewnatrz];
-	}
+function orbityProjektow(n) {
+	if (n <= 3) return Array(n).fill(1);
+	// Co druga planeta jest duża (CSS), więc duże trafiają na zewnątrz.
+	if (n <= 8) return Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 2 : 1));
 	const srodkowa = Math.floor(n / 3);
-	return [srodkowa - 1, srodkowa, n - 2 * srodkowa + 1];
+	const orbity = Array(n).fill(0);
+	let wolne = orbity.map((_, i) => i);
+	[srodkowa - 1, srodkowa, n - 2 * srodkowa + 1].forEach((ile, o) => {
+		for (let j = 0; j < ile; j++)
+			orbity[wolne[Math.floor((j * wolne.length) / ile)]] = o + 1;
+		wolne = wolne.filter((i) => orbity[i] === 0);
+	});
+	return orbity;
 }
 
 /**
- * Miejsca planet: kąty równo dookoła, w kolejności projektów, od góry.
+ * Miejsca planet: na każdej orbicie kąty równo dookoła, w kolejności projektów; zewnętrzna
+ * od góry, pozostałe przesunięte. Do tego własny rytm wahań każdej planety.
  * @param {number} n
  * @returns {import("../typy").Miejsce[]}
  */
 export function rozklad(n) {
-	const miejsca = Array.from({ length: n }, (_, i) => ({
-		orbita: 0,
-		kat: -90 + (i * 360) / n,
-	}));
-	let wolne = miejsca;
-	liczbyNaOrbitach(n).forEach((ile, i) => {
-		const pula = wolne;
-		for (let j = 0; j < ile; j++)
-			pula[Math.floor((j * pula.length) / ile)].orbita = i + 1;
-		wolne = pula.filter((m) => m.orbita === 0);
+	const orbity = orbityProjektow(n);
+	const ostatnia = Math.max(0, ...orbity);
+	// Część kroku. Przy 7 projektach połowa stawiałaby stojące planety dwóch orbit na sobie.
+	const przesuniecie = n === 7 ? 1 / 3 : 0.5;
+	return orbity.map((orbita, i) => {
+		const krok = 360 / orbity.filter((o) => o === orbita).length;
+		const j = orbity.slice(0, i).filter((o) => o === orbita).length;
+		const k = j + 1;
+		// Pochodna sinusa: szybszy rytm musi mieć mniejszą amplitudę.
+		const dozwolone =
+			(ZMIANA_PREDKOSCI * 360 * TEMPO.rytm) /
+			(2 * Math.PI * k * TEMPO.planety[orbita - 1]);
+		return {
+			orbita,
+			kat: -90 + (j + (orbita === ostatnia ? 0 : przesuniecie)) * krok,
+			k,
+			faza: (137.5 * i) % 360,
+			amplituda: Math.min(WAHANIE_MAKS, dozwolone),
+		};
 	});
-	return miejsca;
 }
 
 /**
@@ -225,26 +246,49 @@ export function rozklad(n) {
 
 /** @typedef {{ rx: number, ry: number }} Osie półosie orbity w px */
 
-// Boki kwadratów w px, od najmniejszego; cień ma tylko największy.
-export const KAMYK = { boki: [3, 4, 6], cien: 2, coIle: 12 };
+/**
+ * @typedef {object} Wyglad
+ * @property {number} coIle średni odstęp kamyków w px
+ * @property {number} srednie udział średnich kamyków, 0–1
+ * @property {number} duze udział największych; reszta to najmniejsze
+ * @property {number} rozrzut część rozrzutu, na jaki jest miejsce, 0–1
+ */
 
-// Pas planetoid: rozrzut jako część półosi, prędkość względem planet.
-export const PAS = { ile: 130, rozrzut: 0.08, predkosc: 2 };
+// Boki kwadratów w px, od najmniejszego; cień ma tylko największy.
+export const KAMYK = { boki: [3, 4, 6], cien: 2 };
+
+/** Orbity od wewnętrznej; kolory są w kosmos.css. @type {Wyglad[]} */
+export const WYGLAD_ORBIT = [
+	{ coIle: 9, srednie: 0.2, duze: 0.03, rozrzut: 0.7 },
+	{ coIle: 17, srednie: 0.4, duze: 0.28, rozrzut: 1 },
+	{ coIle: 30, srednie: 0.45, duze: 0.15, rozrzut: 0.5 },
+];
+
+/** Łuki na telefonie, na zmianę. @type {Wyglad[]} */
+export const LUKI = [
+	{ coIle: 11, srednie: 0.28, duze: 0.07, rozrzut: 0.8 },
+	{ coIle: 14, srednie: 0.36, duze: 0.18, rozrzut: 1 },
+	{ coIle: 17, srednie: 0.4, duze: 0.12, rozrzut: 0.7 },
+];
+
+// Pas planetoid; tu rozrzut to część półosi.
+export const PAS = { ile: 130, srednie: 0.33, duze: 0.12, rozrzut: 0.08 };
 
 /**
  * Rozrzut z ułamków złotego podziału, więc zawsze ten sam i bez skupisk.
  * @param {number} ile
  * @param {number} ziarno inne dla każdej orbity
+ * @param {Pick<Wyglad, "srednie" | "duze">} udzialy
  * @returns {Kamyk[]}
  */
-export function kamykiOrbity(ile, ziarno) {
+export function kamykiOrbity(ile, ziarno, { srednie, duze }) {
 	return Array.from({ length: ile }, (_, i) => {
 		const los = (/** @type {number} */ k) => ((i + 1 + 1000 * ziarno) * k) % 1;
 		const wielkosc = los(0.56984);
 		return {
 			kat: los(0.618034) * 2 * Math.PI,
 			odchyl: 2 * los(0.754878) - 1,
-			wielkosc: wielkosc < 0.12 ? 2 : wielkosc < 0.45 ? 1 : 0,
+			wielkosc: wielkosc < duze ? 2 : wielkosc < duze + srednie ? 1 : 0,
 		};
 	});
 }
