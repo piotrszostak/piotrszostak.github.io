@@ -164,3 +164,10 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Pojedyncze przyciski języka i kolorów pokazują to, na co przełączą** (na polskiej stronie „EN”, na jasnej księżyc); zastępują „PL | EN” i suwak.
 - **Pasek przypięty na górze przy przewijaniu.** Powód: wybór użytkownika.
 - **Zmiana języka przeniesiona z paska do menu** jako przycisk z pełną nazwą („ENGLISH VERSION” / „POLSKA WERSJA”), nad „WERSJA KOSMICZNA”; w pasku zostają trzy pola: PS, kolory, menu (zastępuje „cztery pola” i napis „EN” wyżej). Powód: słowo użytkownika – „PS” obok „PL” wyglądało dziwnie. Założenia: pełna nazwa zamiast skrótu, oba przyciski równej szerokości, menu zostaje otwarte po zmianie języka.
+
+## 2026-12-31 – gwiazdka i przełącznik dzień/noc w pasku
+
+- **Pasek: PS, gwiazdka (wersja kosmiczna), przełącznik dzień/noc na dwa kwadraty (96 × 48 px), menu** (zastępuje pojedynczy przycisk kolorów i „trzy pola” wyżej). Powód: prośba użytkownika.
+- **Przełącznik pokazuje stan, nie cel**: obie ikony widoczne, pełny kwadrat pod włączoną wersją, kliknięcie w dowolne miejsce przełącza. Plan zatwierdzony przez użytkownika.
+- **„WERSJA KOSMICZNA” usunięta z menu**, bo zastępuje ją gwiazdka; do czasu powstania tej wersji klik pokazuje pod nią ten sam dymek „już wkrótce”.
+- Założenie: dymek stoi pod dolną linią paska, z odstępem, i zawija się na bardzo wąskim ekranie.

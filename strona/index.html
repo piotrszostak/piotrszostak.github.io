@@ -37,11 +37,25 @@
 					aria-label="PS – na górę strony"
 					>PS</a
 				>
-				<!-- Przyciski kolorów i języka (w menu) pokazują to, na co przełączą. -->
+				<span class="kosmos">
+					<button
+						type="button"
+						class="bk ol kwadrat"
+						id="kosmos"
+						data-t-label="kosmos"
+						aria-label="Wersja kosmiczna"
+					>
+						<span class="ikona gwiazda" aria-hidden="true"></span>
+					</button>
+					<span class="dymek" id="dymek" role="status"></span>
+				</span>
 				<button
 					type="button"
-					class="bk ol kwadrat"
+					class="bk ol przelacznik"
 					id="motyw"
+					role="switch"
+					aria-checked="false"
+					data-t-label="ciemna"
 					aria-label="Ciemna wersja"
 				>
 					<span class="ikona slonce" aria-hidden="true"></span
@@ -64,17 +78,10 @@
 					<div class="menu-lista" id="menu-lista">
 						<a href="#pozycje" data-t="projekty">PROJEKTY</a>
 						<a href="#kontakt" data-t="kontakt">KONTAKT</a>
-						<div class="menu-przyciski">
-							<button type="button" class="bk ol" id="jezyk" lang="en">
-								ENGLISH VERSION
-							</button>
-							<span class="kosmos">
-								<button type="button" class="bk ol" id="kosmos" data-t="kosmos">
-									✦ WERSJA KOSMICZNA
-								</button>
-								<span class="dymek" id="dymek" role="status"></span>
-							</span>
-						</div>
+						<!-- Pokazuje język, na który przełączy. -->
+						<button type="button" class="bk ol" id="jezyk" lang="en">
+							ENGLISH VERSION
+						</button>
 					</div>
 				</nav>
 			</header>

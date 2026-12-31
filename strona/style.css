@@ -168,6 +168,11 @@ button:focus-visible {
 		background: var(--tusz);
 		color: var(--bialy);
 	}
+	/* Bez odwrócenia tła – gałka i obie ikony zostają widoczne. */
+	.przelacznik:hover {
+		background: transparent;
+		color: var(--tusz);
+	}
 }
 
 /* Kwadratowe pole nagłówka; reszta wyglądu z .bk i .ol. */
@@ -178,8 +183,9 @@ button:focus-visible {
 	padding: 0;
 }
 
-/* Nagłówek przypięty na górze: PS po lewej, po prawej kolory i przycisk menu;
-   lista rozwija się pod nagłówkiem (wzór: dymek – to samo pojawianie się).
+/* Nagłówek przypięty na górze: PS po lewej, po prawej gwiazdka, przełącznik
+   kolorów i przycisk menu; lista rozwija się pod nagłówkiem (wzór: dymek – to
+   samo pojawianie się).
    Zmiana wysokości = zmiana scroll-padding-top w html. */
 .naglowek {
 	position: sticky;
@@ -192,6 +198,7 @@ button:focus-visible {
 	padding: var(--o12) 0;
 	background: var(--papier);
 	border-bottom: var(--kreska) solid var(--tusz);
+	container-type: inline-size; /* 100cqi w .dymek */
 }
 
 .inicjaly {
@@ -283,16 +290,49 @@ button:focus-visible {
 	--ikona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.6 0.6A5.6 5.6 0 1 0 11.4 8.2 4.4 4.4 0 0 1 7.6 0.6Z'/%3E%3C/svg%3E");
 }
 
-/* Widać ikonę wersji, na którą przełączy przycisk. */
-:root[data-motyw="ciemna"] .ksiezyc,
-:root:not([data-motyw="ciemna"]) .slonce {
-	display: none;
+.gwiazda {
+	--ikona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0Q6.9 5.1 12 6Q6.9 6.9 6 12Q5.1 6.9 0 6Q5.1 5.1 6 0Z'/%3E%3C/svg%3E");
 }
 
-/* Przyciski w menu mają szerokość najszerszego z nich. */
-.menu-przyciski {
+/* Przełącznik na dwa kwadraty: słońce, księżyc i gałka pod włączoną wersją.
+   Kolumna ma szerokość wnętrza kwadratu (bez ramki 2px), więc ikona leży na
+   środku gałki. */
+.przelacznik {
+	position: relative;
+	flex: none;
 	display: grid;
-	gap: var(--o8);
+	grid-template-columns: repeat(2, calc(var(--cel) - 4px));
+	justify-content: space-between;
+	justify-items: center;
+	width: calc(2 * var(--cel));
+	height: var(--cel);
+	padding: 0;
+	gap: 0;
+}
+
+.przelacznik::before {
+	content: "";
+	position: absolute;
+	top: var(--o5);
+	inset-inline-start: var(--o5);
+	width: calc(var(--cel) - 4px - 2 * var(--o5));
+	height: calc(var(--cel) - 4px - 2 * var(--o5));
+	background: var(--tusz);
+	transition: transform var(--czas);
+}
+
+:root[data-motyw="ciemna"] .przelacznik::before {
+	transform: translateX(var(--cel));
+}
+
+.przelacznik .ikona {
+	position: relative; /* nad gałką */
+	transition: color var(--czas);
+}
+
+:root:not([data-motyw="ciemna"]) .przelacznik .slonce,
+:root[data-motyw="ciemna"] .przelacznik .ksiezyc {
+	color: var(--papier);
 }
 
 .kosmos {
@@ -300,21 +340,28 @@ button:focus-visible {
 	display: grid;
 }
 
+/* Wyśrodkowany pod gwiazdką. max-width: dwa razy miejsce od jej środka (3,5
+   kwadratu i 2 odstępy od prawej krawędzi paska) do lewej krawędzi ekranu, z
+   marginesem – na wąskim ekranie napis się zawija. */
 .dymek {
 	position: absolute;
-	/* szerokość przycisku w rozwiniętym menu */
-	inset-inline: 0;
-	top: calc(100% + 10px);
+	inset-inline-start: 50%;
+	top: calc(100% + var(--o28)); /* strzałka pod dolną linią paska */
 	z-index: 3;
+	width: max-content;
+	max-width: calc(2 * (100cqi + var(--bok) - 3.5 * var(--cel) - 3 * var(--o8)));
 	padding: var(--o10) var(--o14);
 	text-align: center;
 	background: var(--tusz);
 	color: var(--bialy);
+	font-family: var(--f-mono);
+	font-weight: 700;
 	font-size: 14px;
+	letter-spacing: 1px;
 	line-height: 1.4;
 	visibility: hidden;
 	opacity: 0;
-	transform: translateY(-4px);
+	transform: translate(-50%, -4px);
 	transition:
 		opacity var(--czas),
 		transform var(--czas),
@@ -333,7 +380,7 @@ button:focus-visible {
 .dymek.widoczny {
 	visibility: visible;
 	opacity: 1;
-	transform: none;
+	transform: translateX(-50%);
 }
 
 /* O mnie */
@@ -567,6 +614,8 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
 	.dymek,
+	.przelacznik::before,
+	.przelacznik .ikona,
 	.menu-lista,
 	.hamburger span {
 		transition: none;

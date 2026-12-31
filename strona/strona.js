@@ -186,8 +186,8 @@ let zegarDymka;
 
 function schowajDymek() {
 	clearTimeout(zegarDymka);
+	// Tekst zostaje: bez niego dymek zwężałby się w trakcie znikania.
 	dymek.classList.remove("widoczny");
-	dymek.textContent = "";
 }
 
 kosmos.addEventListener("click", () => {
@@ -232,7 +232,7 @@ przyciskJezyka.addEventListener("click", () => {
 	pokaz();
 });
 
-/** @returns {import("../typy").Motyw} wersja, na którą przełączy przycisk */
+/** @returns {import("../typy").Motyw} wersja, na którą przełączy przełącznik */
 function drugiMotyw() {
 	return document.documentElement.dataset.motyw === "ciemna"
 		? "jasna"
@@ -244,8 +244,11 @@ function pokazMotyw() {
 		wybranyMotyw,
 		systemCiemny.matches,
 	);
-	// Ikonę zmienia CSS po data-motyw, tu tylko nazwa dla czytnika.
-	przyciskMotywu.setAttribute("aria-label", TEKSTY[jezyk][drugiMotyw()]);
+	// Wygląd przełącznika zmienia CSS po data-motyw, tu tylko stan dla czytnika.
+	przyciskMotywu.setAttribute(
+		"aria-checked",
+		String(document.documentElement.dataset.motyw === "ciemna"),
+	);
 }
 
 przyciskMotywu.addEventListener("click", () => {
