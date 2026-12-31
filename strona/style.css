@@ -55,6 +55,11 @@
 	display: none !important;
 }
 
+/* Wysokość przypiętego nagłówka – nie zasłania celu linku ani elementu z fokusem. */
+html {
+	scroll-padding-top: calc(var(--cel) + 2 * var(--o12) + var(--kreska));
+}
+
 body {
 	margin: 0;
 	min-height: 100dvh;
@@ -165,40 +170,36 @@ button:focus-visible {
 	}
 }
 
-/* Nagłówek: w wierszu logo, PL | EN, przełącznik i przycisk menu;
-   lista rozwija się pod nagłówkiem (wzór: dymek – to samo pojawianie się). */
+/* Kwadratowe pole nagłówka; reszta wyglądu z .bk i .ol. */
+.kwadrat {
+	flex: none;
+	width: var(--cel);
+	height: var(--cel);
+	padding: 0;
+}
+
+/* Nagłówek przypięty na górze: PS po lewej, po prawej język, kolory i przycisk menu;
+   lista rozwija się pod nagłówkiem (wzór: dymek – to samo pojawianie się).
+   Zmiana wysokości = zmiana scroll-padding-top w html. */
 .naglowek {
-	position: relative;
+	position: sticky;
+	top: 0;
+	z-index: 1;
 	display: flex;
-	justify-content: space-between;
+	justify-content: flex-end;
 	align-items: center;
-	gap: var(--o16);
-	padding: var(--o28) 0 var(--o20);
+	gap: var(--o8);
+	padding: var(--o12) 0;
+	background: var(--papier);
+	border-bottom: var(--kreska) solid var(--tusz);
 }
 
-.logo {
-	display: flex;
-	align-items: center;
-	gap: var(--o14);
-	min-width: 0;
-	text-decoration: none;
-}
-
-/* Na bardzo wąskim ekranie (320 px) logo ucina się wielokropkiem, a przyciski zostają. */
-.logo-napis {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-family: var(--f-tytul);
-	font-size: clamp(18px, 5.4vw, 30px);
-	letter-spacing: -1px;
+.inicjaly {
+	margin-inline-end: auto;
 }
 
 .menu {
 	display: flex;
-	flex: none;
-	align-items: center;
-	gap: var(--o6);
 	font-family: var(--f-mono);
 	font-weight: 700;
 	font-size: 15px;
@@ -210,40 +211,22 @@ button:focus-visible {
 }
 
 .hamburger {
-	order: 1;
-	display: flex;
 	flex-direction: column;
-	justify-content: center;
-	align-items: flex-end;
 	gap: var(--o5);
-	width: 44px;
-	height: 44px;
-	padding: 0;
-	/* kreski równo z prawym brzegiem linii, cel dotyku wychodzi poza nią */
-	margin-inline-end: calc(-1 * var(--o7));
-	padding-inline-end: var(--o7);
-	background: none;
-	border: 0;
-	cursor: pointer;
-}
-
-/* Obrys fokusu do środka – na zewnątrz dotykałby przełącznika obok. */
-.hamburger:focus-visible {
-	outline-offset: calc(-1 * var(--kreska));
 }
 
 .hamburger span {
-	display: block;
-	width: 30px;
-	height: 6px;
-	background: var(--tusz);
+	width: 22px;
+	height: 4px;
+	background: currentColor;
 	transition:
 		transform var(--czas),
 		opacity var(--czas);
 }
 
+/* X: skrajne kreski schodzą się na środkowej (odstęp + grubość kreski). */
 .hamburger[aria-expanded="true"] span:nth-child(1) {
-	transform: translateY(11px) rotate(45deg);
+	transform: translateY(calc(var(--o5) + 4px)) rotate(45deg);
 }
 
 .hamburger[aria-expanded="true"] span:nth-child(2) {
@@ -251,9 +234,10 @@ button:focus-visible {
 }
 
 .hamburger[aria-expanded="true"] span:nth-child(3) {
-	transform: translateY(-11px) rotate(-45deg);
+	transform: translateY(calc(-1 * (var(--o5) + 4px))) rotate(-45deg);
 }
 
+/* top: 100% liczy się bez dolnej linii nagłówka, więc górna linia listy ją przykrywa. */
 .menu-lista {
 	position: absolute;
 	inset-inline: 0;
@@ -279,92 +263,16 @@ button:focus-visible {
 	transform: translateY(-4px);
 }
 
-/* Telefon i wąskie okno: ciaśniej. */
-@media (max-width: 979px) {
-	.naglowek {
-		gap: var(--o8);
-	}
-}
-
-.jezyki {
-	display: flex;
-	align-items: center;
-	/* znosi wewnętrzny odstęp przycisków, żeby napisy stały w linii z menu */
-	margin: 0 calc(-1 * var(--o6));
-	padding: 0;
-	border: 0;
-}
-
 .czeka [data-pole],
 .czeka [data-link="email"] {
 	visibility: hidden;
 }
 
-.jezyki button {
-	min-width: 44px;
-	min-height: 44px;
-	padding: 0 var(--o6);
-	background: none;
-	border: 0;
-	color: var(--tusz);
-	font: inherit;
-	letter-spacing: inherit;
-	cursor: pointer;
-	opacity: 0.55;
-}
-
-/* Obrys fokusu do środka – na zewnątrz nachodziłby na przełącznik i kreskę |. */
-.jezyki button:focus-visible {
-	outline-offset: calc(-1 * var(--o6));
-}
-
-.jezyki button[aria-pressed="true"] {
-	opacity: 1;
-	text-decoration: underline;
-	text-decoration-thickness: 3px;
-	text-underline-offset: 6px;
-}
-
-/* Przełącznik jasna/ciemna: ramka jak .ol, kwadratowa gałka jak .bk.
-   Cały przycisk ma 44 px wysokości (cel dotyku), widoczny tor jest niższy. */
-.przelacznik {
-	display: flex;
-	align-items: center;
-	min-height: 44px;
-	padding: 0;
-	background: none;
-	border: 0;
-	color: var(--tusz);
-	cursor: pointer;
-}
-
-.tor {
-	position: relative;
-	display: flex;
-	justify-content: space-between;
-	width: 56px;
-	height: 28px;
-	border: 2px solid var(--tusz);
-}
-
-.tor::before {
-	content: "";
-	position: absolute;
-	inset-block-start: 0;
-	inset-inline-start: 0;
-	width: 24px;
-	height: 24px;
-	background: var(--tusz);
-	transition: transform var(--czas);
-}
-
 .ikona {
-	position: relative;
-	width: 24px;
-	height: 24px;
+	width: 22px;
+	height: 22px;
 	background: currentColor;
-	mask: var(--ikona) center / 14px no-repeat;
-	transition: color var(--czas);
+	mask: var(--ikona) center / contain no-repeat;
 }
 
 .slonce {
@@ -375,14 +283,10 @@ button:focus-visible {
 	--ikona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.6 0.6A5.6 5.6 0 1 0 11.4 8.2 4.4 4.4 0 0 1 7.6 0.6Z'/%3E%3C/svg%3E");
 }
 
-/* Gałka stoi na wybranej stronie, a ikona na niej jest w kolorze papieru. */
-.przelacznik[aria-checked="false"] .slonce,
-.przelacznik[aria-checked="true"] .ksiezyc {
-	color: var(--bialy);
-}
-
-.przelacznik[aria-checked="true"] .tor::before {
-	transform: translateX(28px);
+/* Widać ikonę wersji, na którą przełączy przycisk. */
+:root[data-motyw="ciemna"] .ksiezyc,
+:root:not([data-motyw="ciemna"]) .slonce {
+	display: none;
 }
 
 .kosmos {
@@ -424,10 +328,6 @@ button:focus-visible {
 	visibility: visible;
 	opacity: 1;
 	transform: none;
-}
-
-.linia {
-	border-top: var(--kreska) solid var(--tusz);
 }
 
 /* O mnie */
@@ -500,6 +400,8 @@ button:focus-visible {
 /* Projekty */
 .projekty {
 	border-top: var(--kreska) solid var(--tusz);
+	/* po przejściu z menu linia sekcji chowa się pod linią paska */
+	scroll-margin-top: calc(-1 * var(--kreska));
 	padding: var(--o32) 0 var(--o8);
 }
 
@@ -622,6 +524,8 @@ button:focus-visible {
 /* Kontakt */
 .kontakt {
 	margin-top: var(--o40);
+	/* po przejściu z menu blok nie dotyka paska */
+	scroll-margin-top: var(--o24);
 	background: var(--tusz);
 	color: var(--bialy);
 	padding: var(--o44) clamp(var(--o20), 4vw, var(--o56));
@@ -658,9 +562,7 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
 	.dymek,
 	.menu-lista,
-	.hamburger span,
-	.tor::before,
-	.ikona {
+	.hamburger span {
 		transition: none;
 	}
 }

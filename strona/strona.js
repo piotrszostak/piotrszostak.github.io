@@ -1,7 +1,8 @@
-// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje PL | EN,
-// przełącznik jasna/ciemna, menu na telefonie i dymek.
+// Wersja jasna: wczytuje dane, wypełnia stronę w wybranym języku, obsługuje przyciski
+// języka i kolorów, menu i dymek.
 
 import {
+	inicjaly,
 	projektyDoWidoku,
 	sprawdzDane,
 	wybierzJezyk,
@@ -55,7 +56,9 @@ const lista = element("#lista", HTMLElement);
 const szablon = element("#szablon-projektu", HTMLTemplateElement);
 const kosmos = element("#kosmos", HTMLButtonElement);
 const dymek = element("#dymek", HTMLElement);
-const przelacznik = element("#motyw", HTMLButtonElement);
+const poleInicjalow = element("#inicjaly", HTMLAnchorElement);
+const przyciskJezyka = element("#jezyk", HTMLButtonElement);
+const przyciskMotywu = element("#motyw", HTMLButtonElement);
 const hamburger = element("#hamburger", HTMLButtonElement);
 const menuLista = element("#menu-lista", HTMLElement);
 
@@ -63,6 +66,7 @@ const menuLista = element("#menu-lista", HTMLElement);
 let dane = null;
 /** @type {Jezyk} */
 let jezyk = wybierzJezyk(zapamietane(KLUCZ_JEZYKA), navigator.languages ?? []);
+let wybranyMotyw = zapamietane(KLUCZ_MOTYWU);
 const systemCiemny = matchMedia("(prefers-color-scheme: dark)");
 let bladDanych = false;
 
@@ -123,6 +127,11 @@ function pokazListe() {
 	);
 }
 
+/** @returns {Jezyk} język, na który przełączy przycisk */
+function drugiJezyk() {
+	return jezyk === "pl" ? "en" : "pl";
+}
+
 function pokaz() {
 	const t = TEKSTY[jezyk];
 	document.documentElement.lang = jezyk;
@@ -132,17 +141,28 @@ function pokaz() {
 	kazdy("[data-t-label]", (el) => {
 		el.setAttribute("aria-label", t[/** @type {string} */ (el.dataset.tLabel)]);
 	});
-	kazdy("[data-jezyk]", (el) => {
-		el.setAttribute("aria-pressed", String(el.dataset.jezyk === jezyk));
-	});
+	const inny = drugiJezyk();
+	przyciskJezyka.textContent = inny.toUpperCase();
+	przyciskJezyka.lang = inny;
+	przyciskJezyka.setAttribute(
+		"aria-label",
+		`${inny.toUpperCase()} – ${TEKSTY[inny].wersjaJezykowa}`,
+	);
 	pokazMotyw();
+	if (dane) {
+		poleInicjalow.textContent = inicjaly(dane.imie);
+		poleInicjalow.hidden = poleInicjalow.textContent === "";
+	}
+	poleInicjalow.setAttribute(
+		"aria-label",
+		`${poleInicjalow.textContent} – ${t.naGore}`,
+	);
 	if (dymek.textContent) dymek.textContent = t.wkrotce;
 	if (dane) {
 		const d = dane;
 		document.title = `${d.logo} – ${t.tytul}`;
 		const pola = {
 			imie: d.imie,
-			logo: d.logo,
 			rola: d.rola[jezyk],
 			oMnie: d.oMnie[jezyk],
 		};
@@ -210,23 +230,31 @@ document.addEventListener("keydown", (e) => {
 	}
 });
 
-kazdy("[data-jezyk]", (el) => {
-	el.addEventListener("click", () => {
-		jezyk = el.dataset.jezyk === "pl" ? "pl" : "en";
-		zapamietaj(KLUCZ_JEZYKA, jezyk);
-		pokaz();
-	});
+przyciskJezyka.addEventListener("click", () => {
+	jezyk = drugiJezyk();
+	zapamietaj(KLUCZ_JEZYKA, jezyk);
+	pokaz();
 });
 
-function pokazMotyw() {
-	const motyw = wybierzMotyw(zapamietane(KLUCZ_MOTYWU), systemCiemny.matches);
-	document.documentElement.dataset.motyw = motyw;
-	przelacznik.setAttribute("aria-checked", String(motyw === "ciemna"));
+/** @returns {import("../typy").Motyw} wersja, na którą przełączy przycisk */
+function drugiMotyw() {
+	return document.documentElement.dataset.motyw === "ciemna"
+		? "jasna"
+		: "ciemna";
 }
 
-przelacznik.addEventListener("click", () => {
-	const ciemna = przelacznik.getAttribute("aria-checked") === "true";
-	zapamietaj(KLUCZ_MOTYWU, ciemna ? "jasna" : "ciemna");
+function pokazMotyw() {
+	document.documentElement.dataset.motyw = wybierzMotyw(
+		wybranyMotyw,
+		systemCiemny.matches,
+	);
+	// Ikonę zmienia CSS po data-motyw, tu tylko nazwa dla czytnika.
+	przyciskMotywu.setAttribute("aria-label", TEKSTY[jezyk][drugiMotyw()]);
+}
+
+przyciskMotywu.addEventListener("click", () => {
+	wybranyMotyw = drugiMotyw();
+	zapamietaj(KLUCZ_MOTYWU, wybranyMotyw);
 	pokazMotyw();
 });
 

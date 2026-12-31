@@ -1,4 +1,4 @@
-// Logika bez DOM: wybór języka i wersji, sprawdzenie danych, przygotowanie listy projektów.
+// Logika bez DOM: wybór języka i wersji, inicjały, sprawdzenie danych, przygotowanie listy projektów.
 
 /** @typedef {import("../typy").Jezyk} Jezyk */
 
@@ -23,6 +23,19 @@ export function wybierzJezyk(zapamietany, jezykiPrzegladarki) {
 export function wybierzMotyw(zapamietany, systemCiemny) {
 	if (zapamietany === "jasna" || zapamietany === "ciemna") return zapamietany;
 	return systemCiemny ? "ciemna" : "jasna";
+}
+
+/**
+ * Pierwsze litery słów, wielkie: „Piotr Szostak” → „PS”.
+ * @param {string} imie
+ * @returns {string}
+ */
+export function inicjaly(imie) {
+	return imie
+		.split(/\s+/)
+		.map((slowo) => slowo.charAt(0))
+		.join("")
+		.toUpperCase();
 }
 
 /**

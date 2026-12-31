@@ -30,14 +30,37 @@
 		<a class="skip" href="#pozycje" data-t="skip">Przejdź do projektów</a>
 		<div class="kartka">
 			<header class="naglowek">
-				<a class="logo" href="#top">
-					<span class="logo-napis" data-pole="logo">Portfolio</span>
-				</a>
+				<a
+					class="bk kwadrat inicjaly"
+					id="inicjaly"
+					href="#top"
+					aria-label="PS – na górę strony"
+					>PS</a
+				>
+				<!-- Przyciski języka i kolorów pokazują to, na co przełączą. -->
+				<button
+					type="button"
+					class="bk ol kwadrat"
+					id="jezyk"
+					lang="en"
+					aria-label="EN – English version"
+				>
+					EN
+				</button>
+				<button
+					type="button"
+					class="bk ol kwadrat"
+					id="motyw"
+					aria-label="Ciemna wersja"
+				>
+					<span class="ikona slonce" aria-hidden="true"></span
+					><span class="ikona ksiezyc" aria-hidden="true"></span>
+				</button>
 				<nav class="menu" data-t-label="menu" aria-label="Menu">
 					<!-- Przycisk rozwija .menu-lista pod nagłówkiem (telefon i komputer). -->
 					<button
 						type="button"
-						class="hamburger"
+						class="bk ol kwadrat hamburger"
 						id="hamburger"
 						aria-expanded="false"
 						aria-controls="menu-lista"
@@ -57,28 +80,8 @@
 							<span class="dymek" id="dymek" role="status"></span>
 						</span>
 					</div>
-					<fieldset class="jezyki" data-t-label="jezyk" aria-label="Język">
-						<button type="button" data-jezyk="pl" lang="pl">PL</button>
-						<span aria-hidden="true">|</span>
-						<button type="button" data-jezyk="en" lang="en">EN</button>
-					</fieldset>
-					<button
-						type="button"
-						class="przelacznik"
-						id="motyw"
-						role="switch"
-						aria-checked="false"
-						data-t-label="ciemna"
-						aria-label="Ciemna wersja"
-					>
-						<span class="tor" aria-hidden="true"
-							><span class="ikona slonce"></span
-							><span class="ikona ksiezyc"></span></span
-						>
-					</button>
 				</nav>
 			</header>
-			<div class="linia" aria-hidden="true"></div>
 
 			<section id="top" class="o-mnie">
 				<div class="o-mnie-tekst">

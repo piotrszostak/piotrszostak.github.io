@@ -157,3 +157,9 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 
 - **Projekt z działającą stroną ma drugi przycisk „OTWÓRZ” (EN „OPEN”)**: główny, pełny, a GITHUB w obrysie; strona otwiera się w tej samej karcie. Adres w nieobowiązkowym polu `app` w `dane.json`. Powód: prośba użytkownika, żeby od razu podejrzeć, co aplikacja robi.
 - **Budzet i globtroter jeszcze nie na liście projektów** – oba za wczesne. Powód: słowo użytkownika (budzet), założenie (globtroter, w README opisany jako wczesny projekt).
+
+## 2026-12-31 – nagłówek z czterech kwadratów
+
+- **Cztery równe pola 48 × 48 px: PS (na górę strony), język, kolory, menu.** Powód: prośba użytkownika – elementy paska miały różne rozmiary, a nazwisko było na stronie dwa razy. Odrzucone: nazwisko w pasku i rola jako duży napis.
+- **Pojedyncze przyciski języka i kolorów pokazują to, na co przełączą** (na polskiej stronie „EN”, na jasnej księżyc); zastępują „PL | EN” i suwak.
+- **Pasek przypięty na górze przy przewijaniu.** Powód: wybór użytkownika.

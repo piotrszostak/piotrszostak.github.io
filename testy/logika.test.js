@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+	inicjaly,
 	projektyDoWidoku,
 	sprawdzDane,
 	wybierzJezyk,
@@ -38,6 +39,18 @@ function przyklad() {
 		],
 	};
 }
+
+test("inicjały: pierwsze litery słów, wielkie", () => {
+	assert.equal(inicjaly("Piotr Szostak"), "PS");
+	assert.equal(inicjaly("Ala"), "A");
+	assert.equal(inicjaly("łukasz Żak"), "ŁŻ");
+});
+
+test("inicjały: nadmiarowe spacje bez wpływu, pusty napis daje pusty", () => {
+	assert.equal(inicjaly("  Piotr   Szostak "), "PS");
+	assert.equal(inicjaly(""), "");
+	assert.equal(inicjaly("   "), "");
+});
 
 test("zapamiętana wersja wygrywa z ustawieniem systemu", () => {
 	assert.equal(wybierzMotyw("jasna", true), "jasna");
