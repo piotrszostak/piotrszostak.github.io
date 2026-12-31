@@ -2,6 +2,9 @@
 // przesuwanych 15 razy na sekundę obciążałyby przeglądarkę.
 
 import {
+	blisko,
+	bokKamyka,
+	GLEBIA,
 	KAMYK,
 	kamykiOrbity,
 	LUKI,
@@ -12,10 +15,14 @@ import {
 	rozrzutKamykow,
 	WYGLAD_WLASNYCH,
 	WYGLAD_WSPOLNYCH,
+	zGlebia,
 } from "../logika.js";
 
 // W kolejności KAMYK.boki.
 const KOLORY_KAMYKOW = ["--kamyk-maly", "--kamyk-sredni", "--kamyk-duzy"];
+
+// Tyle skoków jasności między najdalszym a najbliższym kamykiem.
+const STOPNIE_JASNOSCI = 5;
 
 /** @param {string} stopnie z CSS, np. "-3deg" */
 export const naRadiany = (stopnie) =>
@@ -112,14 +119,23 @@ export function pokazKamyki(uklad, linie, plotno) {
 			const obrot = naRadiany(katPasa(pas));
 			const kolory = KOLORY_KAMYKOW.map((k) => pas.styl.getPropertyValue(k));
 			const cien = pas.styl.getPropertyValue("--kamyk-cien");
+			// Orbita wyróżnionej planety świeci pełnym kolorem także daleko.
+			const swieci = pas.styl.getPropertyValue("--blask").trim() === "100%";
 			for (const kamyk of pas.kamyki) {
 				const miejsce = miejsceKamyka(kamyk, pas, obrot);
 				const x = pas.x + miejsce.x;
 				const y = pas.y + miejsce.y;
-				const bok = KAMYK.boki[kamyk.wielkosc];
+				const glebia = pas.luk ? 1 : blisko(miejsce.y, wys / 2);
+				const bok = bokKamyka(kamyk.wielkosc, glebia);
 				// Większość łuku na telefonie leży za ekranem.
 				const zasieg = bok + KAMYK.cien;
 				if (x > szer || y > wys || x < -zasieg || y < -zasieg) continue;
+				pedzel.globalAlpha = swieci
+					? 1
+					: zGlebia(
+							GLEBIA.jasnosc,
+							Math.round(glebia * STOPNIE_JASNOSCI) / STOPNIE_JASNOSCI,
+						);
 				if (kamyk.wielkosc === KAMYK.boki.length - 1) {
 					pedzel.fillStyle = cien;
 					kwadrat(x + KAMYK.cien, y + KAMYK.cien, bok);
@@ -128,6 +144,7 @@ export function pokazKamyki(uklad, linie, plotno) {
 				kwadrat(x, y, bok);
 			}
 		}
+		pedzel.globalAlpha = 1;
 	}
 
 	function klatka() {

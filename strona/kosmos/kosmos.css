@@ -98,6 +98,11 @@
 	--czas-rozjasnienia-blekitnej: 9s;
 	--czas-rozjasnienia-rozowej: 11s;
 	--czas-glebi: 0.4s;
+	/* Głębia planet w szerokim oknie; te same liczby co GLEBIA w logika.js. */
+	--skala-daleka: 0.65;
+	--jasnosc-daleka: 0.55;
+	--zasieg-glebi: 0.75;
+	--stopien-jasnosci: 0.05;
 }
 
 /* Kąty krążenia, animowane na .uklad. */
@@ -166,6 +171,13 @@
 	syntax: "<angle>";
 	inherits: true;
 	initial-value: 0deg;
+}
+
+/* Głębia planety od 0 (daleko, góra orbity) do 1 (blisko, dół). */
+@property --blisko {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
 }
 
 /* Kolory kamyków czyta kamyki.js; dzięki typowi dostaje gotowy kolor, a nie wzór. */
@@ -1349,14 +1361,37 @@ html:has(.karta[open]) body {
 	/* Im niżej na ekranie, tym bliżej, więc na wierzchu. tan(atan2()) dzieli długości,
 	   bo dzielenia px przez px w calc() nie ma w każdej przeglądarce. */
 	.miejsce {
-		z-index: round(500 + 400 * tan(atan2(var(--ty), 50cqb)), 1);
+		--wysokosc: tan(atan2(var(--ty), 50cqb));
+		--blisko: clamp(0, 0.5 + var(--wysokosc) / (2 * var(--zasieg-glebi)), 1);
+		--pelna-srednica: calc(2 * var(--bok-rysunku) * var(--skala));
+		/* Co 2 px, żeby oba brzegi tarczy wypadały na całych pikselach. */
+		--srednica: round(
+			var(--pelna-srednica) *
+			(var(--skala-daleka) + (1 - var(--skala-daleka)) * var(--blisko)),
+			2px
+		);
+		/* Z wysokości, a nie z --blisko, bo to przy samej górze i dole już się nie zmienia. */
+		z-index: round(500 + 400 * var(--wysokosc), 1);
 	}
 
+	/* Głębia w osobnych właściwościach (scale, a przy nazwie translate), bo transform ma
+	   przejście i goniłby każdy skok krążenia. */
 	.planeta .tarcza {
+		scale: tan(atan2(var(--srednica), var(--pelna-srednica)));
+		filter: brightness(
+			round(
+				var(--jasnosc-daleka) +
+				(1 - var(--jasnosc-daleka)) *
+				var(--blisko),
+				var(--stopien-jasnosci)
+			)
+		);
 		transform: scale(calc(var(--skala) + var(--powiekszenie, 0)));
 	}
 
+	/* Podjeżdża o tyle, ile ubyło tarczy od dołu. */
 	.nazwa {
+		translate: 0 calc((var(--srednica) - var(--pelna-srednica)) / 2);
 		transform: translateY(var(--przesuniecie, 0));
 	}
 
@@ -1406,6 +1441,7 @@ html:has(.karta[open]) body {
 	}
 
 	.miejsce:has(.planeta:is(:focus-visible, .wskazane)) {
+		--blisko: 1;
 		--powiekszenie: var(--stopien);
 		--przesuniecie: var(--opad-nazwy);
 		--podpis: flex;
@@ -1455,6 +1491,7 @@ html:has(.karta[open]) body {
    nie odświeża :hover. */
 @media (width >= 860px) and (hover: hover) {
 	.miejsce:has(.planeta.pod-mysza) {
+		--blisko: 1;
 		--powiekszenie: var(--stopien);
 		--przesuniecie: var(--opad-nazwy);
 		--podpis: flex;

@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+	BOKI,
+	blisko,
+	bokKamyka,
 	czasLuku,
 	GALAKTYKA,
+	GLEBIA,
 	gwiazdyGalaktyki,
 	KAMYK,
 	KOLORY,
@@ -23,6 +27,7 @@ import {
 	WSPOLNE_ORBITY,
 	WYGLAD_WLASNYCH,
 	WYGLAD_WSPOLNYCH,
+	zGlebia,
 } from "../strona/logika.js";
 
 const KOSMOS = new URL("../strona/kosmos/", import.meta.url);
@@ -1382,9 +1387,8 @@ test("nieśmiałe gwiazdy: 8 w warstwie drobnych, każda mruga we własnym czasi
 
 test("głębia: niższa planeta jest na wierzchu, a wyróżniona nad wszystkimi", () => {
 	const [, srodek, zakres] =
-		css.match(
-			/z-index: round\(\s*(\d+) \+ (\d+) \* tan\(atan2\(var\(--ty\), 50cqb\)\),\s*1\s*\)/,
-		) ?? [];
+		css.match(/z-index: round\((\d+) \+ (\d+) \* var\(--wysokosc\), 1\)/) ?? [];
+	assert.match(css, /--wysokosc: tan\(atan2\(var\(--ty\), 50cqb\)\);/);
 	assert.ok(Number(srodek) - Number(zakres) > 0);
 	const wyroznione = [
 		...css.matchAll(/\.miejsce:has\([^{]*\{[^}]*z-index: (\d+);/g),
@@ -1393,6 +1397,73 @@ test("głębia: niższa planeta jest na wierzchu, a wyróżniona nad wszystkimi"
 	for (const [, z] of wyroznione)
 		assert.ok(Number(z) > Number(srodek) + Number(zakres));
 	assert.match(css, /\.planety \{\s*isolation: isolate;/);
+});
+
+test("głębia: góra orbity daleko, środek w połowie, dół blisko, liczby w CSS te same co w logice", () => {
+	assert.equal(zCss(/--skala-daleka: ([\d.]+);/), GLEBIA.skala);
+	assert.equal(zCss(/--jasnosc-daleka: ([\d.]+);/), GLEBIA.jasnosc);
+	assert.equal(zCss(/--zasieg-glebi: ([\d.]+);/), GLEBIA.zasieg);
+	assert.match(
+		css,
+		/--blisko: clamp\(\s*0,\s*0\.5 \+\s*var\(--wysokosc\) \/\s*\(2 \* var\(--zasieg-glebi\)\),\s*1\s*\);/,
+	);
+	assert.equal(blisko(0, 400), 0.5);
+	assert.equal(blisko(-400, 400), 0);
+	assert.equal(blisko(400, 400), 1);
+	assert.ok(Math.abs(blisko(150, 400) - 0.75) < 1e-9);
+	assert.equal(zGlebia(GLEBIA.skala, 0), 0.65);
+	assert.equal(zGlebia(GLEBIA.skala, 1), 1);
+	// Na każdej orbicie planeta dochodzi prawie do obu końców.
+	for (const [szer, wys] of UKLADY)
+		for (const n of [8, 9])
+			for (const orbita of orbityUkladu(n)) {
+				// Wewnętrzna wspólna orbita jest dużo niższa od pozostałych.
+				if (orbita === WSPOLNE_ORBITY[0]) continue;
+				const { duze } = rozmiary(n, szer, wys);
+				const glebie = Array.from({ length: 360 }, (_, kat) =>
+					blisko(naOrbicie(orbita, kat, szer, wys, duze).y, wys / 2),
+				);
+				const opis = `${szer}×${wys}, ${orbita.x}`;
+				assert.ok(Math.min(...glebie) <= 0.08, opis);
+				assert.ok(Math.max(...glebie) >= 0.92, opis);
+			}
+});
+
+test("głębia: brzegi tarczy na całych pikselach, a odstęp od nazwy stały", () => {
+	assert.match(
+		css,
+		/--srednica: round\(\s*var\(--pelna-srednica\) \*\s*\(var\(--skala-daleka\) \+ \(1 - var\(--skala-daleka\)\) \* var\(--blisko\)\),\s*2px\s*\);/,
+	);
+	assert.match(
+		css,
+		/translate: 0 calc\(\(var\(--srednica\) - var\(--pelna-srednica\)\) \/ 2\);/,
+	);
+	for (const bok of BOKI)
+		for (const skala of [SKALA_MALEJ, SKALA_DUZEJ]) {
+			const pelna = 2 * bok * skala;
+			// Nieparzysta różnica dałaby pół piksela u góry i u dołu, także przy pełnej głębi.
+			assert.equal(pelna % 2, 0, `${bok}, ${skala}`);
+		}
+});
+
+test("głębia: nie ma przejścia, a wyróżniona planeta ma pełną", () => {
+	const wyroznione = [
+		...css.matchAll(/\.miejsce:has\([^{]*\{([^}]*z-index: 1000;)/g),
+	];
+	assert.equal(wyroznione.length, 2);
+	for (const [, regula] of wyroznione) assert.match(regula, /--blisko: 1;/);
+	assert.match(
+		css,
+		/\.planeta \.tarcza,\s*\.nazwa \{\s*transition: transform [^,;]*;/,
+	);
+});
+
+test("głębia kamyków: daleko mniejsze, najmniej 2 px, blisko jak bez głębi", () => {
+	KAMYK.boki.forEach((bok, w) => {
+		assert.equal(bokKamyka(w, 1), bok);
+		assert.ok(bokKamyka(w, 0) < bok);
+		assert.ok(bokKamyka(w, 0) >= 2);
+	});
 });
 
 test("najmniejsza wysokość jest na rodzicu układu, bo na kontenerze spłaszcza orbity", () => {

@@ -353,8 +353,44 @@ export function rozklad(n) {
  * @property {number} rozrzut część rozrzutu, na jaki jest miejsce, 0–1
  */
 
-// Boki kwadratów w px, od najmniejszego; cień ma tylko największy.
-export const KAMYK = { boki: [3, 4, 6], cien: 2 };
+/**
+ * Głębia w szerokim oknie: na górze orbity jest daleko, na dole blisko. `skala` i `jasnosc`
+ * najdalszej planety jako część pełnych; `zasieg` – jak daleko od środka, jako część połowy
+ * układu, głębia dochodzi do końca. Te same liczby są w kosmos.css.
+ */
+export const GLEBIA = { skala: 0.65, jasnosc: 0.55, zasieg: 0.75 };
+
+/**
+ * Od 0 (najdalej) do 1 (najbliżej).
+ * @param {number} y wysokość względem środka orbit w px, w dół dodatnia
+ * @param {number} polowa połowa wysokości układu w px
+ */
+export function blisko(y, polowa) {
+	return Math.min(1, Math.max(0, 0.5 + y / (2 * GLEBIA.zasieg * polowa)));
+}
+
+/**
+ * @param {number} najdalej skala albo jasność przy głębi 0
+ * @param {number} glebia wynik `blisko`
+ */
+export function zGlebia(najdalej, glebia) {
+	return najdalej + (1 - najdalej) * glebia;
+}
+
+// Boki kwadratów w px, od najmniejszego; cień ma tylko największy. `najmniej` to najmniejszy
+// bok dalekiego kamyka.
+export const KAMYK = { boki: [3, 4, 6], cien: 2, najmniej: 2 };
+
+/**
+ * @param {number} wielkosc indeks w `KAMYK.boki`
+ * @param {number} glebia wynik `blisko`
+ */
+export function bokKamyka(wielkosc, glebia) {
+	return Math.max(
+		KAMYK.najmniej,
+		KAMYK.boki[wielkosc] * zGlebia(GLEBIA.skala, glebia),
+	);
+}
 
 /** Własne orbity; kolory są w kosmos.css. @type {Wyglad[]} */
 export const WYGLAD_WLASNYCH = [

@@ -216,6 +216,8 @@ function zbudujUklad(d) {
 			miejsce.dataset.tempo = String(miejsca[i].tempo);
 			miejsce.style.setProperty("--c", p.kolor);
 			miejsce.style.setProperty("--i", String(i));
+			// Także tu, bo z rozmiaru tarczy liczy się położenie nazwy.
+			miejsce.style.setProperty("--bok-rysunku", `${p.bok}px`);
 			const { kat, k, faza, amplituda } = miejsca[i];
 			miejsce.style.setProperty("--kat", `${kat}deg`);
 			miejsce.style.setProperty("--k", String(k));
