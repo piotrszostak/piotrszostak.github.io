@@ -5,8 +5,8 @@ Kierunek i stan kroków. Powody i szczegóły: `docs/decyzje.md`.
 ## Etapy
 
 1. Wersja jasna (z ciemnymi kolorami, PL i EN) – zrobiona
-2. Publikacja na <https://piotrszostak.github.io> – zostały drobiazgi
-3. Wersja kosmiczna – zrobiona, czeka na wysłanie i sprawdzenie na telefonie
+2. Publikacja na <https://piotrszostak.github.io> – działa, zostały drobiazgi po stronie użytkownika
+3. Wersja kosmiczna – **teraz**: zrobiona i opublikowana, trwa sprawdzanie i dopracowanie
 4. Przeprowadzka na Codeberg – kiedyś
 
 ## Etap 2 – publikacja
@@ -36,5 +36,14 @@ Ustalenia: `docs/decyzje.md`, wpis „wersja kosmiczna (`/wypytaj`)”. Makieta:
 - [x] 10. Komputer: kometa, głębia za myszą, pulsowanie słońca – (Opus, niski)
 - [x] 11. Gwiazdka w jasnej jako link, usunięcie dymka „już wkrótce”, README, przegląd kodu – (Sonnet, średni; przegląd: Opus, niski)
 - [x] 12. „PS” w pasku, „O MNIE” na słońcu, orbity z kamyków, obracające się planety – (Sonnet, średni; Opus, niski)
+- [x] 13. Uwagi użytkownika z 31 grudnia i 1 stycznia: własne orbity, galaktyka, głębia, pasek i menu, karta, opisy – `docs/decyzje.md`, wpisy z tych dni
 
-Kroki 2–12 po kolei, bo zmieniają te same pliki.
+Kroki 2–13 po kolei, bo zmieniają te same pliki.
+
+Sprawdzanie i dopracowanie:
+
+- [ ] 14. Obejrzenie opublikowanej strony w podglądzie, obie wersje, komputer i rozmiar telefonu – wolny (ja)
+- [ ] 15. Przegląd kodu zmian od kroku 11 i poprawki błędów – wolny (Opus, niski; poprawki: ja)
+- [ ] 16. Testy głównych ścieżek w przeglądarce, 3–5 scenariuszy – czeka na użytkownika (wybór biblioteki)
+- [ ] 17. Tył bez lustra dla pozostałych planet z wyraźnym wzorem, najpierw `merkury` i `pluton` – czeka na użytkownika (zgoda)
+- [ ] 18. Prawdziwy telefon: płynność, bateria, dotyk – czeka na użytkownika (lista w `HANDOVER.md`)
