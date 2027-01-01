@@ -172,8 +172,11 @@ KOLEJNOSC.forEach((nazwa, i) => {
 	if (!plik) throw new Error(`Brak oryginału planety „${nazwa}”. Uruchom skrypty-planet/pobierz.sh`);
 	if (!Number.isFinite(p.os)) throw new Error(`Planeta „${nazwa}” nie ma przechyłu osi (os) w lista.mjs`);
 	const n = BOKI[i % BOKI.length];
-	const zdjecie = wyrownaj(wczytaj({ ...p, kadr: p.kadrObrotu ?? p.kadr, plik: ZRODLA + plik }, BOK_ZDJECIA));
-	const powierzchnia = p.tyl === undefined ? zLustrem(zdjecie) : bezLustra(zdjecie, p.tyl);
+	const zKadru = (kadr) => wyrownaj(wczytaj({ ...p, kadr, plik: ZRODLA + plik }, BOK_ZDJECIA));
+	const zdjecie = zKadru(p.kadrObrotu ?? p.kadr);
+	const powierzchnia = p.tyl === undefined
+		? zLustrem(zdjecie)
+		: bezLustra(zdjecie, p.tyl, p.kadrTylu && zKadru(p.kadrTylu));
 	const klatki = (os) =>
 		Array.from({ length: KLATKI }, (_, k) => obroc(powierzchnia, n, (2 * Math.PI * k) / KLATKI, os));
 	// Symetria jest liczona lewo–prawo, więc potrzebuje osobnych klatek o pionowej osi.

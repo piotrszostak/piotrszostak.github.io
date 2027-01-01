@@ -40,11 +40,11 @@ function zeZdjecia(zdjecie, x, y, z) {
 /** Tylna półkula jako lustrzane odbicie przedniej: bez szwu, ale z osią symetrii w 1/4 i 3/4 obrotu. */
 export const zLustrem = (zdjecie) => (x, y, z) => zeZdjecia(zdjecie, x, y, Math.abs(z));
 
-/** Tylna półkula to to samo zdjęcie widziane od tyłu i przekręcone o kąt tyl (stopnie). */
-export function bezLustra(zdjecie, tyl) {
+/** Tylna półkula to to samo albo osobne zdjęcie, widziane od tyłu i przekręcone o kąt tyl (stopnie). */
+export function bezLustra(zdjecie, tyl, zdjecieTylu = zdjecie) {
 	const [c, s] = [Math.cos(rad(tyl)), Math.sin(rad(tyl))];
 	const przod = (x, y, z) => zeZdjecia(zdjecie, x, y, z);
-	const zaplecze = (x, y, z) => zeZdjecia(zdjecie, -x * c + y * s, x * s + y * c, -z);
+	const zaplecze = (x, y, z) => zeZdjecia(zdjecieTylu, -x * c + y * s, x * s + y * c, -z);
 	const szew = znajdzSzew(przod, zaplecze);
 	return (x, y, z) => {
 		const kierunek = (Math.atan2(y, x) / rad(1) + 360) % 360;

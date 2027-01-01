@@ -60,6 +60,18 @@ test("tył bez lustra nie daje symetrycznej klatki, przy żadnym kącie obrotu",
 	}
 });
 
+test("tył z osobnego zdjęcia widać z tyłu, a przód zostaje bez zmian", () => {
+	const gladkie = new Float32Array(BOK * BOK).fill(0.5);
+	const powierzchnia = bezLustra(zdjecie, 165, gladkie);
+	assert.equal(powierzchnia(0, 0, 1), bezLustra(zdjecie, 165)(0, 0, 1));
+	for (const [x, y] of [
+		[0, 0],
+		[0.5, -0.4],
+		[-0.7, 0.2],
+	])
+		assert.equal(powierzchnia(x, y, -Math.sqrt(1 - x * x - y * y)), 0.5);
+});
+
 test("pełny obrót wraca do pierwszej klatki", () => {
 	const powierzchnia = bezLustra(zdjecie, 165);
 	const pierwsza = klatka(powierzchnia, 0);

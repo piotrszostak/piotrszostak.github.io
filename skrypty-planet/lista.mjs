@@ -4,6 +4,7 @@
 // które przy obrocie dawałyby wędrującą smugę; obroc to kąt w stopniach, o który przekręca zdjęcie;
 // tyl: tylna półkula to nie lustrzane odbicie przedniej, tylko to samo zdjęcie przekręcone o tyle stopni
 // (dla planet z wyraźnym wzorem, na których widać oś symetrii). Kąt wybrany z oglądu klatek co 15°;
+// kadrTylu: tył z innego kawałka zdjęcia, gdy jego środek ma tak wyraźny wzór, że wracałby co pół obrotu;
 // os: stały przechył osi obrotu w stopniach, dodatni wychyla górny biegun w prawo. Od 8 do 30, a planety
 // sąsiednie w kolejności ze strony (PLANETY w strona/logika.js) są przechylone w przeciwne strony.
 export const PLANETY = [
@@ -14,13 +15,13 @@ export const PLANETY = [
 	{ nr: 29, nazwa: "mars-kanaly-2", kadr: [0.5, 0.5, 0.93], tlo: "white", os: -23 },
 	{ nr: 30, nazwa: "ksiezyc-1647", kadr: [0.5, 0.5, 0.83], tlo: "white", kadrObrotu: [0.5, 0.5, 0.73], os: -11 },
 	{ nr: 31, nazwa: "ksiezyc-1645", kadr: [0.5, 0.5, 0.83], tlo: "white", kadrObrotu: [0.5, 0.5, 0.73], os: 26 },
-	{ nr: 32, nazwa: "wnetrze-ziemi", kadr: [0.5, 0.5, 0.62], tlo: "white", kadrObrotu: [0.5, 0.5, 0.55], tyl: 165, os: 18 },
-	{ nr: 35, nazwa: "merkury", kadr: [0.5, 0.5, 0.9], tlo: "black", os: -12 },
+	{ nr: 32, nazwa: "wnetrze-ziemi", kadr: [0.5, 0.5, 0.62], tlo: "white", kadrObrotu: [0.5, 0.5, 0.55], tyl: 90, kadrTylu: [0.386, 0.377, 0.243], os: 18 },
+	{ nr: 35, nazwa: "merkury", kadr: [0.5, 0.5, 0.9], tlo: "black", tyl: 120, os: -12 },
 	{ nr: 36, nazwa: "wenus", kadr: [0.5, 0.5, 0.9], tlo: "black", os: 20 },
 	{ nr: 37, nazwa: "ziemia", kadr: [0.5, 0.5, 0.9], tlo: "black", os: -24 },
 	{ nr: 38, nazwa: "mars", kadr: [0.5, 0.5, 0.96], tlo: "black", os: 25 },
 	{ nr: 39, nazwa: "jowisz-zorza", kadr: [0.5, 0.5, 0.88], tlo: "black", kadrObrotu: [0.5, 0.5, 0.78], os: -26 },
-	{ nr: 43, nazwa: "pluton", kadr: [0.5, 0.48, 0.85], tlo: "black", os: 28 },
+	{ nr: 43, nazwa: "pluton", kadr: [0.5, 0.48, 0.85], tlo: "black", tyl: 30, os: 28 },
 	{ nr: 45, nazwa: "uran-sierp", kadr: [0.55, 0.45, 0.95], tlo: "black", obroc: 90, os: -29 },
 	{ nr: 46, nazwa: "io", kadr: [0.5, 0.5, 0.87], tlo: "black", os: 10 },
 	{ nr: 47, nazwa: "europa", kadr: [0.5, 0.5, 0.47], tlo: "black", kadrObrotu: [0.49, 0.5, 0.41], os: -15 },
