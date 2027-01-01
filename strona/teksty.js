@@ -10,7 +10,9 @@ export const TEKSTY = {
 		ciemna: "Ciemna wersja",
 		angielska: "Wersja angielska",
 		kosmos: "Wersja kosmiczna",
-		zobacz: "ZOBACZ PROJEKTY",
+		zacheta:
+			"Poniżej czytelna lista projektów, a w kosmosie te same projekty jako planety.",
+		lec: "LEĆ W KOSMOS",
 		napisz: "Napisz do mnie",
 		otworz: "OTWÓRZ",
 		otworzNazwa: "Otwórz",
@@ -34,7 +36,9 @@ export const TEKSTY = {
 		ciemna: "Dark version",
 		angielska: "English version",
 		kosmos: "Space version",
-		zobacz: "SEE PROJECTS",
+		zacheta:
+			"Below is a readable list of projects – in space, the same ones are planets.",
+		lec: "FLY TO SPACE",
 		napisz: "Get in touch",
 		otworz: "OPEN",
 		otworzNazwa: "Open",

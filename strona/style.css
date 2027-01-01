@@ -135,7 +135,7 @@ button:focus-visible {
 
 /* Strzałki rysowane zamiast znaków czcionki: znaki Space Mono w małym rozmiarze
    wychodzą nierówno. Wysokość = wysokość wielkich liter, końce ścięte. */
-.strz-dol::after,
+.strz-gwiazda::after,
 .strz-ukos::after {
 	content: "";
 	width: 0.7em;
@@ -145,8 +145,15 @@ button:focus-visible {
 	mask: var(--strz) center / contain no-repeat;
 }
 
-.strz-dol {
-	--strz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='miter'%3E%3Cpath d='M6 0.5V10M2 6l4 4 4-4'/%3E%3C/svg%3E");
+/* Razem z klasą .gwiazda: ta sama gwiazdka co w pasku. */
+.strz-gwiazda {
+	--strz: var(--ikona);
+}
+
+/* Ma cienkie ramiona, więc w rozmiarze strzałki wygląda na mniejszą; scale nie poszerza
+   przycisku, a na telefonie musi zmieścić się obok GITHUB. */
+.strz-gwiazda::after {
+	scale: 1.5;
 }
 
 .strz-ukos {

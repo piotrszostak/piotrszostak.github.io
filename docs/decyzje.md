@@ -324,3 +324,8 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Kosmos na komputerze: zawsze PIOTRSZOSTAK, bez ruchu** (zastępuje „W pasku samo PS” z 2026-12-31). Powód: wybór użytkownika; kosmos mieści się na jednym ekranie, więc nie ma przewijania, które wywołałoby zmianę. Odrzucone: zmiana po najechaniu myszą, zmiana samoczynna po 3 sekundach, zostawienie PS.
 - **Na telefonie w obu wersjach zostaje PS.** Powód: słowo użytkownika; w kosmosie długi napis się nie mieści. Odrzucone: nazwisko w dwóch wierszach.
 - Założenia: „komputer” to istniejące progi szerokości, 800 px w czytelnej i 860 px w kosmosie; nazwisko jednym słowem, z pola `logo` w `dane.json`.
+
+## 2027-01-01 – zachęta do wersji kosmicznej w opisie
+
+- **Wersja czytelna: przycisk LEĆ W KOSMOS (FLY TO SPACE) z gwiazdką zamiast ZOBACZ PROJEKTY, a nad nim zdanie „Poniżej czytelna lista projektów, a w kosmosie te same projekty jako planety.”** Powód: prośba użytkownika; sama gwiazdka w pasku nie mówiła, dokąd prowadzi, a ma być widać, że czytelna lista jest już tutaj. Odrzucone: sam przycisk bez zdania, klikalny księżyc (przypadkowe kliknięcia przy przewijaniu na telefonie).
+- Założenia: gwiazdka w pasku zostaje; do listy prowadzą menu i przewinięcie. Napis przycisku ma najwyżej 12 znaków, bo dłuższy spycha GITHUB do drugiego wiersza na telefonie (375 px).
