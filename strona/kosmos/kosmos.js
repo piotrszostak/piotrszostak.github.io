@@ -106,8 +106,21 @@ function pokolorujOrbite(miejsce) {
 	linia?.style.setProperty("--c", miejsce.style.getPropertyValue("--c"));
 }
 
-/** Ostatnie miejsce myszy nad planetami. @type {{ x: number, y: number } | null} */
+/** Ostatnie miejsce myszy w oknie. @type {{ x: number, y: number } | null} */
 let mysz = null;
+
+// Całe okno, nie same planety: inaczej po zjechaniu z planety zostaje stary punkt
+// i podświetla się planeta, która akurat przez niego przelatuje.
+window.addEventListener(
+	"pointermove",
+	(e) => {
+		mysz = { x: e.clientX, y: e.clientY };
+	},
+	{ passive: true },
+);
+document.documentElement.addEventListener("pointerleave", () => {
+	mysz = null;
+});
 
 /** Przenosi klasę .pod-mysza na planetę, która jest teraz pod myszą. */
 function oznaczPodMysza() {
@@ -248,9 +261,6 @@ function zbudujUklad(d) {
 	};
 	for (const zdarzenie of ["focusin", "focusout"])
 		planety.addEventListener(zdarzenie, odswiez);
-	planety.addEventListener("pointermove", (e) => {
-		mysz = { x: e.clientX, y: e.clientY };
-	});
 	for (const zdarzenie of /** @type {const} */ (["pointerover", "pointerout"]))
 		planety.addEventListener(zdarzenie, (e) => {
 			// Bez relatedTarget wskaźnik wyszedł poza okno.
