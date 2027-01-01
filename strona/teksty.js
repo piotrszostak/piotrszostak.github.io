@@ -23,7 +23,7 @@ export const TEKSTY = {
 		czytelna: "Wersja czytelna",
 		slonce: "Słońce",
 		podpowiedz:
-			"Wybierz ciało niebieskie, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
+			"Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
 		oAutorze: "o autorze",
 		oMnie: "O MNIE",
 		zamknij: "Zamknij",
@@ -49,7 +49,7 @@ export const TEKSTY = {
 		czytelna: "Readable version",
 		slonce: "Sun",
 		podpowiedz:
-			"Pick a celestial body to see a project, or the sun to meet the author.",
+			"Pick a planet to see a project, or the sun to meet the author.",
 		oAutorze: "about the author",
 		oMnie: "ABOUT ME",
 		zamknij: "Close",

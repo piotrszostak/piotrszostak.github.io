@@ -361,3 +361,8 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Kosmos bez ligatur (`font-variant-ligatures: none`).** Powód: złączone „fi” w Pixelify Sans wygląda jak „A” („files” czytało się „Ales”).
 - **Liczba kamyków i gwiazd na telefonie bez zmian** (założenie). Powód: Nothing A059, ekran 90 Hz, średnio 81–84 klatki/s w spoczynku i 89 przy przewijaniu. Koszt: Brave zajmuje ok. 1,2 rdzenia z 8 przez cały czas; wersja jasna w spoczynku prawie nic. Zużycia baterii nie zmierzono (telefon był na kablu).
 - **Duże „Ó” w przycisku OTWÓRZ w kosmosie zostaje takie, jakie jest w Press Start 2P** (wygląda jak małe). Powód: wybór użytkownika. Odrzucone: napis „URUCHOM”, przerabianie czcionki.
+
+## 2027-01-01 – podpowiedź pod kosmosem znów z „planetą”
+
+- **„Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.”** (EN: Pick a planet to see a project…) zamiast „Wybierz ciało niebieskie…”. Powód: prośba użytkownika; słońce też jest ciałem niebieskim, więc przeciwstawienie nie miało sensu.
+- Założenie: zachęta na stronie czytelnej zostaje z „ciałami niebieskimi”, bo nie wspomina o słońcu.
