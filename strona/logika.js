@@ -416,7 +416,7 @@ export const LUKI = [
 	{ coIle: 2.5, srednie: 0.4, duze: 0.07, rozrzut: 0.82 },
 ];
 
-export const ROZRZUT_LUKOW = 11;
+export const ROZRZUT_LUKOW = 15;
 
 /**
  * Czas obrotu łuku na telefonie, w sekundach. Orbita rośnie co łuk o tyle samo, więc czas też:

@@ -1648,13 +1648,6 @@ html:has(.karta[open]) body {
 		animation: rozjasnienie var(--czas-rozjasnienia-rozowej) ease-in-out -4s
 			infinite;
 	}
-
-	html:has(.karta[open]) .asteroida,
-	html:has(.karta[open]) .mglawica::after,
-	html:has(.karta[open]) .slonce-blask,
-	html:has(.karta[open]) .slonce::before {
-		animation-play-state: paused;
-	}
 }
 
 @keyframes blask {
@@ -1708,8 +1701,7 @@ html:has(.karta[open]) body {
 		);
 	}
 
-	.uklad:has(:focus-visible, .wskazane),
-	html:has(.karta[open]) .uklad {
+	.uklad:has(:focus-visible, .wskazane) {
 		animation-play-state: paused;
 	}
 }
@@ -1774,15 +1766,10 @@ html:has(.karta[open]) body {
 	}
 }
 
-/* Nieśmiałe gwiazdy mrugają, a planety obracają się w miejscu, także pod myszą; pod otwartą
-   kartą stoją. */
+/* Nieśmiałe gwiazdy mrugają, a planety obracają się w miejscu, także pod myszą. */
 @media (prefers-reduced-motion: no-preference) {
 	.niesmiala {
 		animation: niesmiale var(--czas) ease-in-out var(--start) infinite;
-	}
-
-	html:has(.karta[open]) .niesmiala {
-		animation-play-state: paused;
 	}
 
 	.tarcza {
@@ -1813,17 +1800,9 @@ html:has(.karta[open]) body {
 		animation-duration: var(--czas-obrotu-6);
 	}
 
-	html:has(.karta[open]) .planety .tarcza {
-		animation-play-state: paused;
-	}
-
 	/* 15 skoków na sekundę, przesunięte jak przy .luk. */
 	.galaktyka {
 		animation: galaktyka var(--czas-galaktyki) steps(3600) -5ms infinite;
-	}
-
-	html:has(.karta[open]) .galaktyka {
-		animation-play-state: paused;
 	}
 }
 
@@ -2003,10 +1982,6 @@ html:has(.karta[open]) body {
 	   Planeta w karcie tak samo. */
 	.tarcza {
 		animation-name: obrot-w-lewo;
-	}
-
-	html:has(.karta[open]) .luk {
-		animation-play-state: paused;
 	}
 }
 

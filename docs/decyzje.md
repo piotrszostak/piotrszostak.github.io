@@ -329,3 +329,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 
 - **Wersja czytelna: przycisk LEĆ W KOSMOS (FLY TO SPACE) z gwiazdką zamiast ZOBACZ PROJEKTY, a nad nim zdanie „Poniżej czytelna lista projektów, a w kosmosie te same projekty jako planety.”** Powód: prośba użytkownika; sama gwiazdka w pasku nie mówiła, dokąd prowadzi, a ma być widać, że czytelna lista jest już tutaj. Odrzucone: sam przycisk bez zdania, klikalny księżyc (przypadkowe kliknięcia przy przewijaniu na telefonie).
 - Założenia: gwiazdka w pasku zostaje; do listy prowadzą menu i przewinięcie. Napis przycisku ma najwyżej 12 znaków, bo dłuższy spycha GITHUB do drugiego wiersza na telefonie (375 px).
+
+## 2027-01-01 – ruch za kartą, szersze orbity na telefonie, ciała niebieskie
+
+- **Pod otwartą kartą kosmos żyje dalej** (zastępuje postój pod kartą z 2026-12-31): krążą planety, suną orbity i galaktyka, mrugają gwiazdy. Powód: prośba użytkownika. Stają tylko przy fokusie z klawiatury i przy ograniczonych animacjach.
+- **Telefon: pasy kamyków wokół orbit o ok. jedną trzecią szersze** (rozrzut 11 → 15 px, `ROZRZUT_LUKOW`). Powód: prośba użytkownika o delikatne poszerzenie. Planety i odstępy między orbitami bez zmian.
+- **„Planety” → „ciała niebieskie”** w zachęcie na stronie czytelnej i w podpowiedzi pod kosmosem, PL i EN (celestial bodies). Powód: prośba użytkownika.
+- Założenia: „poszerz” to szerszy pas kamyków, a nie większe odstępy; kamyków jest tyle samo, więc pas jest trochę luźniejszy.

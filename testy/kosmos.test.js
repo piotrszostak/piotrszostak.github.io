@@ -1201,7 +1201,7 @@ test("od 9 projektów: pasy kamyków sąsiednich orbit nie zachodzą na siebie",
 test("wąskie okno: łuki mają wąskie pasy z wyraźną przerwą", () => {
 	for (const okno of [320, 375, 430, 768, PROG - 1]) {
 		const luki = lukiTelefonu(okno, 12);
-		for (const { dx } of luki) assert.ok(dx >= 9 && dx <= 11, String(dx));
+		for (const { dx } of luki) assert.ok(dx >= 12 && dx <= 15, String(dx));
 		// Pochylenie jest wspólne, więc nie zmienia odstępów.
 		const prosto = luki.map((luk) => ({ ...luk, przechyl: 0 }));
 		for (let i = 1; i < luki.length; i++) {
@@ -1286,12 +1286,20 @@ test("wąskie okno: na telefonie kamyki co najmniej tak gęsto jak na komputerze
 	}
 });
 
-test("planety lecą dalej pod myszą, a stają przy fokusie z klawiatury i pod kartą", () => {
+test("planety lecą dalej pod myszą, a stają przy fokusie z klawiatury", () => {
 	const zatrzymania = [
 		...css.matchAll(/([^{}]*)\{\s*animation-play-state: paused;/g),
 	].map(([, selektor]) => selektor);
 	assert.ok(zatrzymania.some((s) => s.includes(".uklad:has(:focus-visible")));
 	for (const selektor of zatrzymania) assert.doesNotMatch(selektor, /:hover/);
+});
+
+test("pod otwartą kartą nic nie staje", () => {
+	const zatrzymania = [
+		...css.matchAll(/([^{}]*)\{[^{}]*animation-play-state: paused;/g),
+	].map(([, selektor]) => selektor);
+	assert.ok(zatrzymania.length > 0);
+	for (const selektor of zatrzymania) assert.doesNotMatch(selektor, /\.karta/);
 });
 
 test("wąskie okno: planeta obraca się w tę stronę, w którą suną kamyki jej łuku", async () => {
@@ -1333,7 +1341,7 @@ test("wąskie okno: kamyki łuków suną 15–25 px/s, na telefonie sąsiednie �
 	assert.match(js, /"--skoki", String\(15 \* czasLuku\(i\)\)/);
 });
 
-test("wąskie okno: wszystkie łuki suną zgodnie z zegarem, stoją pod kartą i przy ograniczonych animacjach", () => {
+test("wąskie okno: wszystkie łuki suną zgodnie z zegarem, a stoją przy ograniczonych animacjach", () => {
 	const ruch =
 		css.match(
 			/@media \(width < \d+px\) and \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
@@ -1342,16 +1350,12 @@ test("wąskie okno: wszystkie łuki suną zgodnie z zegarem, stoją pod kartą i
 		/\.luk \{\s*animation: luk calc\(var\(--czas\) \* 1s\) steps\(var\(--skoki\)\) -5ms infinite;/;
 	assert.match(ruch, animacja);
 	assert.doesNotMatch(ruch, /animation-direction/);
-	assert.match(
-		ruch,
-		/html:has\(\.karta\[open\]\) \.luk \{\s*animation-play-state: paused;/,
-	);
 	assert.equal(css.match(/animation: luk /g)?.length, 1);
 	assert.match(css, /@keyframes luk \{\s*to \{\s*--obrot: 360deg;/);
 	assert.match(css, /@property --obrot \{\s*syntax: "<angle>";/);
 });
 
-test("galaktyka: 15 skoków na sekundę po pełnym kole, stoi pod kartą i przy ograniczonych animacjach", () => {
+test("galaktyka: 15 skoków na sekundę po pełnym kole, stoi przy ograniczonych animacjach", () => {
 	const ruch =
 		css.match(
 			/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/,
@@ -1362,10 +1366,6 @@ test("galaktyka: 15 skoków na sekundę po pełnym kole, stoi pod kartą i przy 
 		)?.[1],
 	);
 	assert.equal(skoki, 15 * zCss(/--czas-galaktyki: (\d+)s;/));
-	assert.match(
-		ruch,
-		/html:has\(\.karta\[open\]\) \.galaktyka \{\s*animation-play-state: paused;/,
-	);
 	assert.equal(css.match(/animation: galaktyka /g)?.length, 1);
 	assert.match(css, /@keyframes galaktyka \{\s*to \{\s*--obrot: 360deg;/);
 });

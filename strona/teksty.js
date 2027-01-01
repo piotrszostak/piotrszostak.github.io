@@ -11,7 +11,7 @@ export const TEKSTY = {
 		angielska: "Wersja angielska",
 		kosmos: "Wersja kosmiczna",
 		zacheta:
-			"Poniżej czytelna lista projektów, a w kosmosie te same projekty jako planety.",
+			"Poniżej czytelna lista projektów, a w kosmosie te same projekty jako ciała niebieskie.",
 		lec: "LEĆ W KOSMOS",
 		napisz: "Napisz do mnie",
 		otworz: "OTWÓRZ",
@@ -23,7 +23,7 @@ export const TEKSTY = {
 		czytelna: "Wersja czytelna",
 		slonce: "Słońce",
 		podpowiedz:
-			"Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
+			"Wybierz ciało niebieskie, żeby zobaczyć projekt, albo słońce, żeby poznać autora.",
 		oAutorze: "o autorze",
 		oMnie: "O MNIE",
 		zamknij: "Zamknij",
@@ -37,7 +37,7 @@ export const TEKSTY = {
 		angielska: "English version",
 		kosmos: "Space version",
 		zacheta:
-			"Below is a readable list of projects – in space, the same ones are planets.",
+			"Below is a readable list of projects – in space, the same ones are celestial bodies.",
 		lec: "FLY TO SPACE",
 		napisz: "Get in touch",
 		otworz: "OPEN",
@@ -49,7 +49,7 @@ export const TEKSTY = {
 		czytelna: "Readable version",
 		slonce: "Sun",
 		podpowiedz:
-			"Pick a planet to see a project, or the sun to meet the author.",
+			"Pick a celestial body to see a project, or the sun to meet the author.",
 		oAutorze: "about the author",
 		oMnie: "ABOUT ME",
 		zamknij: "Close",
