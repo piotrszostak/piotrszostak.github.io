@@ -11,9 +11,10 @@ Komendy:
 - formatuj: `npm run formatuj`
 - testuj jeden plik: `node --test testy/<plik>.test.js`
 - sprawdź wszystko: `npm run sprawdz` (Biome, typy TypeScriptem, testy)
+- testy strony w przeglądarce (LibreWolf, przed wydaniem, nie w bramce): `npm run testy-strony`
 - zbuduj: nie trzeba – `strona/` to gotowa strona do wysłania na hosting
 
-Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów; `strona/kosmos/` – wersja kosmiczna); `testy/` – testy logiki (`node:test`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `skrypty-planet/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
+Mapa: `strona/` – to, co trafia na hosting (strony, style, skrypty, czcionki, grafiki, lista projektów; `strona/kosmos/` – wersja kosmiczna); `testy/` – testy logiki (`node:test`); `testy-strony/` – testy głównych ścieżek w przeglądarce (`puppeteer-core`); `oryginaly/planety/` – oryginały grafik planet, których nie kasujesz przy sprzątaniu, a `skrypty-planet/` – skrypty, które je pobierają i przerabiają na znaki strony; `docs/decyzje.md` – dziennik decyzji.
 
 Zasady tej aplikacji:
 - Strona bez bibliotek i bez połączeń z obcymi serwerami: czcionki, grafiki i komponenty leżą w `strona/`, a nie z CDN ani z Google Fonts.
@@ -37,6 +38,7 @@ Zasady tej aplikacji:
 - Planeta z wyraźnym wzorem nie może mieć tyłu z lustrzanego odbicia, bo w obrocie widać oś symetrii: przed dodaniem projektu uruchom `node skrypty-planet/piksele.mjs <planeta> --sprawdz`, a przy ostrzeżeniu ustaw jej kąt `tyl` w `skrypty-planet/lista.mjs` i obejrzyj klatki 24 i 72.
 - Pułapka: obrazów z `/tmp` nie da się obejrzeć (odczyt poza projektem jest zablokowany) – robocze zrzuty i klatki zapisuj w `_prototyp/` i kasuj po obejrzeniu.
 - Pułapka: gdy mysz stoi, a element pod nią sam odjeżdża (animacja `transform`), Chrome nie odświeża `:hover` – co jest pod myszą, sprawdzaj w JS przez `elementFromPoint` (klasa `.pod-mysza` w `strona/kosmos/kosmos.js`).
+- Pułapka: Chromium i Brave nie startują w sandboksie, także z `--no-sandbox` (`process_singleton_posix.cc … socket() failed: Operation not permitted`) – testy strony uruchamiasz w LibreWolfie, a w Brave robi to użytkownik (`PRZEGLADARKA=brave npm run testy-strony`).
 - Pułapka: podgląd nie umie włączyć `prefers-reduced-motion` ani zepsuć danych – oglądaj chwilową kopię strony w `strona/_proba-…/` (zmieniony warunek w CSS albo brak `dane.json`) i usuń ją przed commitem.
 
 # Jak ze mną pracować

@@ -348,3 +348,9 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Przepisy: tył z bocznego kawałka tej samej ryciny** (`kadrTylu`). Powód: użytkownik widział symetrię mimo tyłu bez lustra; wielki płomień ze środka ryciny wracał co pół obrotu, a żaden kąt tego nie zmieniał. Odrzucone: inna planeta dla przepisów.
 - **Stopka „© Piotr Szostak”, bez roku, w obu wersjach strony.** Powód: rok się starzeje; stopkę w kosmosie dodał użytkownik.
 - Założenia: w kosmosie od 860 px stopka stoi w lewym dolnym rogu, obok podpowiedzi, bo pod nią strona byłaby wyższa i dostałaby pasek przewijania; na telefonie na środku pod podpowiedzią. Znak „©” z czcionki Press Start 2P, bo w Pixelify Sans wygląda jak stopień.
+
+## 2027-01-01 – testy głównych ścieżek w przeglądarce
+
+- **`puppeteer-core` 26.3.0 (Google, Apache-2.0, 25 pakietów, tylko do testów) z LibreWolfem z systemu.** Powód: wybór użytkownika; Chromium nie startuje w sandboksie, a LibreWolf działa bez zmiany izolacji. Odrzucone: własny skrypt bez biblioteki (więcej kodu do utrzymania), Playwright (pobiera własne przeglądarki, najpewniej wyjątek w izolacji), Selenium, WebdriverIO, TestCafe, Cypress (nie umie najechać myszą), CodeceptJS, Taiko.
+- **Te same testy można uruchomić w Brave** (`PRZEGLADARKA=brave`), ale tylko z terminala użytkownika; 2027-01-01 jeszcze niesprawdzone. Powód: prośba użytkownika; daje to sprawdzenie silnika Chrome.
+- Uruchamiane ręcznie przed wydaniem, nie w bramce commita (zasada projektu). Założenie: osobny folder `testy-strony/`, bo bramka uruchamia całe `testy/`.

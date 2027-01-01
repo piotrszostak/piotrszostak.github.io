@@ -44,6 +44,6 @@ Sprawdzanie i dopracowanie:
 
 - [x] 14. Obejrzenie opublikowanej strony w podglądzie, obie wersje, komputer i rozmiar telefonu (2027-01-01) – (ja)
 - [x] 15. Przegląd kodu zmian od kroku 11, jedna poprawka: podświetlanie planety po zjechaniu myszy (2027-01-01) – (Opus, niski; poprawka: ja)
-- [ ] 16. Testy głównych ścieżek w przeglądarce, 3–5 scenariuszy – w toku, najpierw wybór biblioteki
+- [x] 16. Testy głównych ścieżek w przeglądarce, 5 scenariuszy, `npm run testy-strony` (2027-01-01) – (Opus, niski)
 - [x] 17. Tył bez widocznej symetrii: centrala, launchpad i przepisy; stopka bez roku w obu wersjach (2027-01-01) – (ja)
 - [ ] 18. Prawdziwy telefon: płynność, bateria, dotyk – czeka na podłączenie telefonu, próbę robi agent przez kabel

@@ -41,6 +41,14 @@ npm run sprawdz
 
 Uruchamia Biome (formatowanie i błędy), sprawdzenie typów TypeScriptem (z komentarzy JSDoc, nic nie jest budowane) i testy.
 
+Przed wydaniem uruchom też testy głównych ścieżek w prawdziwej przeglądarce:
+
+```bash
+npm run testy-strony
+```
+
+Otwierają stronę w LibreWolfie zainstalowanym w systemie (`/usr/bin/librewolf`), bez pokazywania okna, i klikają jak gość: język, przejście między wersjami, karty planet, menu. Te same testy w Brave uruchamia `PRZEGLADARKA=brave npm run testy-strony`.
+
 ## Publikacja
 
 Po każdym wysłaniu zmian na gałąź `main` GitHub Actions publikuje folder `strona/` na GitHub Pages (`.github/workflows/strona.yml`).

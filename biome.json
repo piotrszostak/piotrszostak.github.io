@@ -10,6 +10,7 @@
 		"includes": [
 			"strona/**",
 			"testy/**",
+			"testy-strony/**",
 			"package.json",
 			"biome.json",
 			"jsconfig.json",
