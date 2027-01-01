@@ -352,5 +352,5 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 ## 2027-01-01 – testy głównych ścieżek w przeglądarce
 
 - **`puppeteer-core` 26.3.0 (Google, Apache-2.0, 25 pakietów, tylko do testów) z LibreWolfem z systemu.** Powód: wybór użytkownika; Chromium nie startuje w sandboksie, a LibreWolf działa bez zmiany izolacji. Odrzucone: własny skrypt bez biblioteki (więcej kodu do utrzymania), Playwright (pobiera własne przeglądarki, najpewniej wyjątek w izolacji), Selenium, WebdriverIO, TestCafe, Cypress (nie umie najechać myszą), CodeceptJS, Taiko.
-- **Te same testy można uruchomić w Brave** (`PRZEGLADARKA=brave`), ale tylko z terminala użytkownika; 2027-01-01 jeszcze niesprawdzone. Powód: prośba użytkownika; daje to sprawdzenie silnika Chrome.
+- **Te same testy można uruchomić w Brave** (`PRZEGLADARKA=brave`), ale tylko z terminala użytkownika; 2027-01-01 przechodzą tam 10 z 10. Powód: prośba użytkownika; daje to sprawdzenie silnika Chrome.
 - Uruchamiane ręcznie przed wydaniem, nie w bramce commita (zasada projektu). Założenie: osobny folder `testy-strony/`, bo bramka uruchamia całe `testy/`.
