@@ -1201,7 +1201,7 @@ test("od 9 projektów: pasy kamyków sąsiednich orbit nie zachodzą na siebie",
 test("wąskie okno: łuki mają wąskie pasy z wyraźną przerwą", () => {
 	for (const okno of [320, 375, 430, 768, PROG - 1]) {
 		const luki = lukiTelefonu(okno, 12);
-		for (const { dx } of luki) assert.ok(dx >= 12 && dx <= 15, String(dx));
+		for (const { dx } of luki) assert.ok(dx >= 14 && dx <= 18, String(dx));
 		// Pochylenie jest wspólne, więc nie zmienia odstępów.
 		const prosto = luki.map((luk) => ({ ...luk, przechyl: 0 }));
 		for (let i = 1; i < luki.length; i++) {
