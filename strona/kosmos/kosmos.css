@@ -326,7 +326,7 @@ html {
 	scroll-padding-top: calc(var(--cel) + 2 * var(--o20));
 }
 
-/* Pasek: PS (otwiera menu) po lewej, po prawej przełącznik języka i link do wersji
+/* Pasek: PS albo nazwisko (otwiera menu) po lewej, po prawej przełącznik języka i link do wersji
    czytelnej. Przypięty u góry, nad słońcem i planetami; puste miejsce między
    przyciskami przepuszcza kliknięcia do planet pod spodem. */
 .pasek {
@@ -412,6 +412,25 @@ html {
 .ghost {
 	background: var(--tlo, var(--niebo));
 	color: var(--c);
+}
+
+/* W wąskim oknie PS, w szerokim całe nazwisko. */
+.dlugo {
+	display: none;
+}
+
+@media (width >= 860px) {
+	.krotko {
+		display: none;
+	}
+
+	.dlugo {
+		display: inline;
+	}
+
+	.pasek .autor {
+		padding-inline: var(--o20);
+	}
 }
 
 /* Otwarte menu: odwrócone kolory. */

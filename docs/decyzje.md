@@ -317,3 +317,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Na telefonie zamiast dużych mrugających gwiazdek pięć nieśmiałych**, jak w tle na komputerze, w przerwach między orbitami. Powód: duże przebijały między kamykami orbit i za bardzo się wyróżniały. Na komputerze bez zmian, bo stoją w rogach poza orbitami.
 - **Opis przepisów: „Moja kolekcja sprawdzonych przepisów.”**, jak w repozytorium (EN – tłumaczenie).
 - Założenia: góra karty (planeta, nazwa, ×) zostaje na miejscu, gdy opis się przewija, zamiast osobnego wiersza na ×; poniżej 360 px szerokości nazwa ma 14 px, żeby „launchpad” mieścił się obok ×; w oknie niższym niż 480 px planeta w karcie jest mniejsza, jak na telefonie.
+
+## 2027-01-01 – pasek: PS i PIOTRSZOSTAK
+
+- **Wersja czytelna na komputerze: gdy duże nazwisko schowa się pod paskiem, kafelek PS zmienia się w długi PIOTRSZOSTAK** (PS wyjeżdża górą, nazwisko wlatuje od dołu, kafelek wydłuża się w prawo); na górze strony wraca PS. Powód: prośba użytkownika.
+- **Kosmos na komputerze: zawsze PIOTRSZOSTAK, bez ruchu** (zastępuje „W pasku samo PS” z 2026-12-31). Powód: wybór użytkownika; kosmos mieści się na jednym ekranie, więc nie ma przewijania, które wywołałoby zmianę. Odrzucone: zmiana po najechaniu myszą, zmiana samoczynna po 3 sekundach, zostawienie PS.
+- **Na telefonie w obu wersjach zostaje PS.** Powód: słowo użytkownika; w kosmosie długi napis się nie mieści. Odrzucone: nazwisko w dwóch wierszach.
+- Założenia: „komputer” to istniejące progi szerokości, 800 px w czytelnej i 860 px w kosmosie; nazwisko jednym słowem, z pola `logo` w `dane.json`.

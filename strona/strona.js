@@ -25,6 +25,8 @@ const KLUCZ_MOTYWU = "motyw"; // ten klucz i KLUCZ_JEZYKA czyta też skrypt w <h
 const lista = element("#lista", HTMLElement);
 const szablon = element("#szablon-projektu", HTMLTemplateElement);
 const przyciskInicjalow = element("#inicjaly", HTMLButtonElement);
+const krotkiNapis = element("#inicjaly .krotko", HTMLElement);
+const dlugiNapis = element("#inicjaly .dlugo", HTMLElement);
 const przyciskJezyka = element("#jezyk", HTMLButtonElement);
 const przyciskMotywu = element("#motyw", HTMLButtonElement);
 
@@ -97,11 +99,13 @@ function pokaz() {
 	pokazMotyw();
 	if (dane) {
 		const d = dane;
-		// Bez imienia zostaje napis z HTML – przycisk otwiera menu, więc nie może zniknąć.
+		// Przy pustej wartości zostaje napis z HTML – przycisk otwiera menu, więc nie może zniknąć.
 		const litery = inicjaly(d.imie);
-		if (litery) {
-			przyciskInicjalow.textContent = litery;
-			przyciskInicjalow.setAttribute("aria-label", `${litery} – menu`);
+		if (litery) krotkiNapis.textContent = litery;
+		const nazwisko = d.logo.toUpperCase();
+		if (nazwisko) {
+			dlugiNapis.textContent = nazwisko;
+			przyciskInicjalow.style.setProperty("--liter", String(nazwisko.length));
 		}
 		document.title = `${d.logo} – ${t.tytul}`;
 		const pola = {
@@ -129,6 +133,22 @@ function pokaz() {
 }
 
 podlaczMenu(przyciskInicjalow, element("#menu-lista", HTMLElement));
+
+// Duży napis schowany pod nagłówkiem: PS zmienia się w nazwisko (wygląd: CSS, tylko szeroki
+// ekran). Zapas u dołu sprawia, że napis pod dolnym brzegiem okna nie liczy się jako schowany.
+const wysokoscNaglowka = element(".naglowek", HTMLElement).offsetHeight;
+new IntersectionObserver(
+	(wpisy) => {
+		for (const { isIntersecting, boundingClientRect } of wpisy) {
+			// Zerowa wysokość: napisu nie ma wcale, bo w danych brakuje imienia.
+			przyciskInicjalow.classList.toggle(
+				"nazwisko",
+				!isIntersecting && boundingClientRect.height > 0,
+			);
+		}
+	},
+	{ rootMargin: `-${wysokoscNaglowka}px 0px 100000px 0px` },
+).observe(element("#top h1", HTMLElement));
 
 przyciskJezyka.addEventListener("click", () => {
 	jezyk = jezyk === "pl" ? "en" : "pl";

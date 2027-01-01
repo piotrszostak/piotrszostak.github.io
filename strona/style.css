@@ -196,7 +196,7 @@ button:focus-visible {
 	padding: 0;
 }
 
-/* Nagłówek przypięty na górze: PS (otwiera menu) po lewej, po prawej przełącznik
+/* Nagłówek przypięty na górze: PS albo nazwisko (otwiera menu) po lewej, po prawej przełącznik
    języka i gwiazdka; lista menu rozwija się pod nagłówkiem.
    Zmiana wysokości = zmiana --pasek. */
 .naglowek {
@@ -224,6 +224,56 @@ button:focus-visible {
 .inicjaly[aria-expanded="true"] {
 	background: transparent;
 	color: var(--tusz);
+}
+
+.dlugo {
+	display: none;
+}
+
+/* Szeroki ekran: klasa .nazwisko (strona.js) zamienia PS w nazwisko. Oba napisy trzymają
+   się lewej strony, więc kafelek wydłuża się w prawo, a one jadą tylko w pionie. */
+@media (min-width: 800px) {
+	.inicjaly {
+		--liter: 12;
+		display: grid;
+		justify-content: start;
+		overflow: clip;
+		transition: width var(--czas);
+	}
+
+	/* Czcionka ma stałą szerokość znaku: 1px to letter-spacing, 4px ramka. */
+	.inicjaly.nazwisko {
+		width: calc(var(--liter) * (1ch + 1px) + 2 * var(--o20) + 4px);
+	}
+
+	.krotko,
+	.dlugo {
+		grid-area: 1 / 1;
+		transition:
+			transform var(--czas),
+			visibility var(--czas);
+	}
+
+	.krotko {
+		width: calc(var(--cel) - 4px);
+		text-align: center;
+	}
+
+	.dlugo {
+		display: block;
+		padding-inline: var(--o20);
+		white-space: nowrap;
+	}
+
+	.nazwisko .krotko {
+		visibility: hidden;
+		transform: translateY(calc(-1 * var(--cel)));
+	}
+
+	.inicjaly:not(.nazwisko) .dlugo {
+		visibility: hidden;
+		transform: translateY(var(--cel));
+	}
 }
 
 .menu-lista a {
@@ -578,6 +628,9 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
 	.przelacznik::before,
 	.przelacznik > span,
+	.inicjaly,
+	.krotko,
+	.dlugo,
 	.menu-lista {
 		transition: none;
 	}

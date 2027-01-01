@@ -29,6 +29,8 @@ import { pokazKamyki } from "./kamyki.js";
 const naglowek = element("#naglowek", HTMLElement);
 const menu = element("#menu", HTMLElement);
 const przyciskAutora = element("#autor", HTMLButtonElement);
+const krotkiNapis = element("#autor .krotko", HTMLElement);
+const dlugiNapis = element("#autor .dlugo", HTMLElement);
 const pozycjaOMnie = element("#menu-o-mnie", HTMLButtonElement);
 const pozycjaProjekty = element("#menu-projekty", HTMLButtonElement);
 const pozycjaKontakt = element("#menu-kontakt", HTMLButtonElement);
@@ -447,12 +449,10 @@ function pokaz() {
 	});
 	slonce.setAttribute("aria-label", `${t.slonce} – ${t.oAutorze}`);
 	if (dane) {
-		// Bez imienia zostaje napis z HTML – przycisk otwiera menu, więc nie może być pusty.
+		// Przy pustej wartości zostaje napis z HTML – przycisk otwiera menu, więc nie może być pusty.
 		const litery = inicjaly(dane.imie);
-		if (litery) {
-			przyciskAutora.textContent = litery;
-			przyciskAutora.setAttribute("aria-label", `${litery} – menu`);
-		}
+		if (litery) krotkiNapis.textContent = litery;
+		if (dane.logo) dlugiNapis.textContent = dane.logo.toUpperCase();
 		document.title = `${dane.logo} – ${t.tytulKosmosu}`;
 		naglowek.textContent = `${dane.imie} – ${t.tytulKosmosu}`;
 	} else {
