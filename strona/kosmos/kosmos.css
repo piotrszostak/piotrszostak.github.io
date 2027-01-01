@@ -1107,10 +1107,17 @@ main {
 	max-width: calc(100% - 2 * var(--o24));
 	margin: var(--o12) auto var(--o20);
 	padding: var(--o4) var(--o12);
-	background: var(--niebo);
 	color: var(--przygaszony);
 	text-align: center;
 	text-wrap: balance;
+}
+
+/* Tło na tekście, nie na akapicie: złamany akapit ma pełną szerokość i zakrywałby niebo obok. */
+.podpowiedz-tekst {
+	padding: var(--o4) var(--o12);
+	background: var(--niebo);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
 
 .czeka .podpowiedz {

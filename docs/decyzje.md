@@ -366,3 +366,4 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 
 - **„Wybierz planetę, żeby zobaczyć projekt, albo słońce, żeby poznać autora.”** (EN: Pick a planet to see a project…) zamiast „Wybierz ciało niebieskie…”. Powód: prośba użytkownika; słońce też jest ciałem niebieskim, więc przeciwstawienie nie miało sensu.
 - Założenie: zachęta na stronie czytelnej zostaje z „ciałami niebieskimi”, bo nie wspomina o słońcu.
+- **Ciemne tło podpowiedzi leży na samym tekście, wiersz po wierszu**, a nie na całym akapicie. Powód: zgoda użytkownika; w oknie ok. 1000 px napis łamie się na dwa wiersze i szerokie tło ucinało mgławicę.
