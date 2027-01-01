@@ -228,7 +228,7 @@ function zbudujUklad(d) {
 			miejsce.style.setProperty("--amplituda", `${amplituda}deg`);
 			w(".planeta-obraz").append(nowaTarcza(p));
 			w(".nazwa").textContent = p.name;
-			w(".numer").textContent = p.lang;
+			w(".lang").textContent = p.lang;
 			if (p.tags) w(".tagi").textContent = p.tags;
 			else w(".tagi").remove();
 			w(".podpis").id = `podpis-${i}`;
@@ -264,8 +264,8 @@ function zbudujUklad(d) {
 /**
  * @typedef {object} Tresc
  * @property {HTMLElement} obraz
- * @property {string} [numer]
  * @property {string} tytul
+ * @property {string} [lang]
  * @property {string} [rola]
  * @property {string} opis
  * @property {string} [tagi]
@@ -290,7 +290,7 @@ function zbudujTresc(j, klucz, tresc) {
 	w(".planeta-obraz").append(tresc.obraz);
 	w("h2").id = `tytul-${j}-${klucz}`;
 	w("h2").textContent = tresc.tytul;
-	for (const pole of /** @type {const} */ (["numer", "rola", "opis", "tagi"])) {
+	for (const pole of /** @type {const} */ (["lang", "rola", "opis", "tagi"])) {
 		if (tresc[pole]) w(`.${pole}`).textContent = tresc[pole];
 		else w(`.${pole}`).remove();
 	}
@@ -336,8 +336,8 @@ function zbudujKarty(d) {
 			srodekKarty.append(
 				zbudujTresc(j, i, {
 					obraz: nowaTarcza(p),
-					numer: `${t.planeta} ${p.num} · ${p.lang}`,
 					tytul: p.name,
+					lang: p.lang,
 					opis: p.desc,
 					tagi: p.tags,
 					przyciski,

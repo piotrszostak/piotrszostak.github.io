@@ -18,6 +18,9 @@
 	--przyciemnienie: rgba(5, 4, 12, 0.8);
 	--cel: 48px;
 	--x: 44px;
+	/* Karta: wiersz nazwy i jego odległość od góry obrazu planety. */
+	--wiersz-nazwy: 24px;
+	--nad-nazwa: 24px;
 	--czas-karty: 0.2s;
 	--f-piksel: "Press Start 2P", monospace;
 	--f-tekst: "Pixelify Sans", "Courier New", monospace;
@@ -1137,9 +1140,16 @@ html:has(.karta[open]) body {
 	flex-direction: column;
 }
 
+/* Na wysokości nazwy projektu, nad przypiętą górą treści. */
 .x {
 	position: absolute;
-	inset-block-start: var(--o12);
+	z-index: 2;
+	inset-block-start: calc(
+		var(--o24) +
+		var(--nad-nazwa) +
+		(var(--wiersz-nazwy) - var(--x)) /
+		2
+	);
 	inset-inline-end: var(--o12);
 	width: var(--x);
 	height: var(--x);
@@ -1156,8 +1166,10 @@ html:has(.karta[open]) body {
 /* Odstępy mieszczą obrys fokusu przycisków (12 px), którego przewijanie by nie pokazało. */
 .karta-srodek {
 	min-height: 0;
-	padding: var(--o24) var(--o24) var(--o20);
+	padding: 0 var(--o24) var(--o20);
 	overflow-y: auto;
+	/* Zwykły pasek przewijania wchodziłby pod przycisk zamknięcia. */
+	scrollbar-width: thin;
 	overscroll-behavior: contain;
 }
 
@@ -1178,12 +1190,19 @@ html:has(.karta[open]) body {
 	overflow-wrap: anywhere;
 }
 
-/* Miejsce po prawej na przycisk zamknięcia. */
+/* Miejsce po prawej na przycisk zamknięcia. Zostaje u góry, gdy treść się przewija; dolny
+   odstęp zasłania wtedy tekst tuż pod obrazem. */
 .tresc-gora {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	margin-block-end: calc(-1 * var(--o8));
+	padding-block: var(--o24) var(--o8);
 	padding-inline-end: var(--x);
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--o20);
+	background: var(--karta);
 }
 
 .tresc .planeta-obraz {
@@ -1197,12 +1216,13 @@ html:has(.karta[open]) body {
 
 .tresc-tytul {
 	min-width: 0;
+	margin-block-start: var(--nad-nazwa);
 	display: flex;
 	flex-direction: column;
 	gap: var(--o8);
 }
 
-.numer {
+.lang {
 	color: var(--c);
 	font-family: var(--f-piksel);
 	font-size: 10px;
@@ -1212,6 +1232,7 @@ html:has(.karta[open]) body {
 	font-family: var(--f-piksel);
 	font-size: 16px;
 	font-weight: 400;
+	line-height: var(--wiersz-nazwy);
 	text-transform: uppercase;
 }
 
@@ -1249,10 +1270,20 @@ html:has(.karta[open]) body {
 	text-align: center;
 }
 
-/* Na telefonie planeta o połowę mniejsza, żeby przyciski mieściły się bez przewijania. */
-@media (max-width: 480px) {
+/* Na telefonie planeta o połowę mniejsza, żeby przyciski mieściły się bez przewijania,
+   a nazwa obok przycisku zamknięcia – w jednym wierszu. */
+@media (max-width: 480px), (max-height: 480px) {
+	.karta {
+		--nad-nazwa: 0px;
+	}
+
+	.x {
+		inset-inline-end: var(--o8);
+	}
+
 	.tresc-gora {
-		padding-inline-end: 0;
+		padding-inline-end: calc(var(--x) + var(--o8) - var(--o24));
+		gap: var(--o12);
 	}
 
 	.tresc .planeta-obraz {
@@ -1265,11 +1296,10 @@ html:has(.karta[open]) body {
 	}
 }
 
-/* Tu treść może się przewijać, więc przycisk zamknięcia dostaje własny wiersz nad nią. */
-@media (max-width: 480px), (max-height: 640px) {
-	.karta-srodek {
-		margin-block-start: calc(var(--x) + 2 * var(--o12));
-		padding-block-start: 0;
+/* Najwęższe telefony: dziewięcioliterowa nazwa mieści się obok przycisku zamknięcia. */
+@media (max-width: 359px) {
+	.tresc h2 {
+		font-size: 14px;
 	}
 }
 
@@ -1404,6 +1434,11 @@ html:has(.karta[open]) body {
 /* Szerokie okno: planeta pod myszą albo z fokusem rośnie, jej orbita świeci, a pod nazwą
    jest podpis. */
 @media (width >= 860px) {
+	/* Tu są w warstwie drobnych. */
+	.gwiazdy .niesmiala {
+		display: none;
+	}
+
 	/* Własny kontekst, żeby kolejność planet nie przykryła niczego poza układem. */
 	.planety {
 		isolation: isolate;
@@ -1550,8 +1585,8 @@ html:has(.karta[open]) body {
 }
 
 /* Szerokie okno: tło rusza się za myszą (położenie od -1 do 1 ustawia kosmos.js), blask
-   słońca żarzy się, a średnio co 5,5 s błyska asteroida, na około 0,5 s. Nieśmiałe gwiazdy
-   mrugają, a środki mgławic powoli jaśnieją. */
+   słońca żarzy się, a średnio co 5,5 s błyska asteroida, na około 0,5 s, a środki
+   mgławic powoli jaśnieją. */
 @media (width >= 860px) and (prefers-reduced-motion: no-preference) {
 	.drobne,
 	.mglawica {
@@ -1585,10 +1620,6 @@ html:has(.karta[open]) body {
 		animation: asteroida var(--czas-asteroid) linear var(--start) infinite;
 	}
 
-	.niesmiala {
-		animation: niesmiale var(--czas) ease-in-out var(--start) infinite;
-	}
-
 	.blekitna::after {
 		animation: rozjasnienie var(--czas-rozjasnienia-blekitnej) ease-in-out
 			infinite;
@@ -1600,7 +1631,6 @@ html:has(.karta[open]) body {
 	}
 
 	html:has(.karta[open]) .asteroida,
-	html:has(.karta[open]) .niesmiala,
 	html:has(.karta[open]) .mglawica::after,
 	html:has(.karta[open]) .slonce-blask,
 	html:has(.karta[open]) .slonce::before {
@@ -1725,8 +1755,17 @@ html:has(.karta[open]) body {
 	}
 }
 
-/* Planety obracają się w miejscu, także pod myszą; pod otwartą kartą stoją. */
+/* Nieśmiałe gwiazdy mrugają, a planety obracają się w miejscu, także pod myszą; pod otwartą
+   kartą stoją. */
 @media (prefers-reduced-motion: no-preference) {
+	.niesmiala {
+		animation: niesmiale var(--czas) ease-in-out var(--start) infinite;
+	}
+
+	html:has(.karta[open]) .niesmiala {
+		animation-play-state: paused;
+	}
+
 	.tarcza {
 		animation: obrot var(--czas-obrotu) steps(var(--klatki)) infinite;
 	}
@@ -1915,7 +1954,8 @@ html:has(.karta[open]) body {
 		--strona: 1;
 	}
 
-	.tylko-szeroko {
+	/* Duże gwiazdki przebijałyby między kamykami łuków; tu są tylko nieśmiałe. */
+	.tw {
 		display: none;
 	}
 }

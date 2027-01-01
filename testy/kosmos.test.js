@@ -869,6 +869,55 @@ test("wąskie okno: planety nie dotykają siebie ani słońca i mieszczą się n
 		}
 });
 
+test("wąskie okno: nieśmiałe gwiazdy leżą w przerwach między orbitami, poza planetami", () => {
+	assert.match(
+		css,
+		/@media \(width < 860px\) \{[\s\S]*?\n\t\.tw \{\s*display: none;/,
+	);
+	const html = readFileSync(new URL("index.html", KOSMOS), "utf8");
+	const warstwa = html.match(/id="gwiazdy"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "";
+	const gwiazdy = [
+		...warstwa.matchAll(
+			/class="niesmiala"\s*style="[^"]*left: (\d+)%; top: (?:(\d+)px|calc\((\d+)px - (\d+)vw\));/g,
+		),
+	].map(([, lewo, stale, od, vw]) => ({
+		lewo: Number(lewo) / 100,
+		od: Number(stale ?? od),
+		vw: Number(vw ?? 0) / 100,
+	}));
+	assert.equal(gwiazdy.length, 5);
+	assert.equal(gwiazdy.length, warstwa.split('"niesmiala"').length - 1);
+	// Od lewego górnego rogu: 3 px gwiazdy i ramiona po 3 px.
+	const [RAMIE, BOK] = [3, 3];
+	for (const okno of [320, 360, 375, 430, 600, 768, PROG - 1]) {
+		const luki = lukiTelefonu(okno, 12);
+		for (const { lewo, od, vw } of gwiazdy) {
+			const x = okno * (lewo - 0.5);
+			const y = od - vw * okno - SLONCE / 2;
+			const opis = `okno ${okno}, ${lewo}, ${od}`;
+			for (const luk of luki) {
+				for (let st = 0; st < 360; st += 0.25) {
+					const kat = (st * Math.PI) / 180;
+					const punkt = miejsceKamyka({ kat, odchyl: 0 }, luk, 0);
+					if (Math.abs(punkt.x - x) > RAMIE + BOK) continue;
+					const luz =
+						Math.abs(punkt.y - y - BOK / 2) - luk.dy - RAMIE - BOK / 2;
+					assert.ok(luz >= OBRYS, `${opis}: ${luz}`);
+				}
+				const obok = Math.max(
+					luk.x - SZER / 2 - (x + BOK + RAMIE),
+					x - RAMIE - (luk.x + SZER / 2),
+				);
+				const nad = Math.max(
+					luk.y - GORA - (y + BOK + RAMIE),
+					y - RAMIE - (luk.y + DOL),
+				);
+				assert.ok(Math.max(obok, nad) >= 0, `${opis}: planeta`);
+			}
+		}
+	}
+});
+
 test("kamyki: zawsze te same, inne na każdej orbicie, trzy wielkości, w granicach", () => {
 	const kamykiPasa = (
 		/** @type {number} */ ile,

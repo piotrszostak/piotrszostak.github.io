@@ -40,8 +40,8 @@
 			"name": "przepisy",
 			"lang": "JavaScript",
 			"desc": {
-				"pl": "Moja sprawdzona, ale wciąż zmieniająca się kolekcja przepisów.",
-				"en": "My tried-and-tested but ever-changing collection of recipes."
+				"pl": "Moja kolekcja sprawdzonych przepisów.",
+				"en": "My collection of tried-and-tested recipes."
 			},
 			"tags": ["markdown", "recipes"],
 			"url": "https://github.com/piotrszostak/przepisy",

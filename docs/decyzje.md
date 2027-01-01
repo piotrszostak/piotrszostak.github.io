@@ -310,3 +310,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 
 - **Opisy dlad i przepisów to opisy ich repozytoriów** (drugi język – tłumaczenie); pozostałe już się zgadzały. Powód: prośba użytkownika.
 - **Tagi: dlad „self-hosted, yt-dlp”, przepisy „markdown, recipes”** – użytkownik podał też python i js, ale strona sama pokazuje język przed tagami, więc w tagach byłby drugi raz (założenie). Pisownia jak w tematach repozytoriów.
+
+## 2027-01-01 – kosmos: karta bez numeru planety, spokojniejsze gwiazdy na telefonie
+
+- **Karta projektu: nazwa, pod nią sam język, × w linii nazwy; „PLANETA 02” usunięte** (zastępuje układ „numer, język, nazwa”). Powód: prośba użytkownika, numer nic nie mówił. Odrzucone: język i tagi razem pod nazwą, bo na telefonie tagi łamałyby się na 2–3 wiersze. Karta słońca ma × tak samo.
+- **Na telefonie zamiast dużych mrugających gwiazdek pięć nieśmiałych**, jak w tle na komputerze, w przerwach między orbitami. Powód: duże przebijały między kamykami orbit i za bardzo się wyróżniały. Na komputerze bez zmian, bo stoją w rogach poza orbitami.
+- **Opis przepisów: „Moja kolekcja sprawdzonych przepisów.”**, jak w repozytorium (EN – tłumaczenie).
+- Założenia: góra karty (planeta, nazwa, ×) zostaje na miejscu, gdy opis się przewija, zamiast osobnego wiersza na ×; poniżej 360 px szerokości nazwa ma 14 px, żeby „launchpad” mieścił się obok ×; w oknie niższym niż 480 px planeta w karcie jest mniejsza, jak na telefonie.
