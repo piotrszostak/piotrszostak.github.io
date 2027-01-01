@@ -305,3 +305,8 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 ## 2026-12-31 – aktualizacja z centrali c6a5453 → 0effd72
 
 - Naniesiona z sesji centrali, na prośbę użytkownika. Nowa zasada w `CLAUDE.md`: własne skrypty poza `narzedzia/`. Dwie pozostałe (wiersz „Gdzie”, trzecia zmiana tego samego elementu) projekt już miał, bo stąd pochodzą.
+
+## 2027-01-01 – opisy projektów zgodne z GitHubem
+
+- **Opisy dlad i przepisów to opisy ich repozytoriów** (drugi język – tłumaczenie); pozostałe już się zgadzały. Powód: prośba użytkownika.
+- **Tagi: dlad „self-hosted, yt-dlp”, przepisy „markdown, recipes”** – użytkownik podał też python i js, ale strona sama pokazuje język przed tagami, więc w tagach byłby drugi raz (założenie). Pisownia jak w tematach repozytoriów.

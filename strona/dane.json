@@ -30,20 +30,20 @@
 			"name": "dlad",
 			"lang": "Python",
 			"desc": {
-				"pl": "Wklejasz link z YouTube Music, dostajesz porządny album: spójne nazwy plików, tagi, okładkę i ReplayGain. Lokalna aplikacja webowa na yt-dlp i ffmpeg, z metadanymi z MusicBrainz i Deezera.",
-				"en": "Paste a YouTube Music link, get a clean album: consistent file names, tags, cover art and ReplayGain. A local web app on top of yt-dlp and ffmpeg, with metadata from MusicBrainz and Deezer."
+				"pl": "Lokalna aplikacja webowa na Linuksa, która zamienia linki z YouTube Music w porządne albumy – tagi, okładka, spójne nazwy plików.",
+				"en": "Local web app for Linux that turns YouTube Music links into tidy albums – tags, cover art, consistent file names."
 			},
-			"tags": ["ffmpeg", "musicbrainz", "self-hosted"],
+			"tags": ["self-hosted", "yt-dlp"],
 			"url": "https://github.com/piotrszostak/dlad"
 		},
 		{
 			"name": "przepisy",
 			"lang": "JavaScript",
 			"desc": {
-				"pl": "Moja kolekcja sprawdzonych przepisów: każdy to osobny plik Markdown, a strona i testy pilnują, żeby miał wszystkie sekcje, zdjęcie i kalorie.",
-				"en": "My collection of tried-and-tested recipes: each one is a separate Markdown file, and the site and tests make sure it has every section, a photo and calories."
+				"pl": "Moja sprawdzona, ale wciąż zmieniająca się kolekcja przepisów.",
+				"en": "My tried-and-tested but ever-changing collection of recipes."
 			},
-			"tags": ["markdown", "github-pages"],
+			"tags": ["markdown", "recipes"],
 			"url": "https://github.com/piotrszostak/przepisy",
 			"app": "https://piotrszostak.github.io/przepisy/"
 		},
