@@ -360,3 +360,4 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Tryb dzienny deklaruje `color-scheme: only light`.** Powód: Brave na telefonie w trybie ciemnym sam przyciemniał stronę i gubił ikony; po zmianie sprawdzone na tym telefonie.
 - **Kosmos bez ligatur (`font-variant-ligatures: none`).** Powód: złączone „fi” w Pixelify Sans wygląda jak „A” („files” czytało się „Ales”).
 - **Liczba kamyków i gwiazd na telefonie bez zmian** (założenie). Powód: Nothing A059, ekran 90 Hz, średnio 81–84 klatki/s w spoczynku i 89 przy przewijaniu. Koszt: Brave zajmuje ok. 1,2 rdzenia z 8 przez cały czas; wersja jasna w spoczynku prawie nic. Zużycia baterii nie zmierzono (telefon był na kablu).
+- **Duże „Ó” w przycisku OTWÓRZ w kosmosie zostaje takie, jakie jest w Press Start 2P** (wygląda jak małe). Powód: wybór użytkownika. Odrzucone: napis „URUCHOM”, przerabianie czcionki.

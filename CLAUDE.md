@@ -39,6 +39,7 @@ Zasady tej aplikacji:
 - Pułapka: obrazów z `/tmp` nie da się obejrzeć (odczyt poza projektem jest zablokowany) – robocze zrzuty i klatki zapisuj w `_prototyp/` i kasuj po obejrzeniu.
 - Pułapka: gdy mysz stoi, a element pod nią sam odjeżdża (animacja `transform`), Chrome nie odświeża `:hover` – co jest pod myszą, sprawdzaj w JS przez `elementFromPoint` (klasa `.pod-mysza` w `strona/kosmos/kosmos.js`).
 - Pułapka: Chromium i Brave nie startują w sandboksie, także z `--no-sandbox` (`process_singleton_posix.cc … socket() failed: Operation not permitted`) – testy strony uruchamiasz w LibreWolfie, a w Brave robi to użytkownik (`PRZEGLADARKA=brave npm run testy-strony`).
+- Próby na telefonie: ekran gaśnie po minucie i blokuje telefon – za zgodą użytkownika `adb shell svc power stayon usb`, na koniec `svc power stayon false`; niewydaną stronę otworzysz na nim przez `adb reverse tcp:<port podglądu> tcp:<port podglądu>`; płynność mierzy `dumpsys SurfaceFlinger --timestats` (warstwa `ChromeChildSurface`).
 - Pułapka: podgląd nie umie włączyć `prefers-reduced-motion` ani zepsuć danych – oglądaj chwilową kopię strony w `strona/_proba-…/` (zmieniony warunek w CSS albo brak `dane.json`) i usuń ją przed commitem.
 
 # Jak ze mną pracować
