@@ -11,7 +11,7 @@ export const TEKSTY = {
 		angielska: "Wersja angielska",
 		kosmos: "Wersja kosmiczna",
 		zacheta:
-			"Poniżej czytelna lista projektów, a w kosmosie te same projekty jako ciała niebieskie.",
+			"Poniżej lista moich projektów, a w kosmosie te same projekty jako ciała niebieskie.",
 		lec: "LEĆ W KOSMOS",
 		napisz: "Napisz do mnie",
 		otworz: "OTWÓRZ",
@@ -37,7 +37,7 @@ export const TEKSTY = {
 		angielska: "English version",
 		kosmos: "Space version",
 		zacheta:
-			"Below is a readable list of projects – in space, the same ones are celestial bodies.",
+			"Below is a list of my projects – in space, the same ones are presented as celestial bodies.",
 		lec: "FLY TO SPACE",
 		napisz: "Get in touch",
 		otworz: "OPEN",

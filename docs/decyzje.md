@@ -336,3 +336,8 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **Telefon: pasy kamyków wokół orbit o ok. 60% szersze** (rozrzut 11 → 18 px, `ROZRZUT_LUKOW`). Powód: prośba użytkownika; po obejrzeniu 15 px poprosił o jeszcze odrobinę. Planety i odstępy między orbitami bez zmian.
 - **„Planety” → „ciała niebieskie”** w zachęcie na stronie czytelnej i w podpowiedzi pod kosmosem, PL i EN (celestial bodies). Powód: prośba użytkownika.
 - Założenia: „poszerz” to szerszy pas kamyków, a nie większe odstępy; kamyków jest tyle samo, więc pas jest trochę luźniejszy.
+
+## 2027-01-01 – opis autora i zdanie o liście
+
+- **Opis: „od sporządzania notatek, przez treningi i gotowanie, po zarządzanie kolekcjami multimediów”** (EN: from note-taking, workouts and cooking to managing media collections) zamiast „map myśli, muzyki, przepisów, treningu”. Powód: wybór użytkownika, jego słowa. Odrzucone: same czynności (rozrysowanie pomysłów, notowanie…), myślenie na pierwszym planie.
+- **Zachęta: „Poniżej lista moich projektów…” / „Below is a list of my projects – in space, the same ones are presented as celestial bodies.”** Powód: angielskie zdanie napisał użytkownik; polskie dopasowane (założenie).
