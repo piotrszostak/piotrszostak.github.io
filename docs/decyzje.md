@@ -341,3 +341,10 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 
 - **Opis: „od sporządzania notatek, przez treningi i gotowanie, po zarządzanie kolekcjami multimediów”** (EN: from note-taking, workouts and cooking to managing media collections) zamiast „map myśli, muzyki, przepisów, treningu”. Powód: wybór użytkownika, jego słowa. Odrzucone: same czynności (rozrysowanie pomysłów, notowanie…), myślenie na pierwszym planie.
 - **Zachęta: „Poniżej lista moich projektów…” / „Below is a list of my projects – in space, the same ones are presented as celestial bodies.”** Powód: angielskie zdanie napisał użytkownik; polskie dopasowane (założenie).
+
+## 2027-01-01 – tył trzech planet i stopka bez roku
+
+- **Centrala i launchpad mają tył inny niż lustrzane odbicie przodu** (kąt `tyl` w `skrypty-planet/lista.mjs`). Powód: zgoda użytkownika; przy lustrze widać oś symetrii.
+- **Przepisy: tył z bocznego kawałka tej samej ryciny** (`kadrTylu`). Powód: użytkownik widział symetrię mimo tyłu bez lustra; wielki płomień ze środka ryciny wracał co pół obrotu, a żaden kąt tego nie zmieniał. Odrzucone: inna planeta dla przepisów.
+- **Stopka „© Piotr Szostak”, bez roku, w obu wersjach strony.** Powód: rok się starzeje; stopkę w kosmosie dodał użytkownik.
+- Założenia: w kosmosie od 860 px stopka stoi w lewym dolnym rogu, obok podpowiedzi, bo pod nią strona byłaby wyższa i dostałaby pasek przewijania; na telefonie na środku pod podpowiedzią. Znak „©” z czcionki Press Start 2P, bo w Pixelify Sans wygląda jak stopień.

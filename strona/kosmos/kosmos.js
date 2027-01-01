@@ -44,6 +44,8 @@ const warstwyTla = [
 	element("#gwiazdy", HTMLElement),
 ];
 const podpowiedz = element("#podpowiedz", HTMLElement);
+const stopka = element("#stopka", HTMLElement);
+const stopkaImie = element("#stopka-imie", HTMLElement);
 const szablon = element("#szablon-planety", HTMLTemplateElement);
 const karta = element("#karta", HTMLDialogElement);
 const srodekKarty = element("#karta-srodek", HTMLElement);
@@ -465,6 +467,8 @@ function pokaz() {
 		if (dane.logo) dlugiNapis.textContent = dane.logo.toUpperCase();
 		document.title = `${dane.logo} – ${t.tytulKosmosu}`;
 		naglowek.textContent = `${dane.imie} – ${t.tytulKosmosu}`;
+		stopkaImie.textContent = dane.imie;
+		stopka.hidden = dane.imie.trim() === "";
 	} else {
 		document.title = `Portfolio – ${t.tytulKosmosu}`;
 	}

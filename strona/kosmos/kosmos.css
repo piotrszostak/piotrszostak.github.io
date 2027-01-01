@@ -36,6 +36,7 @@
 	   nie zachodzi. Pole planety liczone od środka jej tarczy: --pole-dol mieści też nazwę. */
 	--uklad-szer: 1600px;
 	--uklad-min: 600px;
+	--bok-stopki: 204px;
 	--uklad-min-trzy: 780px;
 	--pole-szer: 110px;
 	--pole-gora: 52px;
@@ -1112,6 +1113,49 @@ main {
 
 .czeka .podpowiedz {
 	visibility: hidden;
+}
+
+.stopka {
+	display: flex;
+	justify-content: center;
+	padding-bottom: var(--o24);
+}
+
+.stopka[hidden] {
+	display: none;
+}
+
+.stopka p {
+	margin: 0;
+	padding: var(--o4) var(--o12);
+	background: var(--niebo);
+	font-size: 16px;
+	color: var(--przygaszony);
+}
+
+/* W czcionce tekstu ten znak wygląda jak stopień. */
+.znak-c {
+	font-family: var(--f-piksel);
+	line-height: 1;
+	vertical-align: -3px;
+}
+
+/* Obok podpowiedzi, a nie pod nią, żeby strona nie była wyższa i nie dostała paska przewijania.
+   Podpowiedź zostawia po bokach miejsce na stopkę, a gdy go brakuje, łamie się na dwa wiersze. */
+@media (width >= 860px) {
+	body {
+		position: relative;
+	}
+
+	.stopka {
+		position: absolute;
+		bottom: 0;
+		left: var(--o24);
+	}
+
+	.podpowiedz {
+		max-width: calc(100% - 2 * var(--bok-stopki));
+	}
 }
 
 /* Karta projektu i autora */
