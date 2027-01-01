@@ -42,8 +42,8 @@ Kroki 2–13 po kolei, bo zmieniają te same pliki.
 
 Sprawdzanie i dopracowanie:
 
-- [ ] 14. Obejrzenie opublikowanej strony w podglądzie, obie wersje, komputer i rozmiar telefonu – wolny (ja)
-- [ ] 15. Przegląd kodu zmian od kroku 11 i poprawki błędów – wolny (Opus, niski; poprawki: ja)
+- [x] 14. Obejrzenie opublikowanej strony w podglądzie, obie wersje, komputer i rozmiar telefonu (2027-01-01) – (ja)
+- [x] 15. Przegląd kodu zmian od kroku 11, jedna poprawka: podświetlanie planety po zjechaniu myszy (2027-01-01) – (Opus, niski; poprawka: ja)
 - [ ] 16. Testy głównych ścieżek w przeglądarce, 3–5 scenariuszy – czeka na użytkownika (wybór biblioteki)
 - [ ] 17. Tył bez lustra dla pozostałych planet z wyraźnym wzorem, najpierw `merkury` i `pluton` – czeka na użytkownika (zgoda)
 - [ ] 18. Prawdziwy telefon: płynność, bateria, dotyk – czeka na użytkownika (lista w `HANDOVER.md`)
