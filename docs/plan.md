@@ -16,7 +16,7 @@ Kierunek i stan kroków. Powody i szczegóły: `docs/decyzje.md`.
 - [x] Sprawdzenie opublikowanej strony w podglądzie, komputer i telefon (2026-12-27)
 - [x] Sprawdzenie pustej listy i projektu bez linku w przeglądarce (2026-12-27)
 - [ ] Alias e-mail w kontakcie – do ponownego omówienia z użytkownikiem
-- [ ] Sprawdzenie na prawdziwym telefonie – czeka na użytkownika
+- [x] Sprawdzenie na prawdziwym telefonie (2027-01-01)
 - [ ] Potwierdzenie założeń o wyglądzie – czeka na użytkownika (lista w `HANDOVER.md`)
 
 ## Etap 3 – wersja kosmiczna
@@ -46,4 +46,4 @@ Sprawdzanie i dopracowanie:
 - [x] 15. Przegląd kodu zmian od kroku 11, jedna poprawka: podświetlanie planety po zjechaniu myszy (2027-01-01) – (Opus, niski; poprawka: ja)
 - [x] 16. Testy głównych ścieżek w przeglądarce, 5 scenariuszy, `npm run testy-strony` (2027-01-01) – (Opus, niski)
 - [x] 17. Tył bez widocznej symetrii: centrala, launchpad i przepisy; stopka bez roku w obu wersjach (2027-01-01) – (ja)
-- [ ] 18. Prawdziwy telefon: płynność, bateria, dotyk – czeka na podłączenie telefonu, próbę robi agent przez kabel
+- [x] 18. Prawdziwy telefon: płynność i dotyk, dwie poprawki wyglądu (2027-01-01); bateria niezmierzona – (Sonnet, średni; poprawki: ja)

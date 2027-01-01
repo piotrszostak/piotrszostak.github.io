@@ -354,3 +354,9 @@ Tylko okno od 860 px szerokości. Powód: użytkownikowi wersja na komputerze wy
 - **`puppeteer-core` 26.3.0 (Google, Apache-2.0, 25 pakietów, tylko do testów) z LibreWolfem z systemu.** Powód: wybór użytkownika; Chromium nie startuje w sandboksie, a LibreWolf działa bez zmiany izolacji. Odrzucone: własny skrypt bez biblioteki (więcej kodu do utrzymania), Playwright (pobiera własne przeglądarki, najpewniej wyjątek w izolacji), Selenium, WebdriverIO, TestCafe, Cypress (nie umie najechać myszą), CodeceptJS, Taiko.
 - **Te same testy można uruchomić w Brave** (`PRZEGLADARKA=brave`), ale tylko z terminala użytkownika; 2027-01-01 przechodzą tam 10 z 10. Powód: prośba użytkownika; daje to sprawdzenie silnika Chrome.
 - Uruchamiane ręcznie przed wydaniem, nie w bramce commita (zasada projektu). Założenie: osobny folder `testy-strony/`, bo bramka uruchamia całe `testy/`.
+
+## 2027-01-01 – próba na prawdziwym telefonie
+
+- **Tryb dzienny deklaruje `color-scheme: only light`.** Powód: Brave na telefonie w trybie ciemnym sam przyciemniał stronę i gubił ikony; po zmianie sprawdzone na tym telefonie.
+- **Kosmos bez ligatur (`font-variant-ligatures: none`).** Powód: złączone „fi” w Pixelify Sans wygląda jak „A” („files” czytało się „Ales”).
+- **Liczba kamyków i gwiazd na telefonie bez zmian** (założenie). Powód: Nothing A059, ekran 90 Hz, średnio 81–84 klatki/s w spoczynku i 89 przy przewijaniu. Koszt: Brave zajmuje ok. 1,2 rdzenia z 8 przez cały czas; wersja jasna w spoczynku prawie nic. Zużycia baterii nie zmierzono (telefon był na kablu).

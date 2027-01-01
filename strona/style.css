@@ -1,5 +1,7 @@
 /* Wersja jasna – wartości z makiety (project/Receipt.dc.html). */
 :root {
+	/* „only”: bez tego Brave i Chrome na telefonie w trybie ciemnym same przyciemniają stronę. */
+	color-scheme: only light;
 	--papier: #ecebe6;
 	--tusz: #111;
 	--szary: #333;

@@ -246,6 +246,8 @@ body {
 	background-color: var(--niebo);
 	color: var(--tekst);
 	font-family: var(--f-tekst);
+	/* Złączone „fi” w Pixelify Sans wygląda jak „A”: „files” czytało się „Ales”. */
+	font-variant-ligatures: none;
 	font-size: 18px;
 	line-height: 1.5;
 }
